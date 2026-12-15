@@ -1,0 +1,39 @@
+# MEMORY.md — Seeker Partners (Afiliados)
+
+Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo que ya no aporte.
+
+## Estado actual
+
+- Scaffold base de Vite + React 19 + Tailwind 4 (`App.jsx` vacío); sin features todavía.
+- Spec Kit instalado con integración Claude (`.specify/`, `.claude/skills/speckit-*`).
+- Constitución v1.0.0 escrita (2026-12-15) en `.specify/memory/constitution.md`.
+- `AGENTS.md` y `MEMORY.md` creados; `CLAUDE.md` solo los importa (`@AGENTS.md`, `@MEMORY.md`).
+- Repo git local con un commit inicial; sin remoto.
+
+## Decisiones (y por qué)
+
+- Solo frontend: el backend está en otro proyecto y es la autoridad de seguridad y datos.
+- JavaScript + JSDoc, sin TypeScript: toolchain simple para un equipo de 1 a 3 devs.
+- Arquitectura por features con aislamiento estricto: cada feature se puede mover o borrar
+  sin efectos colaterales.
+- Mocks por feature activados con `VITE_USE_MOCKS`: avanzar sin depender del backend.
+- No es solo lectura: es un SaaS con login, activación por invitación, links, ventas, facturas
+  (subida PDF + XML), pagos y equipo con roles (Admin, Finanzas, Lectura). Pantallas 4.0–4.8.
+- Rutas públicas: login, activación (4.1) y `/r/:token` + PIN (vista compartida 5.x).
+- `src/index.css` es el único CSS permitido (Tailwind 4 lo necesita como entrada).
+- Commits y push los hace siempre el usuario.
+
+## Aprendizajes y errores a evitar
+
+- `specify init` sin TTY falla al pedir confirmación: usar `--force --non-interactive`.
+- La constitución la define el usuario; no proponer principios por cuenta propia.
+- No suponer el alcance a partir de una sola pantalla: al principio se asumió "solo lectura"
+  por los diseños 5.x y era incorrecto.
+
+## Próximos pasos
+
+- `/speckit-specify` por feature (4.0 ingreso, 4.1 activación, 4.2 panel, 4.3 links, 4.7
+  eventos, 4.4 ventas, 4.5 pagos, 4.6 cuenta, 5.x vista compartida).
+- Base técnica pendiente: instalar dependencias del stack, `jsconfig.json` + alias `@/` en
+  Vite, eliminar `src/App.css`, crear estructura `src/app`, `features`, `lib`.
+- Elegir test runner (probablemente Vitest + Testing Library).

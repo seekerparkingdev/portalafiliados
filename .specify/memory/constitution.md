@@ -1,50 +1,175 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+Sync Impact Report
+- Version change: (plantilla sin completar) → 1.0.0
+- Principios definidos (nuevos):
+  I. Stack tecnológico inmutable
+  II. JavaScript exclusivo con contratos JSDoc
+  III. Estilos exclusivamente con Tailwind CSS
+  IV. Arquitectura feature-based con aislamiento estricto
+  V. Gestión de estado y separación de responsabilidades
+  VI. Mocks y desarrollo paralelo
+  VII. Calidad de UI, seguridad y accesibilidad
+- Secciones añadidas: Estructura de carpetas de referencia; Puertas de calidad y verificación;
+  Governance
+- Secciones eliminadas: ninguna
+- Plantillas revisadas: .specify/templates/plan-template.md, spec-template.md,
+  tasks-template.md: ✅ sin cambios requeridos (leen la constitución en tiempo de ejecución)
+- TODOs diferidos: ninguno en este documento. Brechas del repositorio actual frente a la
+  constitución (dependencias, jsconfig.json, alias @/, src/App.css) se listan en el resumen
+  como acciones siguientes.
+-->
+# Seeker Partners Frontend Constitution
+
+Constitución técnica del frontend de un SaaS / dashboard privado, desarrollado por un equipo
+pequeño (1 a 3 desarrolladores). Los principios son estrictos, verificables y no negociables:
+cualquier excepción MUST justificarse por escrito en el plan de la feature.
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Stack tecnológico inmutable
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+El stack es fijo; añadir, sustituir o eliminar una pieza requiere una enmienda (MAJOR).
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+- **Framework y build**: React (v18+) con Vite, en modo SPA / Client-Side Rendering. Prohibido
+  SSR, SSG o meta-frameworks (Next.js, Remix, etc.).
+- **Routing**: React Router DOM con `createBrowserRouter`. Toda página MUST cargarse con
+  `React.lazy` y renderizarse dentro de `Suspense` (code-splitting obligatorio).
+- **Server state**: TanStack Query (`@tanstack/react-query`) para TODAS las peticiones HTTP,
+  caché, paginación y mutaciones.
+- **Client state**: Zustand, únicamente para sesión (auth) y preferencias globales de UI
+  (p. ej. sidebar, tema).
+- **Formularios y validación**: React Hook Form + esquemas Zod vía `@hookform/resolvers/zod`.
+- **Cliente HTTP**: una única instancia de Axios en `src/lib/api-client.js`, con interceptores
+  para inyectar el token JWT y manejar globalmente los errores 401. Prohibido instanciar otro
+  cliente Axios o usar `fetch` directamente.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+**Razón**: un equipo pequeño necesita un stack predecible y sin solapamientos; una sola forma
+de hacer cada cosa reduce decisiones, revisiones y deuda técnica.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### II. JavaScript exclusivo con contratos JSDoc
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+- El código MUST escribirse en JavaScript moderno (ES2022+), solo en archivos `.js` y `.jsx`.
+- Queda prohibido introducir TypeScript: archivos `.ts`/`.tsx`, `interface`/`type` de TS,
+  `tsconfig.json` con fines de compilación o compilación con `tsc`.
+- Los contratos de datos MUST documentarse con JSDoc (`@typedef`, `@param`, `@returns`) y los
+  esquemas Zod de la feature; el autocompletado del IDE se apoya en `jsconfig.json`, que MUST
+  definir el alias `@/` → `src/`.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+**Razón**: mantener la toolchain simple sin renunciar a contratos explícitos y a la ayuda del
+IDE.
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+### III. Estilos exclusivamente con Tailwind CSS
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+- Los estilos MUST expresarse con clases utilitarias de Tailwind CSS en el JSX.
+- Prohibido crear archivos `.css` por componente, CSS Modules (`*.module.css`) y librerías
+  CSS-in-JS (styled-components, Emotion, etc.). Solo se permite el CSS global de entrada que
+  importa Tailwind y define tokens del tema (`src/index.css`).
+- Prohibidos los valores arbitrarios (p. ej. `w-[347px]`) salvo caso justificado con un
+  comentario en el código; los valores recurrentes MUST convertirse en tokens del tema.
+
+**Razón**: un único sistema de estilos garantiza consistencia visual y evita CSS muerto.
+
+### IV. Arquitectura feature-based con aislamiento estricto
+
+- El código de negocio MUST organizarse en `src/features/<nombre-feature>/`, con las
+  subcarpetas `api/`, `components/`, `hooks/`, `mocks/`, `pages/`, `schemas/` y `store/`
+  (solo las que se necesiten).
+- Una feature MUST NOT importar archivos de otra feature. Todo recurso usado por 2 o más
+  features MUST promoverse a la carpeta global correspondiente de `src/`.
+- Los imports entre carpetas MUST usar el alias `@/` (p. ej. `@/components/Button`). Prohibidos
+  los imports relativos de más de un nivel (`../../`); se permiten `./` y `../`.
+
+**Razón**: el aislamiento permite desarrollar, mover o eliminar una feature sin efectos
+colaterales.
+
+### V. Gestión de estado y separación de responsabilidades
+
+- Prohibido usar `useEffect` + `fetch`/`axios` en componentes para obtener datos del servidor.
+  Toda operación remota MUST encapsularse en custom hooks (basados en TanStack Query) dentro
+  de `features/<nombre>/hooks/`, que consumen funciones de `features/<nombre>/api/`.
+- Prohibido duplicar server state (datos de la API) en Zustand o en `useState`.
+- Las páginas (`pages/`) coordinan hooks y layouts. Los componentes (`components/`) son
+  mayormente presentacionales: reciben datos y callbacks por props y no llaman a la API.
+
+**Razón**: una sola fuente de verdad para datos remotos elimina inconsistencias de caché y
+simplifica los componentes.
+
+### VI. Mocks y desarrollo paralelo
+
+- Los datos simulados de una feature MUST vivir en
+  `src/features/<nombre-feature>/mocks/<nombre>.mock.js`. Solo la configuración global de
+  interceptores y los catálogos compartidos residen en `src/mocks/`.
+- Prohibido hardcodear arrays o datos falsos en archivos `.jsx`.
+- La capa `api/` de cada feature MUST alternar entre mocks (con latencia simulada) y el
+  `apiClient` real según `import.meta.env.VITE_USE_MOCKS === 'true'`. Los hooks y componentes
+  MUST NOT conocer de qué fuente provienen los datos.
+- Todo `.mock.js` MUST respetar exactamente la estructura de los esquemas Zod (`schemas/`) y
+  los `@typedef` JSDoc de su feature; los mocks SHOULD validarse con el esquema Zod
+  (`schema.parse`) en desarrollo.
+
+**Razón**: permite avanzar el frontend sin depender del backend, sin que el cambio a datos
+reales rompa contratos.
+
+### VII. Calidad de UI, seguridad y accesibilidad
+
+- Toda vista que consuma una query MUST implementar explícitamente tres estados visuales:
+  carga (`isLoading`), error (`isError`) y vacío.
+- Todas las rutas privadas MUST declararse en `src/app/router.jsx` como hijas de
+  `<ProtectedRoute />` y `<DashboardLayout />`. Las rutas públicas (login, acceso por link)
+  MUST declararse fuera de ese árbol de forma explícita.
+- Accesibilidad básica obligatoria: `aria-label` en todo botón de solo ícono y `<label>`
+  asociado a cada input (o `aria-label`/`aria-labelledby` cuando no haya label visible).
+
+**Razón**: estados explícitos y rutas protegidas centralizadas evitan pantallas rotas y
+accesos no controlados; la accesibilidad es un requisito mínimo, no un extra.
+
+## Estructura de carpetas de referencia
+
+```text
+src/
+├── app/          # router.jsx, providers (QueryClient, Router)
+├── assets/
+├── components/   # UI genérica reutilizable
+├── config/
+├── features/
+│   └── <nombre-feature>/
+│       ├── api/ components/ hooks/ mocks/ pages/ schemas/ store/
+├── hooks/        # hooks genéricos
+├── layouts/      # DashboardLayout
+├── lib/          # api-client.js, query-client, etc.
+├── mocks/        # interceptores globales y catálogos compartidos
+└── utils/
+```
+
+Crear una carpeta global nueva en `src/` requiere una enmienda (MINOR).
+
+## Puertas de calidad y verificación
+
+Antes de mergear, cada cambio MUST cumplir:
+
+- `npm run lint` y `npm run build` sin errores.
+- Sin archivos `.ts`/`.tsx`, `*.module.css`, CSS por componente ni dependencias CSS-in-JS.
+- Sin imports entre features ni imports relativos `../../`.
+- Sin `useEffect` con `fetch`/`axios` en componentes, ni llamadas HTTP fuera de
+  `src/lib/api-client.js` y las carpetas `api/`.
+- Sin datos falsos en `.jsx`; mocks alineados con sus esquemas Zod.
+- Estados de carga, error y vacío presentes en cada vista con queries.
+- Rutas privadas bajo `<ProtectedRoute />` + `<DashboardLayout />`.
+
+Siempre que sea posible, estas reglas SHOULD automatizarse con reglas de lint (oxlint) para
+que su verificación no dependa solo de la revisión manual.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+- Esta constitución prevalece sobre cualquier otra práctica del proyecto. Cada `/speckit-plan`
+  MUST incluir un "Constitution Check" y documentar cualquier desviación con su justificación.
+- **Enmiendas**: se proponen como cambio a este archivo con su motivación y se aprueban en
+  revisión por al menos otro integrante del equipo (o por el responsable del proyecto si el
+  equipo es de una sola persona).
+- **Versionado** (SemVer): MAJOR al eliminar o redefinir un principio o cambiar el stack;
+  MINOR al añadir un principio, sección o carpeta global, o ampliar materialmente una guía;
+  PATCH para aclaraciones y redacción.
+- **Cumplimiento**: toda revisión de código MUST verificar los principios I–VII y las puertas
+  de calidad.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: 2026-12-15 | **Last Amended**: 2026-12-15
