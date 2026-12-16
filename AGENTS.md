@@ -36,6 +36,10 @@ Desarrollo sin backend: `VITE_USE_MOCKS=true npm run dev`. Aún no hay test runn
 
 - Código, nombres de variables y funciones en inglés; textos de UI en español (México/LatAm);
   comentarios en español.
+- Documentos de Spec Kit (spec, plan, research, data-model, contratos, quickstart, tareas y
+  checklists) siempre en español, incluidos títulos y etiquetas aunque la plantilla esté en
+  inglés (p. ej. "Dado / Cuando / Entonces", "DEBE"). Se mantienen igual los nombres de archivo,
+  los identificadores (`FR-001`, `SC-001`, `US1`, `T001`, `[P]`) y `[NEEDS CLARIFICATION]`.
 - Componentes en `PascalCase.jsx`, hooks `useAlgo.js`, mocks `<nombre>.mock.js`.
 - Imports con alias `@/`; nunca `../../`.
 - Contratos de datos con JSDoc `@typedef` + esquemas Zod en `schemas/`.

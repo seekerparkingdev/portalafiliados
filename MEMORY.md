@@ -6,12 +6,12 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 
 - Scaffold base de Vite + React 19 + Tailwind 4 (`App.jsx` vacío); sin features todavía.
 - Spec Kit instalado con integración Claude (`.specify/`, `.claude/skills/speckit-*`).
-- Constitución v1.0.0 escrita (2026-12-15) en `.specify/memory/constitution.md`.
+- Constitución v1.0.1 (2026-12-16) en `.specify/memory/constitution.md`.
 - `AGENTS.md` y `MEMORY.md` creados; `CLAUDE.md` solo los importa (`@AGENTS.md`, `@MEMORY.md`).
 - Feature 001 (`specs/001-portal-access`): spec de ingreso 4.0 + activación 4.1, solo maquetación
-  con mocks, lista para `/speckit-plan`. Diseño debe entregar: selector de afiliado, recuperar
+  con mocks. Plan y tareas (67) listos; sigue `/speckit-implement`. Diseño debe entregar: selector de afiliado, recuperar
   contraseña y activación sin datos de cobro (Lectura o datos ya cargados). La vista compartida con PIN (5.x) va en spec aparte.
-- Repo git local con un commit inicial; sin remoto.
+- Repo con remoto en GitHub (`origin`, rama `master`).
 
 ## Decisiones (y por qué)
 
@@ -25,10 +25,14 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - Rutas públicas: login, activación (4.1) y `/r/:token` + PIN (vista compartida 5.x).
 - `src/index.css` es el único CSS permitido (Tailwind 4 lo necesita como entrada).
 - Commits y push los hace siempre el usuario.
+- Documentos de Spec Kit siempre en español, con títulos incluidos (regla en `AGENTS.md`).
+- Sesión en `src/lib/session-store.js` (la usan todas las features); login y activación en una
+  sola feature, `auth`. Lo pendiente de diseño muestra un aviso provisional.
 
 ## Aprendizajes y errores a evitar
 
 - `specify init` sin TTY falla al pedir confirmación: usar `--force --non-interactive`.
+- React Router 8 eliminó `react-router-dom`: se instala e importa `react-router`.
 - Figma: el MCP oficial agota su cuota (plan Starter); usar `figma-mcp-rs` (`npx figma-mcp-rs`)
   con su plugin abierto en Figma Desktop. Estados y errores: sección 6 de la página de Afiliados.
 - La constitución la define el usuario; no proponer principios por cuenta propia.
@@ -39,6 +43,6 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 
 - `/speckit-specify` por feature (4.2 panel, 4.3 links, 4.7
   eventos, 4.4 ventas, 4.5 pagos, 4.6 cuenta, 5.x vista compartida).
-- Base técnica pendiente: instalar dependencias del stack, `jsconfig.json` + alias `@/` en
+- Base técnica pendiente: `jsconfig.json` + alias `@/` en
   Vite, eliminar `src/App.css`, crear estructura `src/app`, `features`, `lib`.
 - Elegir test runner (probablemente Vitest + Testing Library).

@@ -1,5 +1,10 @@
 <!--
 Sync Impact Report
+- Version change: 1.0.0 → 1.0.1 (PATCH, 2026-12-16): en el principio I, "React Router DOM" pasa a
+  "React Router (paquete `react-router`)", porque `react-router-dom` se eliminó en la versión 8.
+  Sin cambios de reglas ni de plantillas.
+
+Informe anterior (1.0.0)
 - Version change: (plantilla sin completar) → 1.0.0
 - Principios definidos (nuevos):
   I. Stack tecnológico inmutable
@@ -32,7 +37,7 @@ El stack es fijo; añadir, sustituir o eliminar una pieza requiere una enmienda 
 
 - **Framework y build**: React (v18+) con Vite, en modo SPA / Client-Side Rendering. Prohibido
   SSR, SSG o meta-frameworks (Next.js, Remix, etc.).
-- **Routing**: React Router DOM con `createBrowserRouter`. Toda página MUST cargarse con
+- **Routing**: React Router (paquete `react-router`) con `createBrowserRouter`. Toda página MUST cargarse con
   `React.lazy` y renderizarse dentro de `Suspense` (code-splitting obligatorio).
 - **Server state**: TanStack Query (`@tanstack/react-query`) para TODAS las peticiones HTTP,
   caché, paginación y mutaciones.
@@ -172,4 +177,4 @@ que su verificación no dependa solo de la revisión manual.
 - **Cumplimiento**: toda revisión de código MUST verificar los principios I–VII y las puertas
   de calidad.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-15 | **Last Amended**: 2026-12-15
+**Version**: 1.0.1 | **Ratified**: 2026-12-15 | **Last Amended**: 2026-12-16

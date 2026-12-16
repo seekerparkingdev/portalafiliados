@@ -1,35 +1,35 @@
-# Specification Quality Checklist: Ingreso al portal y activación de cuenta
+# Checklist de calidad de la especificación: Ingreso al portal y activación de cuenta
 
-**Purpose**: Validate specification completeness and quality before proceeding to planning
-**Created**: 2026-12-16
+**Propósito**: validar que la especificación esté completa y tenga calidad antes de planificar
+**Creado**: 2026-12-16
 **Feature**: [spec.md](../spec.md)
 
-## Content Quality
+## Calidad del contenido
 
-- [x] No implementation details (languages, frameworks, APIs)
-- [x] Focused on user value and business needs
-- [x] Written for non-technical stakeholders
-- [x] All mandatory sections completed
+- [x] Sin detalles de implementación (lenguajes, frameworks, APIs)
+- [x] Centrada en el valor para el usuario y el negocio
+- [x] Escrita para personas no técnicas
+- [x] Todas las secciones obligatorias completas
 
-## Requirement Completeness
+## Requisitos completos
 
-- [x] No [NEEDS CLARIFICATION] markers remain
-- [x] Requirements are testable and unambiguous
-- [x] Success criteria are measurable
-- [x] Success criteria are technology-agnostic (no implementation details)
-- [x] All acceptance scenarios are defined
-- [x] Edge cases are identified
-- [x] Scope is clearly bounded
-- [x] Dependencies and assumptions identified
+- [x] No quedan marcas [NEEDS CLARIFICATION]
+- [x] Los requisitos se pueden probar y no son ambiguos
+- [x] Los criterios de éxito son medibles
+- [x] Los criterios de éxito no dependen de la tecnología
+- [x] Todos los escenarios de aceptación están definidos
+- [x] Los casos límite están identificados
+- [x] El alcance está delimitado
+- [x] Dependencias y supuestos identificados
 
-## Feature Readiness
+## Preparación de la feature
 
-- [x] All functional requirements have clear acceptance criteria
-- [x] User scenarios cover primary flows
-- [x] Feature meets measurable outcomes defined in Success Criteria
-- [x] No implementation details leak into specification
+- [x] Todos los requisitos funcionales tienen criterios de aceptación claros
+- [x] Los escenarios cubren los flujos principales
+- [x] La feature cumple los resultados medibles definidos
+- [x] No se filtran detalles de implementación
 
-## Notes
+## Notas
 
-- Items marked incomplete require spec updates before `/speckit-clarify` or `/speckit-plan`
-- Diseños pendientes de entrega: selector de afiliado, recuperación de contraseña y activación de rol Lectura. No bloquean `/speckit-plan`.
+- Los ítems sin marcar requieren actualizar la spec antes de `/speckit-clarify` o `/speckit-plan`
+- Diseños pendientes de entrega: selector de afiliado, recuperación de contraseña y activación sin paso 2. No bloquean `/speckit-plan`.
