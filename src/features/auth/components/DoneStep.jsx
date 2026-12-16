@@ -43,7 +43,7 @@ export function DoneStep({ summary, headingRef }) {
             : 'Ya podés entrar a tu panel.'
         }
       />
-      <section className="flex flex-col gap-4 rounded-card border border-line bg-white p-5">
+      <section className="flex flex-col gap-4 lg:mt-4 rounded-card border border-line bg-white p-5">
         <h3 className="text-base leading-tight font-bold">Datos para cobrar</h3>
         {summary ? (
           <PayoutSummary summary={summary} />
@@ -59,7 +59,7 @@ export function DoneStep({ summary, headingRef }) {
           esté validada.
         </Alert>
       )}
-      <Button as={Link} to="/panel" size="lg">
+      <Button as={Link} to="/panel" size="lg" className="lg:mt-10">
         Ir a mi panel
       </Button>
     </>

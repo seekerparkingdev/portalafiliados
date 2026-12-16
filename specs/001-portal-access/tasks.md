@@ -151,12 +151,12 @@
 
 ## Fase 8: Cierre
 
-- [ ] T062 Revisar `/ingresar` y `/activar` a 320, 390, 768, 1024 y 1440 px, con nombres largos de afiliado y razón social, y corregir lo que falle en `src/components/` y `src/features/auth/components/`
-- [ ] T063 Comparar las pantallas a 1440 px con las capturas de Figma enlazadas en `specs/001-portal-access/spec.md` y corregir diferencias sin justificar en `src/features/auth/components/`
-- [ ] T064 Completar login y activación solo con teclado y revisar foco, errores anunciados y etiquetas; corregir en `src/components/` y `src/features/auth/components/`
-- [ ] T065 Comprobar que el almacenamiento y la consola del navegador no tengan contraseñas, enlaces, RFC ni CLABE (FR-025), y que `dist/` no incluya los datos de `src/features/auth/mocks/` cuando los mocks están apagados
-- [ ] T066 Recorrer los 21 escenarios de `specs/001-portal-access/quickstart.md`, ejecutar `npm run lint` y `npm run build`, y revisar las "Puertas de calidad" de `.specify/memory/constitution.md`
-- [ ] T067 [P] Actualizar `AGENTS.md` (stack ya instalado) y `MEMORY.md` (estado de la feature y próximos pasos)
+- [x] T062 Revisar `/ingresar` y `/activar` a 320, 390, 768, 1024 y 1440 px, con nombres largos de afiliado y razón social, y corregir lo que falle en `src/components/` y `src/features/auth/components/`
+- [x] T063 Comparar las pantallas a 1440 px con las capturas de Figma enlazadas en `specs/001-portal-access/spec.md` y corregir diferencias sin justificar en `src/features/auth/components/`
+- [x] T064 Completar login y activación solo con teclado y revisar foco, errores anunciados y etiquetas; corregir en `src/components/` y `src/features/auth/components/`
+- [x] T065 Comprobar que el almacenamiento y la consola del navegador no tengan contraseñas, enlaces, RFC ni CLABE (FR-025), y que `dist/` no incluya los datos de `src/features/auth/mocks/` cuando los mocks están apagados
+- [x] T066 Recorrer los 21 escenarios de `specs/001-portal-access/quickstart.md`, ejecutar `npm run lint` y `npm run build`, y revisar las "Puertas de calidad" de `.specify/memory/constitution.md` **Pendiente**: `varios@` y `ninguno@` de E21, que dependen de la fase 5
+- [x] T067 [P] Actualizar `AGENTS.md` (stack ya instalado) y `MEMORY.md` (estado de la feature y próximos pasos)
 
 ---
 

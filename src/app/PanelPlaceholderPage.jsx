@@ -11,7 +11,7 @@ export default function PanelPlaceholderPage() {
 
   return (
     <section className="flex flex-col gap-2">
-      <h1 className="text-28 leading-tight font-bold">
+      <h1 className="text-28 leading-tight font-bold wrap-anywhere">
         {affiliate?.affiliateName ?? 'Sin afiliado elegido'}
       </h1>
       <p className="text-15 text-ink-muted">Estamos construyendo tu panel.</p>

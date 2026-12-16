@@ -9,7 +9,7 @@ export function Alert({ variant = 'error', children }) {
   const { role, classes } = VARIANTS[variant]
 
   return (
-    <div role={role} className={`rounded-button border px-4 py-3 text-sm ${classes}`}>
+    <div role={role} className={`rounded-button border px-4 py-3 text-sm wrap-anywhere ${classes}`}>
       {children}
     </div>
   )
