@@ -1,10 +1,13 @@
 import { QueryClient } from '@tanstack/react-query'
 
 const MAX_RETRIES = 1
+// Sin conexión falla enseguida y se ve el error; por defecto el pedido queda en pausa, cargando.
+const NETWORK_MODE = 'always'
 
 export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
+      networkMode: NETWORK_MODE,
       staleTime: 60_000,
       // Un 4xx no se arregla reintentando.
       retry: (failureCount, error) => {
@@ -12,6 +15,6 @@ export const queryClient = new QueryClient({
         return !isClientError && failureCount < MAX_RETRIES
       },
     },
-    mutations: { retry: false },
+    mutations: { networkMode: NETWORK_MODE, retry: false },
   },
 })

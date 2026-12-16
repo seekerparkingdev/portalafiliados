@@ -24,12 +24,13 @@ export function TextField({
   isInvalid = Boolean(error),
   size = 'md',
   trailing,
+  'aria-describedby': extraDescriptionId,
   ...inputProps
 }) {
   const id = useId()
   const helpId = `${id}-help`
   const errorId = `${id}-error`
-  const describedBy = [error && errorId, help && helpId].filter(Boolean).join(' ')
+  const describedBy = [error && errorId, help && helpId, extraDescriptionId].filter(Boolean).join(' ')
   const styles = SIZES[size]
 
   return (

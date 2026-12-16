@@ -113,6 +113,30 @@ function registerFailedAttempt(email) {
   return createLockError(LOCK_MS)
 }
 
+/**
+ * Cuenta que ya puede ingresar; una invitación sin activar todavía no cuenta.
+ * @param {string} email
+ */
+export function findActiveAccount(email) {
+  const account = ACCOUNTS.find(({ user }) => user.email === email.toLowerCase())
+  const isPending =
+    account?.invitation && !readMockState().usedInvitations.includes(account.invitation)
+  return isPending ? undefined : account
+}
+
+/**
+ * Levanta el bloqueo y reinicia los intentos. No afecta a la cuenta siempre bloqueada.
+ * @param {string} email
+ */
+export function clearLoginLock(email) {
+  const key = email.toLowerCase()
+  const { failedAttempts, lockedUntil } = readMockState()
+  updateMockState({
+    failedAttempts: { ...failedAttempts, [key]: 0 },
+    lockedUntil: { ...lockedUntil, [key]: 0 },
+  })
+}
+
 /** @param {{ email: string, password: string }} credentials */
 export async function login({ email: rawEmail, password }) {
   await simulateLatency()

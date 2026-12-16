@@ -125,6 +125,7 @@ src/
     │                 RenewalConfirmation.jsx  PasswordRequirements.jsx
     │                 RecoveryEmailStep.jsx  RecoveryCodeStep.jsx
     │                 RecoveryPasswordStep.jsx  RecoveryDoneStep.jsx
+    │                 TextAction.jsx          # acción con aspecto de enlace
     ├── hooks/        useLogin.js  useLogout.js  useMe.js  useInvitation.js
     │                 useActivateAccount.js  useSavePayoutData.js  useRenewInvitation.js
     │                 useCloseOtherSession.js  useRequestRecoveryCode.js
@@ -178,6 +179,8 @@ Hechos los pasos 1 a 3 y 5 a 7; el 4 espera el diseño.
 | Ícono de ver la contraseña en azul, tachado mientras está oculta | `PasswordField.jsx` |
 | Botón inactivo | `Button.jsx` |
 | Cambiar la contraseña levanta el bloqueo | `auth.mock.js` |
+| Sin conexión, los pedidos fallan y muestran el error en lugar de quedar cargando | `query-client.js` |
+| Descripción y foco en el título de la tarjeta | `AuthCard.jsx` |
 
 ## Agregados: aprobados por el usuario (2026-12-16)
 
