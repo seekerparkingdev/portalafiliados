@@ -91,6 +91,8 @@ src/
 ├── app/
 │   ├── providers.jsx             # QueryClient + router
 │   ├── router.jsx
+│   ├── pages.js                  # páginas con carga diferida
+│   ├── NotFoundPage.jsx
 │   ├── ProtectedRoute.jsx
 │   ├── PrivateLayout.jsx         # DashboardLayout + cerrar sesión
 │   └── PanelPlaceholderPage.jsx  # provisional hasta 4.2
@@ -104,7 +106,9 @@ src/
 ├── config/
 │   ├── env.js
 │   └── tax-regimes.js            # catálogo del SAT
-├── layouts/DashboardLayout.jsx   # mínimo: contenido y cerrar sesión
+├── layouts/
+│   ├── CenteredLayout.jsx        # pantallas públicas centradas
+│   └── DashboardLayout.jsx       # mínimo: contenido y cerrar sesión
 ├── lib/
 │   ├── api-client.js  api-error.js  query-client.js
 │   └── session-store.js

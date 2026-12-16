@@ -20,10 +20,10 @@
 **Objetivo**: dejar el proyecto listo para construir.
 
 - [x] T001 Instalar `react-router@8`, `@tanstack/react-query@5`, `zustand@5`, `react-hook-form@7`, `@hookform/resolvers@7`, `zod@4` y `axios@1` en `package.json` (aprobado el 2026-12-16)
-- [ ] T002 [P] Crear `jsconfig.json` con el alias `@/*` → `src/*` y configurar el mismo alias en `vite.config.js`, sin tocar los plugins ni `devtools`
-- [ ] T003 [P] Crear `.env.example` con `VITE_USE_MOCKS=true` y `VITE_API_URL=`, sin secretos
-- [ ] T004 [P] Cambiar en `index.html` el idioma a `lang="es"` y el título a "Seeker Partners"
-- [ ] T005 [P] Agregar la fuente Inter variable en `src/assets/fonts/InterVariable.woff2` y su licencia en `src/assets/fonts/OFL.txt`
+- [x] T002 [P] Crear `jsconfig.json` con el alias `@/*` → `src/*` y configurar el mismo alias en `vite.config.js`, sin tocar los plugins ni `devtools`
+- [x] T003 [P] Crear `.env.example` con `VITE_USE_MOCKS=true` y `VITE_API_URL=`, sin secretos
+- [x] T004 [P] Cambiar en `index.html` el idioma a `lang="es"` y el título a "Seeker Partners"
+- [x] T005 [P] Agregar la fuente Inter variable en `src/assets/fonts/InterVariable.woff2` y su licencia en `src/assets/fonts/OFL.txt`
 
 ---
 
@@ -33,23 +33,23 @@
 
 **⚠️ Ninguna historia puede empezar hasta terminar esta fase.**
 
-- [ ] T006 Definir en `src/index.css` la fuente Inter (`@font-face`) y los tokens de color, esquinas y tamaños de texto de `research.md` D9 con `@theme`; mover ahí los estilos base de `src/App.css` con fondo `#f3f3f3` y texto `#1a1a1a`
-- [ ] T007 [P] Crear `src/config/env.js`, que expone `apiUrl` (`VITE_API_URL`)
-- [ ] T008 [P] Crear `src/lib/api-error.js` con la clase `ApiError` (`code`, `status`, `retryAfterSeconds`) y una función que convierte cualquier error en `ApiError`; sin respuesta del servidor usa `NETWORK_ERROR`
-- [ ] T009 [P] Crear `src/lib/session-store.js` con Zustand: `token`, `remember`, `selectedAffiliateId` y acciones `startSession`, `selectAffiliate` y `endSession`; guarda en `localStorage` si `remember` es verdadero y en `sessionStorage` si no, y limpia el otro (`research.md` D3)
-- [ ] T010 [P] Crear `src/lib/query-client.js` con el `QueryClient`, sin reintentos automáticos en mutaciones ni en errores 4xx
-- [ ] T011 Crear `src/lib/api-client.js`: única instancia de Axios, agrega el token de la sesión, convierte errores con `ApiError` y ante un 401 cierra la sesión solo si había una iniciada (depende de T007, T008, T009)
-- [ ] T012 [P] Crear `src/components/Button.jsx` con variantes primaria y secundaria, altos de 44 y 48 px, estado de carga que impide otro envío y foco visible
-- [ ] T013 [P] Crear `src/components/TextField.jsx` con etiqueta visible, ayuda, error anunciado (`aria-invalid`, `aria-describedby`), modo solo lectura y texto de 16 px por debajo de 640 px
-- [ ] T014 [P] Crear `src/components/CheckboxField.jsx` con etiqueta asociada, error y casilla de 20 px
-- [ ] T015 [P] Crear `src/components/Alert.jsx` con variantes error, aviso y éxito, y `role="alert"` o `role="status"` según corresponda
-- [ ] T016 [P] Crear `src/components/Logo.jsx` ("Seeker partners") con versión para fondo claro y fondo azul
-- [ ] T017 [P] Crear `src/components/Spinner.jsx` con texto accesible de carga
-- [ ] T018 Crear `src/components/PasswordField.jsx` sobre `TextField`, con botón para mostrar u ocultar la contraseña y `aria-label` (depende de T013)
-- [ ] T019 Crear `src/components/StatusCard.jsx` (logo, título, texto y acción) y `src/components/PendingDesignNotice.jsx`, que lo usa para el aviso provisional con texto y acción configurables (depende de T012, T016)
-- [ ] T020 Crear `src/features/auth/mocks/mock-state.js`: latencia de 600 ms y estado en `localStorage` con intentos fallidos, bloqueos y escenarios de enlaces usados; nunca guarda contraseñas, enlaces, RFC ni CLABE
-- [ ] T021 Crear `src/app/router.jsx` con `createBrowserRouter`, páginas con `React.lazy` dentro de `Suspense` y la ruta de "no encontrada", y `src/app/providers.jsx` con `QueryClientProvider` y el router (depende de T010, T017, T019)
-- [ ] T022 Actualizar `src/main.jsx` para usar `providers.jsx` y borrar `src/App.jsx` y `src/App.css` (borrado aprobado el 2026-12-16; depende de T006, T021)
+- [x] T006 Definir en `src/index.css` la fuente Inter (`@font-face`) y los tokens de color, esquinas y tamaños de texto de `research.md` D9 con `@theme`; mover ahí los estilos base de `src/App.css` con fondo `#f3f3f3` y texto `#1a1a1a`
+- [x] T007 [P] Crear `src/config/env.js`, que expone `apiUrl` (`VITE_API_URL`)
+- [x] T008 [P] Crear `src/lib/api-error.js` con la clase `ApiError` (`code`, `status`, `retryAfterSeconds`) y una función que convierte cualquier error en `ApiError`; sin respuesta del servidor usa `NETWORK_ERROR`
+- [x] T009 [P] Crear `src/lib/session-store.js` con Zustand: `token`, `remember`, `selectedAffiliateId` y acciones `startSession`, `selectAffiliate` y `endSession`; guarda en `localStorage` si `remember` es verdadero y en `sessionStorage` si no, y limpia el otro (`research.md` D3)
+- [x] T010 [P] Crear `src/lib/query-client.js` con el `QueryClient`, sin reintentos automáticos en mutaciones ni en errores 4xx
+- [x] T011 Crear `src/lib/api-client.js`: única instancia de Axios, agrega el token de la sesión, convierte errores con `ApiError` y ante un 401 cierra la sesión solo si había una iniciada (depende de T007, T008, T009)
+- [x] T012 [P] Crear `src/components/Button.jsx` con variantes primaria y secundaria, altos de 44 y 48 px, estado de carga que impide otro envío y foco visible
+- [x] T013 [P] Crear `src/components/TextField.jsx` con etiqueta visible, ayuda, error anunciado (`aria-invalid`, `aria-describedby`), modo solo lectura y texto de 16 px por debajo de 640 px
+- [x] T014 [P] Crear `src/components/CheckboxField.jsx` con etiqueta asociada, error y casilla de 20 px
+- [x] T015 [P] Crear `src/components/Alert.jsx` con variantes error, aviso y éxito, y `role="alert"` o `role="status"` según corresponda
+- [x] T016 [P] Crear `src/components/Logo.jsx` ("Seeker partners") con versión para fondo claro y fondo azul
+- [x] T017 [P] Crear `src/components/Spinner.jsx` con texto accesible de carga
+- [x] T018 Crear `src/components/PasswordField.jsx` sobre `TextField`, con botón para mostrar u ocultar la contraseña y `aria-label` (depende de T013)
+- [x] T019 Crear `src/components/StatusCard.jsx` (logo, título, texto y acción) y `src/components/PendingDesignNotice.jsx`, que lo usa para el aviso provisional con texto y acción configurables (depende de T012, T016)
+- [x] T020 Crear `src/features/auth/mocks/mock-state.js`: latencia de 600 ms y estado en `localStorage` con intentos fallidos, bloqueos y escenarios de enlaces usados; nunca guarda contraseñas, enlaces, RFC ni CLABE
+- [x] T021 Crear `src/app/router.jsx` con `createBrowserRouter`, páginas con `React.lazy` dentro de `Suspense` y la ruta de "no encontrada", y `src/app/providers.jsx` con `QueryClientProvider` y el router (depende de T010, T017, T019)
+- [x] T022 Actualizar `src/main.jsx` para usar `providers.jsx` y borrar `src/App.jsx` y `src/App.css` (borrado aprobado el 2026-12-16; depende de T006, T021)
 
 **Punto de control**: `npm run lint` y `npm run build` pasan; una ruta cualquiera muestra "no encontrada".
 
@@ -61,18 +61,18 @@
 
 **Prueba independiente**: E1, E2, E3, E6 y E7, y "¿Olvidaste tu contraseña?" de E21.
 
-- [ ] T023 [P] [US1] Crear `src/features/auth/schemas/auth.schema.js` con `loginFormSchema` (email "Obligatorio, formato válido; se quitan espacios"; contraseña "Obligatorio"; `remember` desmarcado), `userSchema` y `membershipSchema` (`role`: `admin` | `finance` | `viewer`), más sus `@typedef`
-- [ ] T024 [US1] Crear `src/features/auth/mocks/auth.mock.js` con los usuarios y emails de invitación de `quickstart.md` (los de enlaces sin activar no pueden ingresar hasta activarse), `login`, `logout` y `getMe`; `login` responde `INVALID_CREDENTIALS` y `NETWORK_ERROR` según el caso, y los datos se validan con Zod (depende de T020, T023)
-- [ ] T025 [US1] Crear `src/features/auth/api/auth.api.js` con `login`, `logout` y `getMe`, que cargan el mock con `import()` si `import.meta.env.VITE_USE_MOCKS === 'true'`, comparado directamente en el archivo para que el mock no entre en la versión final, y si no usan `apiClient` (depende de T011, T024)
-- [ ] T026 [US1] Crear `src/features/auth/hooks/useLogin.js`, `useLogout.js` y `useMe.js`; ingresar y cerrar sesión vacían la caché de consultas (depende de T025)
-- [ ] T027 [P] [US1] Crear `src/features/auth/components/AuthCard.jsx`: tarjeta blanca de 440 px con esquinas de 14 px, centrada; por debajo de 640 px ocupa el ancho con 16 px de margen y 24 px internos
-- [ ] T028 [US1] Crear `src/features/auth/components/LoginForm.jsx` con React Hook Form: email, contraseña, "Recordarme", enlace "¿Olvidaste tu contraseña?", botón "Ingresar" y texto informativo del diseño; al fallar conserva el email y muestra el texto según el código de error (depende de T023)
-- [ ] T029 [US1] Crear `src/features/auth/pages/LoginPage.jsx`, que une `AuthCard`, `LoginForm` y `useLogin`; con sesión iniciada redirige a `/panel` (depende de T026, T027, T028)
-- [ ] T030 [P] [US1] Crear `src/features/auth/pages/ForgotPasswordPage.jsx` con `PendingDesignNotice` y la acción de volver al ingreso
-- [ ] T031 [US1] Crear `src/app/ProtectedRoute.jsx` con las reglas 1, 2, 3, 5 y 8 de `contracts/routes.md`: sin sesión, cargando, error con "Reintentar", afiliado único elegido solo y contenido (depende de T026)
-- [ ] T032 [P] [US1] Crear `src/layouts/DashboardLayout.jsx`, mínimo: encabezado con logo, contenido y botón "Cerrar sesión" recibido por props o `children`, sin importar de `features`
-- [ ] T033 [US1] Crear `src/app/PanelPlaceholderPage.jsx`, que muestra el afiliado elegido y que el panel está en construcción (depende de T026)
-- [ ] T034 [US1] Declarar en `src/app/router.jsx` `/`, `/ingresar`, `/recuperar-contrasena` y `/panel`, esta última bajo `ProtectedRoute` y `DashboardLayout`, y crear `src/app/PrivateLayout.jsx`, que une `DashboardLayout` con `useLogout` (depende de T029 a T033)
+- [x] T023 [P] [US1] Crear `src/features/auth/schemas/auth.schema.js` con `loginFormSchema` (email "Obligatorio, formato válido; se quitan espacios"; contraseña "Obligatorio"; `remember` desmarcado), `userSchema` y `membershipSchema` (`role`: `admin` | `finance` | `viewer`), más sus `@typedef`
+- [x] T024 [US1] Crear `src/features/auth/mocks/auth.mock.js` con los usuarios y emails de invitación de `quickstart.md` (los de enlaces sin activar no pueden ingresar hasta activarse), `login`, `logout` y `getMe`; `login` responde `INVALID_CREDENTIALS` y `NETWORK_ERROR` según el caso, y los datos se validan con Zod (depende de T020, T023)
+- [x] T025 [US1] Crear `src/features/auth/api/auth.api.js` con `login`, `logout` y `getMe`, que cargan el mock con `import()` si `import.meta.env.VITE_USE_MOCKS === 'true'`, comparado directamente en el archivo para que el mock no entre en la versión final, y si no usan `apiClient` (depende de T011, T024)
+- [x] T026 [US1] Crear `src/features/auth/hooks/useLogin.js`, `useLogout.js` y `useMe.js`; ingresar y cerrar sesión vacían la caché de consultas (depende de T025)
+- [x] T027 [P] [US1] Crear `src/features/auth/components/AuthCard.jsx`: tarjeta blanca de 440 px con esquinas de 14 px, centrada; por debajo de 640 px ocupa el ancho con 16 px de margen y 24 px internos
+- [x] T028 [US1] Crear `src/features/auth/components/LoginForm.jsx` con React Hook Form: email, contraseña, "Recordarme", enlace "¿Olvidaste tu contraseña?", botón "Ingresar" y texto informativo del diseño; al fallar conserva el email y muestra el texto según el código de error (depende de T023)
+- [x] T029 [US1] Crear `src/features/auth/pages/LoginPage.jsx`, que une `AuthCard`, `LoginForm` y `useLogin`; con sesión iniciada redirige a `/panel` (depende de T026, T027, T028)
+- [x] T030 [P] [US1] Crear `src/features/auth/pages/ForgotPasswordPage.jsx` con `PendingDesignNotice` y la acción de volver al ingreso
+- [x] T031 [US1] Crear `src/app/ProtectedRoute.jsx` con las reglas 1, 2, 3, 5 y 8 de `contracts/routes.md`: sin sesión, cargando, error con "Reintentar", afiliado único elegido solo y contenido (depende de T026)
+- [x] T032 [P] [US1] Crear `src/layouts/DashboardLayout.jsx`, mínimo: encabezado con logo, contenido y botón "Cerrar sesión" recibido por props o `children`, sin importar de `features`
+- [x] T033 [US1] Crear `src/app/PanelPlaceholderPage.jsx`, que muestra el afiliado elegido y que el panel está en construcción (depende de T026)
+- [x] T034 [US1] Declarar en `src/app/router.jsx` `/`, `/ingresar`, `/recuperar-contrasena` y `/panel`, esta última bajo `ProtectedRoute` y `DashboardLayout`, y crear `src/app/PrivateLayout.jsx`, que une `DashboardLayout` con `useLogout` (depende de T029 a T033)
 
 **Punto de control**: el login funciona de punta a punta para una persona con un solo afiliado.
 

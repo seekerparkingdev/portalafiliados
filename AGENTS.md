@@ -11,8 +11,8 @@ con PIN `/r/:token` (5.x). El detalle de cada pantalla vive en `specs/<feature>/
 ## Stack y estructura
 
 - React 19 + Vite 8 (SPA, CSR), Tailwind CSS 4, JavaScript (`.js`/`.jsx`), oxlint.
-- Stack objetivo (aún sin instalar): React Router, TanStack Query, Zustand, React Hook Form +
-  Zod, Axios. Ver `.specify/memory/constitution.md`.
+- React Router 8 (`react-router`), TanStack Query, Zustand, React Hook Form + Zod, Axios. Ver
+  `.specify/memory/constitution.md`.
 - `.specify/memory/constitution.md`: reglas de arquitectura obligatorias (fuente de verdad).
 - `.specify/` y `.claude/skills/speckit-*`: GitHub Spec Kit (specs, planes, tareas).
 - `specs/<feature>/`: spec, plan y tareas de cada feature (los crea Spec Kit).

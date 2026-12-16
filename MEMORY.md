@@ -4,12 +4,12 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 
 ## Estado actual
 
-- Scaffold base de Vite + React 19 + Tailwind 4 (`App.jsx` vacío); sin features todavía.
+- Base técnica lista (rutas, sesión, cliente HTTP, tokens, componentes) y login (4.0) con mocks.
 - Spec Kit instalado con integración Claude (`.specify/`, `.claude/skills/speckit-*`).
 - Constitución v1.0.1 (2026-12-16) en `.specify/memory/constitution.md`.
 - `AGENTS.md` y `MEMORY.md` creados; `CLAUDE.md` solo los importa (`@AGENTS.md`, `@MEMORY.md`).
 - Feature 001 (`specs/001-portal-access`): spec de ingreso 4.0 + activación 4.1, solo maquetación
-  con mocks. Plan y tareas (67) listos; sigue `/speckit-implement`. Diseño debe entregar: selector de afiliado, recuperar
+  con mocks. Plan y tareas (67) listos; hechas las fases 1 a 3; siguen la 4 a la 8. Diseño debe entregar: selector de afiliado, recuperar
   contraseña y activación sin datos de cobro (Lectura o datos ya cargados). La vista compartida con PIN (5.x) va en spec aparte.
 - Repo con remoto en GitHub (`origin`, rama `master`).
 
@@ -35,6 +35,8 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - React Router 8 eliminó `react-router-dom`: se instala e importa `react-router`.
 - Figma: el MCP oficial agota su cuota (plan Starter); usar `figma-mcp-rs` (`npx figma-mcp-rs`)
   con su plugin abierto en Figma Desktop. Estados y errores: sección 6 de la página de Afiliados.
+- Vite no permite dos `npm run dev` a la vez en este proyecto: para probar aparte, compilar con
+  mocks en otra carpeta y servirla.
 - La constitución la define el usuario; no proponer principios por cuenta propia.
 - No suponer el alcance a partir de una sola pantalla: al principio se asumió "solo lectura"
   por los diseños 5.x y era incorrecto.
@@ -43,6 +45,5 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 
 - `/speckit-specify` por feature (4.2 panel, 4.3 links, 4.7
   eventos, 4.4 ventas, 4.5 pagos, 4.6 cuenta, 5.x vista compartida).
-- Base técnica pendiente: `jsconfig.json` + alias `@/` en
-  Vite, eliminar `src/App.css`, crear estructura `src/app`, `features`, `lib`.
+- Feature 001: fase 5 pronto, porque hoy quien tiene varios afiliados entra al panel sin elegir.
 - Elegir test runner (probablemente Vitest + Testing Library).
