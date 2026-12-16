@@ -1,8 +1,8 @@
 import { apiClient } from '@/lib/api-client'
 
 /**
- * @param {{ affiliateId: string, form: import('../schemas/payout-data.schema').PayoutDataForm }} input
- * @returns {Promise<import('../schemas/payout-data.schema').PayoutDataSummary>}
+ * @param {{ affiliateId: string, form: import('../schemas/payout-data.schema').AnyPayoutDataForm }} input
+ * @returns {Promise<import('../schemas/payout-data.schema').AnyPayoutDataSummary>}
  */
 export async function savePayoutData({ affiliateId, form }) {
   if (import.meta.env.VITE_USE_MOCKS === 'true') {

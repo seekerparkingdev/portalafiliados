@@ -1,22 +1,16 @@
 import { Link } from 'react-router'
 import { Alert } from '@/components/Alert'
 import { Button } from '@/components/Button'
+import { payoutCountry } from './payout-country'
 import { StepHeading } from './StepHeading'
 
-/** @param {{ summary: import('../schemas/payout-data.schema').PayoutDataSummary }} props */
+/** @param {{ summary: import('../schemas/payout-data.schema').AnyPayoutDataSummary }} props */
 function PayoutSummary({ summary }) {
-  const rows = [
-    { label: 'Razón social', value: summary.legalName },
-    { label: 'RFC', value: summary.taxIdMasked },
-    { label: 'CLABE interbancaria', value: summary.clabeMasked },
-    { label: 'Constancia fiscal', value: summary.taxCertificateName },
-  ]
-
   return (
     <dl className="flex flex-col gap-3 text-sm">
-      {rows.map(({ label, value }) => (
+      {payoutCountry.getSummaryRows(summary).map(({ label, value }) => (
         <div key={label} className="flex flex-col gap-x-4 sm:flex-row">
-          <dt className="shrink-0 text-ink-muted sm:w-38">{label}</dt>
+          <dt className={`shrink-0 text-ink-muted ${payoutCountry.summaryLabelClass}`}>{label}</dt>
           <dd className="min-w-0 font-semibold wrap-anywhere">{value}</dd>
         </div>
       ))}
@@ -27,7 +21,7 @@ function PayoutSummary({ summary }) {
 /**
  * Paso 3: cuenta lista. Sin `summary`, los datos para cobrar quedaron pendientes.
  * @param {{
- *   summary: import('../schemas/payout-data.schema').PayoutDataSummary | null,
+ *   summary: import('../schemas/payout-data.schema').AnyPayoutDataSummary | null,
  *   headingRef?: import('react').Ref<HTMLHeadingElement>,
  * }} props
  */
@@ -53,13 +47,8 @@ export function DoneStep({ summary, headingRef }) {
           </p>
         )}
       </section>
-      {summary && (
-        <Alert variant="warning">
-          Finanzas revisa tu constancia fiscal antes de tu primer pago. Te avisamos por email cuando
-          esté validada.
-        </Alert>
-      )}
-      <Button as={Link} to="/panel" size="lg" className="lg:mt-10">
+      {summary && <Alert variant="warning">{payoutCountry.reviewNotice}</Alert>}
+      <Button as={Link} to="/panel" size="lg" className={payoutCountry.doneActionClass}>
         Ir a mi panel
       </Button>
     </>

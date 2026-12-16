@@ -5,19 +5,16 @@ import { Button } from '@/components/Button'
 import { FileField } from '@/components/FileField'
 import { SelectField } from '@/components/SelectField'
 import { TextField } from '@/components/TextField'
-import { TAX_REGIMES } from '@/config/tax-regimes'
-import { payoutDataFormSchema } from '../schemas/payout-data.schema'
+import { payoutCountry } from './payout-country'
 import { StepHeading } from './StepHeading'
 
-const TAX_REGIME_OPTIONS = TAX_REGIMES.map(({ code, name }) => ({
-  value: code,
-  label: `${code} - ${name}`,
-}))
+const { schema, legalNamePlaceholder, taxId, taxStatus, bankAccount, certificateLabel, note } =
+  payoutCountry
 
 /**
- * Paso 2: datos para cobrar. Se puede completar después.
+ * Paso 2: datos para cobrar, según el país de la publicación. Se puede completar después.
  * @param {{
- *   onSubmit: (form: import('../schemas/payout-data.schema').PayoutDataForm) => void,
+ *   onSubmit: (form: import('../schemas/payout-data.schema').AnyPayoutDataForm) => void,
  *   onSkip: () => void,
  *   isSubmitting: boolean,
  *   errorMessage?: string,
@@ -33,8 +30,14 @@ export function PayoutDataStep({ onSubmit, onSkip, isSubmitting, errorMessage, h
     clearErrors,
     formState: { errors },
   } = useForm({
-    resolver: zodResolver(payoutDataFormSchema),
-    defaultValues: { legalName: '', taxId: '', taxRegime: '', clabe: '', taxCertificate: null },
+    resolver: zodResolver(schema),
+    defaultValues: {
+      legalName: '',
+      taxId: '',
+      [taxStatus.name]: '',
+      [bankAccount.name]: '',
+      taxCertificate: null,
+    },
   })
 
   const handleCertificateChange = (file) => {
@@ -54,7 +57,7 @@ export function PayoutDataStep({ onSubmit, onSkip, isSubmitting, errorMessage, h
         <TextField
           size="lg"
           label="Razón social"
-          placeholder="Como figura en tu constancia fiscal"
+          placeholder={legalNamePlaceholder}
           autoComplete="organization"
           error={errors.legalName?.message}
           {...register('legalName')}
@@ -62,37 +65,35 @@ export function PayoutDataStep({ onSubmit, onSkip, isSubmitting, errorMessage, h
         <div className="grid gap-4 sm:grid-cols-2">
           <TextField
             size="lg"
-            label="RFC"
-            placeholder="12 o 13 caracteres"
             autoComplete="off"
-            autoCapitalize="characters"
             spellCheck={false}
+            {...taxId}
             error={errors.taxId?.message}
             {...register('taxId')}
           />
           <SelectField
-            label="Régimen fiscal"
-            options={TAX_REGIME_OPTIONS}
-            error={errors.taxRegime?.message}
-            {...register('taxRegime')}
+            label={taxStatus.label}
+            options={taxStatus.options}
+            error={errors[taxStatus.name]?.message}
+            {...register(taxStatus.name)}
           />
         </div>
         <TextField
           size="lg"
-          label="CLABE interbancaria"
-          placeholder="18 dígitos"
+          label={bankAccount.label}
+          placeholder={bankAccount.placeholder}
           help="Debe estar a nombre de la razón social."
           inputMode="numeric"
           autoComplete="off"
-          error={errors.clabe?.message}
-          {...register('clabe')}
+          error={errors[bankAccount.name]?.message}
+          {...register(bankAccount.name)}
         />
         <Controller
           control={control}
           name="taxCertificate"
           render={({ field }) => (
             <FileField
-              label="Constancia de situación fiscal (PDF)"
+              label={certificateLabel}
               accept="application/pdf"
               file={field.value}
               onChange={handleCertificateChange}
@@ -117,9 +118,7 @@ export function PayoutDataStep({ onSubmit, onSkip, isSubmitting, errorMessage, h
           </Button>
         </div>
       </form>
-      <p className="text-xs text-ink-muted">
-        En Argentina se piden CUIT, condición frente al IVA y CBU/CVU.
-      </p>
+      {note && <p className="text-xs text-ink-muted">{note}</p>}
     </>
   )
 }

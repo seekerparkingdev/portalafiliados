@@ -176,7 +176,7 @@ La primera entrega son los pasos 1 y 2.
 9. **Historia 6**: recuperar contraseña, y después la misma revisión del cierre sobre lo que cambió.
 10. **Argentina**: país en la configuración, datos para cobrar y resumen, y revisión de los dos países.
 
-Hechos los pasos 1 a 3 y 5 a 9; el 4 espera el diseño y el 10 está por hacerse.
+Hechos los pasos 1 a 3 y 5 a 10; el 4 espera el diseño.
 
 ## Cambios en lo ya construido
 

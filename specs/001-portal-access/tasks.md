@@ -219,13 +219,13 @@
 
 **Prueba independiente**: E35 a E40.
 
-- [ ] T094 [US2] Agregar `VITE_COUNTRY`: exponer `country` en `src/config/env.js` (vacío equivale a `mx`), comprobarlo en `vite.config.js` para que `npm run dev` y `npm run build` se detengan con un mensaje que nombre los valores válidos si no es `mx` ni `ar`, y documentarlo en `.env.example` (FR-036, `research.md` D18)
-- [ ] T095 [P] [US2] Crear `src/config/vat-conditions.js` con `registered` "Responsable inscripto", `monotributo` "Monotributo" y `exempt` "Exento" (FR-037, `research.md` D20)
-- [ ] T096 [US2] Agregar a `src/features/auth/schemas/payout-data.schema.js` los esquemas de formulario y resumen de Argentina con sus `@typedef`, compartiendo `legalName` y `taxCertificate` con México, que no cambia. `taxId`: "Quitar espacios y guiones", "11 dígitos", "El CUIT tiene 11 dígitos"; `vatCondition`: "Elegí tu condición frente al IVA"; `cbu`: "Quitar espacios y guiones", "22 dígitos", "El CBU o CVU tiene 22 dígitos" (A4). Resumen: `legalName`, `taxIdMasked`, `vatCondition`, `cbuMasked`, `taxCertificateName` y `status` (FR-037, FR-038; depende de T095)
-- [ ] T097 [US2] Crear `src/features/auth/components/payout-country.js` con la configuración de cada país: esquema y valores iniciales; etiquetas, ayudas y opciones del paso 2; nota final, solo en Argentina ("Condición frente al IVA: Responsable inscripto, Monotributo o Exento."); filas del resumen y aviso de revisión. Textos exactos de Figma 8185:55965 y 8185:56024 (FR-036 a FR-039, `research.md` D19; depende de T094, T096)
-- [ ] T098 [US2] Usar esa configuración en `src/features/auth/components/PayoutDataStep.jsx` según `env.country`, con CUIT y condición frente al IVA en dos columnas desde 640 px y teclado numérico en CUIT y CBU / CVU; quitar la nota sobre Argentina de México (FR-037, FR-039; depende de T097)
-- [ ] T099 [US2] Usar esa configuración en `src/features/auth/components/DoneStep.jsx` para las filas y el aviso de revisión, con la columna de etiquetas de 170 px en Argentina (FR-038; depende de T097)
-- [ ] T100 [US2] Devolver en `src/features/auth/mocks/payout-data.mock.js` el resumen del país de la publicación: CUIT como `30-••••••••-7` y CBU / CVU como `•••• •••• •••• •••• ••4821`, validado con su esquema y sin guardar los valores completos (FR-025, FR-026, FR-038; depende de T094, T096)
+- [x] T094 [US2] Agregar `VITE_COUNTRY`: exponer `country` en `src/config/env.js` (vacío equivale a `mx`), comprobarlo en `vite.config.js` para que `npm run dev` y `npm run build` se detengan con un mensaje que nombre los valores válidos si no es `mx` ni `ar`, y documentarlo en `.env.example` (FR-036, `research.md` D18)
+- [x] T095 [P] [US2] Crear `src/config/vat-conditions.js` con `registered` "Responsable inscripto", `monotributo` "Monotributo" y `exempt` "Exento" (FR-037, `research.md` D20)
+- [x] T096 [US2] Agregar a `src/features/auth/schemas/payout-data.schema.js` los esquemas de formulario y resumen de Argentina con sus `@typedef`, compartiendo `legalName` y `taxCertificate` con México, que no cambia. `taxId`: "Quitar espacios y guiones", "11 dígitos", "El CUIT tiene 11 dígitos"; `vatCondition`: "Elegí tu condición frente al IVA"; `cbu`: "Quitar espacios y guiones", "22 dígitos", "El CBU o CVU tiene 22 dígitos" (A4). Resumen: `legalName`, `taxIdMasked`, `vatCondition`, `cbuMasked`, `taxCertificateName` y `status` (FR-037, FR-038; depende de T095)
+- [x] T097 [US2] Crear `src/features/auth/components/payout-country.js` con la configuración de cada país: esquema y valores iniciales; etiquetas, ayudas y opciones del paso 2; nota final, solo en Argentina ("Condición frente al IVA: Responsable inscripto, Monotributo o Exento."); filas del resumen y aviso de revisión. Textos exactos de Figma 8185:55965 y 8185:56024 (FR-036 a FR-039, `research.md` D19; depende de T094, T096)
+- [x] T098 [US2] Usar esa configuración en `src/features/auth/components/PayoutDataStep.jsx` según `env.country`, con CUIT y condición frente al IVA en dos columnas desde 640 px y teclado numérico en CUIT y CBU / CVU; quitar la nota sobre Argentina de México (FR-037, FR-039; depende de T097)
+- [x] T099 [US2] Usar esa configuración en `src/features/auth/components/DoneStep.jsx` para las filas y el aviso de revisión, con la columna de etiquetas de 170 px en Argentina (FR-038; depende de T097)
+- [x] T100 [US2] Devolver en `src/features/auth/mocks/payout-data.mock.js` el resumen del país de la publicación: CUIT como `30-••••••••-7` y CBU / CVU como `•••• •••• •••• •••• ••4821`, validado con su esquema y sin guardar los valores completos (FR-025, FR-026, FR-038; depende de T094, T096)
 
 **Punto de control**: la activación se completa en los dos países y México se comporta igual que antes, sin la nota.
 
@@ -233,10 +233,10 @@
 
 ## Fase 13: Cierre de Argentina
 
-- [ ] T101 Comparar los pasos 2 y 3 de Argentina con Figma a 1440 px y revisar los dos países a 320, 390, 768 y 1024 px y solo con teclado; corregir en `src/features/auth/components/` (FR-022 a FR-024)
-- [ ] T102 Comprobar en Argentina que almacenamiento, dirección y consola no tengan CUIT ni CBU / CVU completos (FR-025), y que `dist/` sin mocks no incluya los datos de `src/features/auth/mocks/`
-- [ ] T103 Recorrer E35 a E40 de `specs/001-portal-access/quickstart.md` y repetir E8 a E19 en México, ejecutar `npm run lint` y `npm run build` con cada país, y revisar las "Puertas de calidad" de `.specify/memory/constitution.md`
-- [ ] T104 [P] Actualizar `MEMORY.md` con el estado de la feature y la variable `VITE_COUNTRY`
+- [x] T101 Comparar los pasos 2 y 3 de Argentina con Figma a 1440 px y revisar los dos países a 320, 390, 768 y 1024 px y solo con teclado; corregir en `src/features/auth/components/` (FR-022 a FR-024)
+- [x] T102 Comprobar en Argentina que almacenamiento, dirección y consola no tengan CUIT ni CBU / CVU completos (FR-025), y que `dist/` sin mocks no incluya los datos de `src/features/auth/mocks/`
+- [x] T103 Recorrer E35 a E40 de `specs/001-portal-access/quickstart.md` y repetir E8 a E19 en México, ejecutar `npm run lint` y `npm run build` con cada país, y revisar las "Puertas de calidad" de `.specify/memory/constitution.md`
+- [x] T104 [P] Actualizar `MEMORY.md` con el estado de la feature y la variable `VITE_COUNTRY`
 
 ---
 
@@ -280,7 +280,7 @@ US2 ─► Fase 12 (Argentina) ─► Fase 13
 3. **Tercera entrega**: US3, US4 y US5.
 4. **Cierre**: revisión visual, accesibilidad y validación completa.
 5. **Quinta entrega**: fases 9 a 11, ya hechas.
-6. **Entrega actual**: fases 12 y 13, que conviene hacer juntas porque son pocas tareas.
+6. **Sexta entrega**: fases 12 y 13, ya hechas.
 
 ## Fuera de estas tareas: esperan diseño
 
