@@ -38,6 +38,7 @@ Archivo de Figma "Seeker Side Proyects + Ajustes", página "Seeker Parking V.2 -
 - P: ¿Cuánto dura el código y cuántos intentos admite? → R: 10 minutos y 5 intentos; después hay que pedir otro. El backend lo confirma.
 - P: Después de verificar el código, ¿cuánto tiempo hay para crear la contraseña nueva? → R: 10 minutos propios, desde la verificación, y para un solo cambio. El backend lo confirma.
 - P: Si se pulsa "Usar otro email" y se escribe el mismo, ¿se envía otro código? → R: No mientras dure la espera de 60 segundos: vuelve a la pantalla del código y la cuenta regresiva sigue.
+- P: Si el código vence por el quinto intento antes de los 60 segundos, ¿se puede reenviar enseguida? → R: No. Se mantiene la espera, aunque el diseño muestre el botón con el código vencido.
 
 ## Escenarios de usuario y pruebas *(obligatorio)*
 
@@ -210,7 +211,7 @@ Quien olvidó su contraseña pide un código por email, lo escribe y crea una co
 - **FR-030**: Tras pedir el código, el sistema DEBE mostrar "Revisá tu email" con el email escrito, tenga cuenta o no, sin revelar si existe.
 - **FR-031**: El código DEBE tener 6 dígitos y escribirse en seis casillas, que avanzan solas y admiten pegarlo completo. "Verificar código" DEBE estar inactivo hasta completarlas.
 - **FR-032**: El código DEBE vencer a los 10 minutos, al quinto intento incorrecto o al pedir otro. El sistema DEBE distinguir "El código no es correcto." de "El código venció. Pedí uno nuevo.", que se muestra desde el quinto intento. Verificarlo DEBE dar 10 minutos para crear la contraseña, válidos para un solo cambio.
-- **FR-033**: La pantalla del código DEBE permitir reenviarlo tras una espera de 60 segundos con cuenta regresiva visible ("Reenviar código en 0:45"), confirmar el reenvío, usar otro email (sin acortar la espera si se escribe el mismo) y mostrar "¿No te llegó? Revisá tu bandeja de spam".
+- **FR-033**: La pantalla del código DEBE permitir reenviarlo tras una espera de 60 segundos, también si el código venció antes, con cuenta regresiva visible ("Reenviar código en 0:45"), confirmar el reenvío, usar otro email (sin acortar la espera si se escribe el mismo) y mostrar "¿No te llegó? Revisá tu bandeja de spam".
 - **FR-034**: La pantalla de contraseña nueva DEBE mostrar los requisitos de FR-013 y marcar cada uno al cumplirse, pedir la repetición y avisar que al guardar se cierran las sesiones abiertas en otros dispositivos. "Guardar contraseña" DEBE estar inactivo hasta que todo sea válido. "Las contraseñas no coinciden" DEBE aparecer al salir del campo y, desde entonces, actualizarse al escribir.
 - **FR-035**: Al guardar, el sistema DEBE mostrar "Cambiaste tu contraseña", con el texto del diseño y "Ir a ingresar", que lleva al login sin iniciar sesión.
 

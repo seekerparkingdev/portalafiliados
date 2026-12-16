@@ -155,6 +155,7 @@ export default function ForgotPasswordPage() {
       {step === 'password' && (
         <RecoveryPasswordStep
           headingRef={headingRef}
+          email={email}
           onSubmit={handleSavePassword}
           isSubmitting={passwordReset.isPending}
           errorMessage={getErrorMessage(passwordReset.error)}

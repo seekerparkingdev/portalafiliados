@@ -83,6 +83,7 @@ Tomados de Figma y definidos como tokens en `src/index.css`.
 
 - Con las casillas vacías tras un error, Figma muestra "Verificar código" activo. Queda inactivo, como pide FR-031 y como está en el camino feliz.
 - "Las contraseñas no coinciden" usa `#d32f2f` en Figma; se usa `#c0392b`, igual que los demás errores del mismo diseño.
+- Con el código vencido, Figma muestra "Reenviar código" disponible. Si venció por el quinto intento antes de los 60 segundos, se mantiene la cuenta regresiva (FR-033), para no facilitar que se prueben códigos.
 - El botón inactivo es el azul de acción al 45 % de opacidad.
 
 ## D10. Régimen fiscal

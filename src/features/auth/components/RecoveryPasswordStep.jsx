@@ -12,12 +12,19 @@ import { PasswordRequirements } from './PasswordRequirements'
  * Crea la contraseña nueva.
  * @param {{
  *   headingRef: import('react').Ref<HTMLHeadingElement>,
+ *   email: string,
  *   onSubmit: (form: import('../schemas/password-recovery.schema').RecoveryPasswordForm) => void,
  *   isSubmitting: boolean,
  *   errorMessage?: string,
  * }} props
  */
-export function RecoveryPasswordStep({ headingRef, onSubmit, isSubmitting, errorMessage }) {
+export function RecoveryPasswordStep({
+  headingRef,
+  email,
+  onSubmit,
+  isSubmitting,
+  errorMessage,
+}) {
   const requirementsId = useId()
   const {
     control,
@@ -36,6 +43,8 @@ export function RecoveryPasswordStep({ headingRef, onSubmit, isSubmitting, error
   return (
     <AuthCard headingRef={headingRef} title="Creá una contraseña nueva">
       <form noValidate onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
+        {/* Oculto: le dice al gestor de contraseñas qué cuenta actualizar. */}
+        <input type="email" autoComplete="username" value={email} readOnly hidden />
         {errorMessage && <Alert>{errorMessage}</Alert>}
         <div className="flex flex-col gap-2">
           <PasswordField
@@ -65,7 +74,7 @@ export function RecoveryPasswordStep({ headingRef, onSubmit, isSubmitting, error
           Guardar contraseña
         </Button>
       </form>
-      <p className="mt-2 text-xs leading-normal text-ink-muted">
+      <p className="mt-4 text-xs leading-normal text-ink-muted">
         Es la contraseña de tu cuenta de Seeker. Al guardarla se cierran las sesiones abiertas en
         otros dispositivos.
       </p>

@@ -188,7 +188,7 @@ No están en la spec ni en el diseño, y hacen falta para completar la historia 
 
 | # | Agregado | Motivo |
 |---|----------|--------|
-| A1 | Al terminar la espera, el texto pasa a ser el botón "Reenviar código" | El diseño solo muestra la cuenta regresiva |
+| A1 | Al terminar la espera, el texto pasa a ser el botón "Reenviar código" | El diseño solo mostraba la cuenta regresiva; el 2026-12-16 se sumó el botón, en gris, al estado de código vencido |
 | A2 | Requisito de contraseña sin cumplir: el mismo ícono en gris | El diseño solo muestra los tres cumplidos |
 | A3 | Textos mientras se procesa: "Enviando…", "Verificando…", "Guardando…" | Mismo criterio que el login y la activación |
 

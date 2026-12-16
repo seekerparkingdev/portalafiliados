@@ -117,6 +117,7 @@ export function RecoveryCodeStep({
           </p>
         ) : (
           <TextAction
+            tone="muted"
             onClick={() => !isBusy && onResend({ onSent: restart })}
             aria-disabled={isBusy || undefined}
           >

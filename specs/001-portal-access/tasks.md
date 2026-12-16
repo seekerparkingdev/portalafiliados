@@ -205,11 +205,11 @@
 
 ## Fase 11: Cierre de la historia 6
 
-- [ ] T089 Comparar la recuperación con Figma a 1440 px y revisarla, junto con login y activación, a 320, 390, 768 y 1024 px; corregir en `src/components/` y `src/features/auth/components/` (FR-022, FR-023)
-- [ ] T090 Completar la recuperación solo con teclado y revisar foco, errores anunciados y etiquetas de las casillas; corregir en `src/components/CodeField.jsx` y `src/features/auth/components/` (FR-024)
-- [ ] T091 Comprobar que almacenamiento, dirección y consola no tengan códigos, `resetToken` ni contraseñas (FR-025), y que `dist/` sin mocks no incluya los datos de `src/features/auth/mocks/`
-- [ ] T092 Recorrer E1 a E34 de `specs/001-portal-access/quickstart.md` (salvo `varios@` y `ninguno@` de E21 si la fase 5 sigue en pausa), ejecutar `npm run lint` y `npm run build`, y revisar las "Puertas de calidad" de `.specify/memory/constitution.md`
-- [ ] T093 [P] Actualizar `MEMORY.md` con el estado de la feature
+- [x] T089 Comparar la recuperación con Figma a 1440 px y revisarla, junto con login y activación, a 320, 390, 768 y 1024 px; corregir en `src/components/` y `src/features/auth/components/` (FR-022, FR-023)
+- [x] T090 Completar la recuperación solo con teclado y revisar foco, errores anunciados y etiquetas de las casillas; corregir en `src/components/CodeField.jsx` y `src/features/auth/components/` (FR-024)
+- [x] T091 Comprobar que almacenamiento, dirección y consola no tengan códigos, `resetToken` ni contraseñas (FR-025), y que `dist/` sin mocks no incluya los datos de `src/features/auth/mocks/`
+- [x] T092 Recorrer E1 a E34 de `specs/001-portal-access/quickstart.md` (salvo `varios@` y `ninguno@` de E21: la fase 5 sigue en pausa), ejecutar `npm run lint` y `npm run build`, y revisar las "Puertas de calidad" de `.specify/memory/constitution.md`
+- [x] T093 [P] Actualizar `MEMORY.md` con el estado de la feature
 
 ---
 
