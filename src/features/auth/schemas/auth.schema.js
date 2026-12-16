@@ -4,7 +4,7 @@ export const loginFormSchema = z.object({
   email: z
     .string()
     .trim()
-    .min(1, 'Ingresá tu email')
+    .min(1, 'Ingresá tu email.')
     .pipe(z.email('Revisá el formato del email')),
   password: z.string().min(1, 'Ingresá tu contraseña'),
   remember: z.boolean(),

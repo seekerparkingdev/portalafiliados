@@ -8,9 +8,10 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - Spec Kit instalado con integración Claude (`.specify/`, `.claude/skills/speckit-*`).
 - Constitución v1.0.1 (2026-12-16) en `.specify/memory/constitution.md`.
 - Feature 001 (`specs/001-portal-access`): spec de ingreso 4.0 + activación 4.1, solo maquetación
-  con mocks. Plan y tareas (67) listos; hechas todas las fases menos la 5
-  (selector), en pausa hasta tener su diseño. Al hacerla, probar `varios@` y `ninguno@` de E21. Diseño debe entregar: selector de afiliado, recuperar
-  contraseña y activación sin datos de cobro (Lectura o datos ya cargados). La vista compartida con PIN (5.x) va en spec aparte.
+  con mocks. Plan y tareas (93) listos; hechas las fases 1 a 9 menos la 5
+  (selector), en pausa hasta tener su diseño. Al hacerla, probar `varios@` y `ninguno@` de E21. Recuperar contraseña: ya está en la
+  spec (historia 6, FR-029 a FR-035) y son las fases 10 y 11, sin implementar. La regla de contraseña
+  (8 + mayúsculas) ya es la misma en la activación. Diseño debe entregar: selector de afiliado y activación sin datos de cobro (Lectura o datos ya cargados). La vista compartida con PIN (5.x) va en spec aparte.
 - Repo con remoto en GitHub (`origin`, rama `master`).
 
 ## Decisiones (y por qué)

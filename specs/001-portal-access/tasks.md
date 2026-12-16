@@ -4,12 +4,12 @@
 
 **Requisitos previos**: [plan.md](./plan.md), [spec.md](./spec.md), [research.md](./research.md), [data-model.md](./data-model.md), [contracts/](./contracts/), [quickstart.md](./quickstart.md)
 
-**Pruebas**: no hay tareas de pruebas automáticas, porque la spec no las pide y el proyecto no tiene test runner. Cada fase se valida a mano con los escenarios (E1 a E21) de `quickstart.md`.
+**Pruebas**: no hay tareas de pruebas automáticas, porque la spec no las pide y el proyecto no tiene test runner. Cada fase se valida a mano con los escenarios (E1 a E34) de `quickstart.md`.
 
 ## Formato: `[ID] [P?] [Historia?] Descripción`
 
 - **[P]**: se puede hacer en paralelo (archivos distintos, sin depender de tareas sin terminar de su fase)
-- **[US1] a [US5]**: historia de usuario de la spec
+- **[US1] a [US6]**: historia de usuario de la spec
 
 **Reglas para todas las tareas**: textos de UI exactos del diseño o de `data-model.md` y `contracts/api.md`; estilos solo con clases de Tailwind y tokens; imports con `@/`; contratos con JSDoc; comentarios en español.
 
@@ -108,7 +108,7 @@
 
 ## Fase 5: Historia 3, elegir afiliado (Prioridad: P2)
 
-**Objetivo**: dejar lista la lógica de varios afiliados. **La pantalla del selector no se maqueta hasta recibir el diseño.**
+**Objetivo**: dejar lista la lógica de varios afiliados. **La pantalla del selector no se maqueta hasta recibir el diseño.** Por decisión del usuario (2026-12-16), toda la fase espera ese diseño; no publicar el portal antes de terminarla.
 
 **Prueba independiente**: `varios@` y `ninguno@` de E21; ninguno puede abrir `/panel`.
 
@@ -160,6 +160,59 @@
 
 ---
 
+## Fase 9: Ajustes por el diseño nuevo
+
+**Objetivo**: llevar lo ya construido a la regla de contraseña y al aspecto del diseño de recuperar contraseña. Las tareas T035, T046 y T028 describen la versión anterior.
+
+**Prueba independiente**: E3 y E8, con los textos nuevos.
+
+- [x] T068 [P] Crear `src/features/auth/schemas/password.schema.js` con los tres requisitos en un solo lugar (identificador, texto de la lista, mensaje de error y comprobación) y `newPasswordSchema`: "8 caracteres o más", "Al menos una letra y un número" y "Al menos una mayúscula y una minúscula", con los mensajes de `data-model.md` (FR-013, `research.md` D15)
+- [x] T069 Usar `newPasswordSchema` en `passwordStepSchema` de `src/features/auth/schemas/invitation.schema.js` y quitar la regla de 10 caracteres (FR-013; depende de T068)
+- [x] T070 Cambiar en `src/features/auth/components/PasswordStep.jsx` los textos a "Tiene que tener al menos 8 caracteres.", "Mínimo 8 caracteres" y "Usá letras, números, mayúsculas y minúsculas. Evitá tu nombre o tu correo." (FR-013; depende de T069)
+- [x] T071 [P] Agregar en `src/index.css` los tokens `danger-field` `#c0392b`, `success` `#1f7a4d`, `success-bg` `#e6f4ec` y `check` `#a3d162` (FR-022, `research.md` D9)
+- [x] T072 Usar `danger-field` en el borde y el texto de error de `src/components/TextField.jsx`, `SelectField.jsx`, `FileField.jsx` y `CheckboxField.jsx`; `Alert.jsx` no cambia (FR-003, FR-029; depende de T071)
+- [x] T073 [P] Cambiar el ícono de `src/components/PasswordField.jsx` a color `action`, tachado mientras la contraseña está oculta y sin tachar cuando se ve; los `aria-label` no cambian (FR-027)
+- [x] T074 [P] Agregar `isDisabled` a `src/components/Button.jsx`: no ejecuta la acción ni envía el formulario, usa `aria-disabled` para no perder el foco y se ve al 45 % de opacidad, distinto del estado de carga (FR-031, FR-034)
+- [x] T075 Mostrar `INVALID_CREDENTIALS` en `src/features/auth/components/LoginForm.jsx` como "El email o la contraseña no coinciden." bajo la contraseña, con los dos campos marcados; los demás errores siguen en `Alert`, y la marca se quita al editar cualquiera de los dos campos (FR-003; depende de T072). Cambiar también en `src/features/auth/schemas/auth.schema.js` el mensaje a "Ingresá tu email.", con punto como en el diseño (FR-022)
+
+**Punto de control**: login y activación funcionan con los textos, la regla y los colores nuevos.
+
+---
+
+## Fase 10: Historia 6, recuperar la contraseña (Prioridad: P2)
+
+**Objetivo**: pedir un código, verificarlo, crear una contraseña nueva y volver al ingreso.
+
+**Prueba independiente**: E22 a E34.
+
+- [ ] T076 [P] [US6] Crear `src/features/auth/schemas/password-recovery.schema.js`: `recoveryEmailSchema` (mismas reglas que el email del ingreso), `recoveryCodeSchema` ("6 dígitos; se quitan espacios"), `recoveryPasswordSchema` (usa `newPasswordSchema`; `passwordConfirmation` "Igual a `password`", "Las contraseñas no coinciden") y `recoveryGrantSchema` (`resetToken`), con sus `@typedef` (FR-029, FR-031, FR-034; depende de T068)
+- [ ] T077 [US6] Exportar desde `src/features/auth/mocks/auth.mock.js` una función que dice si un email tiene una cuenta activa y otra que levanta su bloqueo y reinicia sus intentos, sin cambiar `login` (FR-026, FR-030)
+- [ ] T078 [US6] Crear `src/features/auth/mocks/password-recovery.mock.js` con `requestRecoveryCode`, `verifyRecoveryCode` y `resetPassword`: código `482913`, vigencia de 10 minutos, quinto intento incorrecto o reenvío que lo anulan, `RECOVERY_CODE_INVALID` y `RECOVERY_CODE_EXPIRED`; un email sin cuenta responde igual pero ningún código sirve; `sinconexion@seeker.test` falla por conexión; el permiso dura 10 minutos desde la verificación y sirve una sola vez; sin conexión en el navegador, las tres fallan con `NETWORK_ERROR`; cambiar la contraseña levanta el bloqueo. El estado vive solo en memoria y no guarda la contraseña (FR-025, FR-026, FR-030, FR-032; depende de T076, T077)
+- [ ] T079 [US6] Crear `src/features/auth/api/password-recovery.api.js` con las tres operaciones de `contracts/api.md` y el mismo patrón que `auth.api.js` (FR-026; depende de T078)
+- [ ] T080 [US6] Crear `src/features/auth/hooks/useRequestRecoveryCode.js`, `useVerifyRecoveryCode.js` y `useResetPassword.js` (FR-030, FR-032, FR-035; depende de T079)
+- [ ] T081 [P] [US6] Crear `src/features/auth/hooks/useCountdown.js`, que calcula los segundos restantes a partir de la hora de fin (FR-033, `research.md` D16)
+- [ ] T082 [P] [US6] Crear `src/components/CodeField.jsx`: grupo con etiqueta y casillas de 50 × 55 px que se achican a 320 px; avanza al escribir, retrocede al borrar, reparte el código pegado con o sin espacios, teclado numérico, `autocomplete="one-time-code"`, nombre accesible por casilla y error anunciado (FR-031)
+- [ ] T083 [P] [US6] Crear `src/features/auth/components/PasswordRequirements.jsx`: los tres requisitos con ícono verde al cumplirse y gris si faltan (A2), con su estado también en texto para lectores de pantalla (FR-034; depende de T068)
+- [ ] T084 [US6] Crear `src/features/auth/components/RecoveryEmailStep.jsx`: título, texto, email con "nombre@empresa.com", "Enviarme el código" ("Enviando…", A3), "Volver a ingresar" y error de conexión en `Alert` (FR-029; depende de T076)
+- [ ] T085 [US6] Crear `src/features/auth/components/RecoveryCodeStep.jsx`: email escrito, `CodeField`, "Verificar código" inactivo hasta completar ("Verificando…", A3), errores de código que vacían las casillas, cuenta regresiva "Reenviar código en 0:45" que al terminar pasa a ser el botón "Reenviar código" (A1), "✓ Te enviamos un código nuevo.", "Usar otro email", aviso de spam y error de conexión en `Alert` al verificar o reenviar, sin borrar el código escrito (FR-030 a FR-033; depende de T074, T081, T082)
+- [ ] T086 [US6] Crear `src/features/auth/components/RecoveryPasswordStep.jsx`: contraseña con `PasswordRequirements`, repetición con "Las contraseñas no coinciden" al salir del campo y actualizado al escribir desde entonces, error de conexión en `Alert` sin borrar lo escrito, "Guardar contraseña" inactivo hasta que todo sea válido ("Guardando…", A3) y aviso de cierre de las otras sesiones (FR-034; depende de T074, T076, T083)
+- [ ] T087 [P] [US6] Crear `src/features/auth/components/RecoveryDoneStep.jsx`: ícono de confirmación, "Cambiaste tu contraseña", los dos textos del diseño y "Ir a ingresar" (FR-035; depende de T071)
+- [ ] T088 [US6] Reemplazar el aviso de `src/features/auth/pages/ForgotPasswordPage.jsx` por los cuatro pasos dentro de `AuthCard`: paso, email, `resetToken` y fin de la espera solo en memoria; con el mismo email antes de los 60 segundos vuelve al código sin pedir otro; foco en el título al cambiar de paso; si el permiso venció al guardar, vuelve al código con "El código venció. Pedí uno nuevo."; con sesión iniciada redirige a `/panel`. La ruta ya existe (FR-006, FR-025, FR-030 a FR-035; depende de T080, T084 a T087)
+
+**Punto de control**: se recupera la contraseña de punta a punta y ningún paso se puede saltear.
+
+---
+
+## Fase 11: Cierre de la historia 6
+
+- [ ] T089 Comparar la recuperación con Figma a 1440 px y revisarla, junto con login y activación, a 320, 390, 768 y 1024 px; corregir en `src/components/` y `src/features/auth/components/` (FR-022, FR-023)
+- [ ] T090 Completar la recuperación solo con teclado y revisar foco, errores anunciados y etiquetas de las casillas; corregir en `src/components/CodeField.jsx` y `src/features/auth/components/` (FR-024)
+- [ ] T091 Comprobar que almacenamiento, dirección y consola no tengan códigos, `resetToken` ni contraseñas (FR-025), y que `dist/` sin mocks no incluya los datos de `src/features/auth/mocks/`
+- [ ] T092 Recorrer E1 a E34 de `specs/001-portal-access/quickstart.md` (salvo `varios@` y `ninguno@` de E21 si la fase 5 sigue en pausa), ejecutar `npm run lint` y `npm run build`, y revisar las "Puertas de calidad" de `.specify/memory/constitution.md`
+- [ ] T093 [P] Actualizar `MEMORY.md` con el estado de la feature
+
+---
+
 ## Dependencias
 
 ```text
@@ -167,12 +220,15 @@ Fase 1 ─► Fase 2 ─► US1 ─┬─► US2 ─► US5
                          ├─► US3
                          └─► US4
                                   todas ─► Cierre
+
+Fase 9 ─► US6 ─► Cierre de la historia 6
 ```
 
 - **US1**: solo necesita la base.
 - **US2**: usa la sesión, el panel y el login de US1.
 - **US3 y US4**: dependen de US1 y son independientes entre sí y de US2.
 - **US5**: completa la página de activación de US2.
+- **Fase 9 y US6**: dependen de US1 y US2, ya hechas, y no de la fase 5.
 
 `router.jsx`, `LoginForm.jsx` y `ActivationPage.jsx` se tocan en más de una historia: si trabajan varias personas, conviene coordinar esos archivos.
 
@@ -183,6 +239,8 @@ Fase 1 ─► Fase 2 ─► US1 ─┬─► US2 ─► US5
 - **US2**: T035, T036, T039, T042 a T045 y T048.
 - **US3 y US4**: enteras en paralelo, una vez terminada US1.
 - **US5**: T059 junto con T057 y T058.
+- **Fase 9**: T068, T071, T073 y T074.
+- **US6**: T076, T081, T082, T083 y T087; T084 después de T076.
 
 ## Estrategia
 
@@ -190,13 +248,13 @@ Fase 1 ─► Fase 2 ─► US1 ─┬─► US2 ─► US5
 2. **Segunda entrega**: US2, con la activación completa.
 3. **Tercera entrega**: US3, US4 y US5.
 4. **Cierre**: revisión visual, accesibilidad y validación completa.
+5. **Entrega actual**: fases 9 a 11. La fase 9 se puede revisar sola antes de seguir.
 
 ## Fuera de estas tareas: esperan diseño
 
 | Pantalla | Se reemplaza |
 |----------|--------------|
 | Selector de afiliado y caso sin afiliados | `SelectAffiliatePage.jsx` |
-| Recuperar contraseña | `ForgotPasswordPage.jsx` |
 | Activación sin paso 2 | El aviso en `ActivationPage.jsx` |
 
 Cuando llegue un diseño: actualizar la spec y agregar las tareas con `/speckit-converge`.

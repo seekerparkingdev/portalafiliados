@@ -58,13 +58,25 @@ Es lo único que se muestra después de guardar; llega enmascarado.
 | `taxCertificateName` | `constancia-ocesa.pdf` |
 | `status` | `in_review` |
 
+### Recuperación de contraseña (`PasswordRecovery`)
+
+Vive solo en memoria mientras la pantalla está abierta.
+
+| Campo | Tipo | Regla |
+|-------|------|-------|
+| `email` | texto | El que escribió la persona, tenga cuenta o no |
+| `resetToken` | texto o nulo | Lo entrega la verificación; dura 10 minutos desde ese momento y sirve para un solo cambio |
+| `resendAvailableAt` | fecha | 60 segundos después de cada envío; no cambia si se vuelve a escribir el mismo email |
+
+El código dura 10 minutos, admite 5 intentos y deja de servir al pedir otro. Esas reglas las aplica el backend.
+
 ## Formularios
 
 ### Ingreso
 
 | Campo | Regla | Mensaje |
 |-------|-------|---------|
-| `email` | Obligatorio, formato válido; se quitan espacios | "Ingresá tu email" / "Revisá el formato del email" |
+| `email` | Obligatorio, formato válido; se quitan espacios | "Ingresá tu email." / "Revisá el formato del email" |
 | `password` | Obligatorio | "Ingresá tu contraseña" |
 | `remember` | Opcional, desmarcado | |
 
@@ -72,10 +84,22 @@ Es lo único que se muestra después de guardar; llega enmascarado.
 
 | Campo | Regla | Mensaje |
 |-------|-------|---------|
-| `password` | 10 caracteres o más | "Usá al menos 10 caracteres" |
+| `password` | 8 caracteres o más | "Usá al menos 8 caracteres" |
 | `password` | Al menos una letra y un número | "Combiná letras y números" |
+| `password` | Al menos una mayúscula y una minúscula | "Combiná mayúsculas y minúsculas" |
 | `passwordConfirmation` | Igual a `password` | "Las contraseñas no coinciden" |
 | `acceptedTerms` | Marcado | "Tenés que aceptar los términos para continuar" |
+
+Textos que cambian respecto del diseño 4.1 (FR-013): "Tiene que tener al menos 8 caracteres.", "Mínimo 8 caracteres" y "Usá letras, números, mayúsculas y minúsculas. Evitá tu nombre o tu correo.".
+
+### Recuperar contraseña
+
+| Campo | Regla | Mensaje |
+|-------|-------|---------|
+| `email` | Igual que en el ingreso | "Ingresá tu email." / "Revisá el formato del email" |
+| `code` | 6 dígitos; se quitan espacios | El botón queda inactivo hasta completarlo |
+| `password` | Igual que en el paso 1 | Lista: "Mínimo 8 caracteres.", "Debe incluir letras y números", "Debe incluir mayúsculas y minúsculas" |
+| `passwordConfirmation` | Igual a `password` | "Las contraseñas no coinciden", al salir del campo |
 
 ### Paso 2: datos para cobrar
 
@@ -109,6 +133,19 @@ enlace
                                    └─ después ──► paso 3 con pendiente ──► panel
 ```
 
+### Recuperar contraseña
+
+```text
+email ──(pide el código)──► código
+código ├─ incorrecto (1 a 4) ──► "El código no es correcto."
+       ├─ incorrecto (5) o pasan 10 min ──► "El código venció. Pedí uno nuevo."
+       ├─ reenviar ──► código nuevo, espera de 60 s
+       ├─ usar otro email ──► email ──(mismo email, dentro de los 60 s)──► código, sin otro envío
+       └─ correcto ──► contraseña nueva
+contraseña nueva ├─ guardar ──► confirmación ──► login
+                 └─ pasan 10 min desde la verificación ──► código, con el aviso de vencido
+```
+
 ### Ingreso
 
 ```text
@@ -119,4 +156,4 @@ incorrecto (1 a 4) ──► mensaje genérico
 incorrecto (5) ──► bloqueo de 15 min ──► contador en cero
 ```
 
-Los intentos se cuentan por email, tenga cuenta o no. Un ingreso correcto también reinicia el contador.
+Los intentos se cuentan por email, tenga cuenta o no. Un ingreso correcto o un cambio de contraseña también reinician el contador; el cambio de contraseña además levanta el bloqueo.

@@ -23,7 +23,7 @@ export function SelectField({ label, options, error, ...selectProps }) {
           id={id}
           aria-invalid={Boolean(error)}
           aria-describedby={error ? errorId : undefined}
-          className={`h-12 w-full appearance-none truncate rounded-field border bg-white pr-10 pl-3.5 text-base text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-action sm:text-15 ${error ? 'border-danger' : 'border-line-field'}`}
+          className={`h-12 w-full appearance-none truncate rounded-field border bg-white pr-10 pl-3.5 text-base text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-action sm:text-15 ${error ? 'border-danger-field' : 'border-line-field'}`}
         >
           <option value="">Elegí una opción</option>
           {options.map((option) => (
@@ -46,7 +46,7 @@ export function SelectField({ label, options, error, ...selectProps }) {
         </svg>
       </div>
       {error && (
-        <p id={errorId} role="alert" className="text-xs text-danger">
+        <p id={errorId} role="alert" className="text-xs text-danger-field">
           {error}
         </p>
       )}

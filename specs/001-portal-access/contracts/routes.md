@@ -5,7 +5,7 @@
 | `/` | Redirige a `/panel` | | |
 | `/ingresar` | Login (4.0) | Pública; con sesión redirige a `/panel` | Se maqueta |
 | `/activar/:token` | Activación (4.1) y estados del enlace | Pública | Se maqueta |
-| `/recuperar-contrasena` | Recuperar contraseña | Pública | Aviso provisional |
+| `/recuperar-contrasena` | Recuperar contraseña | Pública; con sesión redirige a `/panel` | Se maqueta |
 | `/elegir-afiliado` | Selector de afiliado | Privada; con afiliado elegido redirige a `/panel` | Aviso provisional |
 | `/panel` | Panel (4.2) | Privada | Destino provisional |
 | Otra | No encontrada | Pública | Mensaje con enlace al inicio |

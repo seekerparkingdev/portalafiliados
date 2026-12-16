@@ -18,7 +18,7 @@ Contraseña para todos los usuarios: `Seeker2026demo`
 | `ana.torres@ocesa.com.mx` | Un afiliado (Ocesa, Admin) |
 | `varios@seeker.test` | Dos afiliados (Ocesa y Liverpool) |
 | `ninguno@seeker.test` | Sin afiliados |
-| `bloqueado@seeker.test` | Ya bloqueado |
+| `bloqueado@seeker.test` | Siempre bloqueado, aunque recupere su contraseña; el desbloqueo se prueba con Ana (escenario 29) |
 | `sinconexion@seeker.test` | Error de conexión |
 | `cuenta@seeker.test` | Un afiliado (Ocesa, Finanzas); es el email de `demo-con-cuenta` |
 | `nueva@ocesa.test` | Email de `demo-vigente`; ingresa solo después de activarse |
@@ -35,7 +35,9 @@ Contraseña para todos los usuarios: `Seeker2026demo`
 | `/activar/demo-sin-conexion` | Error de conexión |
 | `/activar/cualquier-otro` | Inválido |
 
-Los mocks no guardan la contraseña creada en la activación: para volver a ingresar se usa la contraseña de arriba.
+El código para recuperar la contraseña es siempre `482913`. Con `sinconexion@seeker.test`, pedirlo falla por conexión. Para probarlo en los demás pasos, activar "Sin conexión" en las herramientas del navegador.
+
+Los mocks no guardan la contraseña creada en la activación ni en la recuperación: para volver a ingresar se usa la contraseña de arriba.
 
 ## Escenarios
 
@@ -43,12 +45,12 @@ Los mocks no guardan la contraseña creada en la activación: para volver a ingr
 |---|-------|--------------------|------------|
 | 1 | Ingresar con Ana | Llega a `/panel` y ve "Ocesa" | FR-001, FR-007 |
 | 2 | Enviar el login vacío y con un email mal escrito | Error en cada campo, sin envío | FR-002 |
-| 3 | Ingresar con Ana y otra contraseña | Mensaje genérico; el email se conserva | FR-003 |
+| 3 | Ingresar con Ana y otra contraseña | "El email o la contraseña no coinciden." bajo la contraseña, los dos campos marcados y el email conservado | FR-003 |
 | 4 | Repetirlo hasta 5 veces, recargar e ingresar bien | Mensaje exacto de bloqueo; sigue bloqueada | FR-004 |
 | 5 | Adelantar 15 minutos el reloj del equipo e ingresar bien | Permite ingresar | FR-004 |
 | 6 | Ingresar con "Recordarme", cerrar y abrir el navegador; repetir sin marcarlo | Primero sigue la sesión; después pide ingresar | FR-005 |
 | 7 | Abrir `/panel` sin sesión | Va a `/ingresar` | FR-009 |
-| 8 | `demo-vigente`: probar contraseña corta, solo letras, distinta y sin aceptar términos | Un error por caso; no avanza | FR-012, FR-013 |
+| 8 | `demo-vigente`: probar contraseña corta, solo letras, sin mayúsculas, distinta y sin aceptar términos | Un error por caso; no avanza | FR-012, FR-013 |
 | 9 | Completar los tres pasos con un PDF | Resumen enmascarado y aviso de Finanzas; "Ir a mi panel" funciona | FR-014, FR-016, FR-017 |
 | 10 | Pegar la CLABE con espacios y el RFC en minúsculas | Se aceptan | Casos límite |
 | 11 | Adjuntar una imagen y un PDF de más de 10 MB | Error que explica el motivo | FR-014 |
@@ -61,15 +63,28 @@ Los mocks no guardan la contraseña creada en la activación: para volver a ingr
 | 18 | Con la sesión de Ana, abrir `demo-vigente` y, por separado, `demo-con-cuenta` | Se cierra la sesión de Ana y sigue la persona invitada | Casos límite |
 | 19 | Con la sesión de Ana, abrir `demo-vencido` | Ve el mensaje; la sesión de Ana sigue | Casos límite |
 | 20 | Fallar 5 veces con un email que no existe | Mismo mensaje de bloqueo | FR-003, FR-004 |
-| 21 | `varios@`, `ninguno@`, `demo-sin-paso-2` y "¿Olvidaste tu contraseña?" | Aviso provisional con salida | FR-006, FR-007, FR-019 |
+| 21 | `varios@`, `ninguno@` y `demo-sin-paso-2` | Aviso provisional con salida | FR-007, FR-019 |
+| 22 | "¿Olvidaste tu contraseña?": enviar vacío y mal escrito; "Volver a ingresar" | Error en el campo, sin envío; vuelve al login | FR-006, FR-029 |
+| 23 | Recuperar con Ana, pegar `482913`, crear la contraseña e ir a ingresar | Cada paso avanza; termina en "Cambiaste tu contraseña" y en el login, sin sesión | FR-030 a FR-035 |
+| 24 | Escribir menos de 6 dígitos; después, un código incorrecto | Botón inactivo; "El código no es correcto." y casillas vacías | FR-031, FR-032 |
+| 25 | Fallar el código 5 veces; por separado, adelantar el reloj 10 minutos | "El código venció. Pedí uno nuevo."; `482913` ya no sirve | FR-032 |
+| 26 | Esperar 60 segundos y reenviar; "Usar otro email" | Confirmación y espera de nuevo; vuelve al email | FR-033 |
+| 27 | Contraseña nueva: escribir de a poco y repetirla distinta | Los requisitos se marcan al cumplirse; "Las contraseñas no coinciden" al salir del campo; botón inactivo | FR-013, FR-034 |
+| 28 | Recuperar con un email sin cuenta | Las mismas pantallas; ningún código es correcto | FR-030 |
+| 29 | Bloquear a Ana, recuperar su contraseña e ingresar | Ya no está bloqueada | Supuestos |
+| 30 | Verificar el código, adelantar el reloj 10 minutos y guardar | Vuelve al código con el aviso de vencido | Casos límite |
+| 31 | Recargar en el paso del código; abrir la pantalla con la sesión iniciada | Empieza desde el email; va al panel | Casos límite |
+| 32 | Sin conexión: verificar el código, reenviarlo y guardar la contraseña | Aviso de conexión en cada paso; se conserva lo escrito y se puede reintentar | FR-026, Casos límite |
+| 33 | Pedir un código, "Usar otro email" y escribir el mismo antes de 60 segundos; repetir con otro | Con el mismo, la cuenta regresiva sigue y no hay otro envío; con otro, empieza de nuevo | FR-033 |
+| 34 | Adelantar 9 minutos el reloj, verificar, adelantar 5 más y guardar | Se guarda: el plazo cuenta desde la verificación | FR-032 |
 
 ## Revisión visual y de accesibilidad
 
 - Anchos de 320, 390, 768, 1024 y 1440 px: sin desplazamiento horizontal ni textos cortados.
 - A 1440 px, comparar con las pantallas de Figma enlazadas en la [spec](./spec.md).
-- Completar login y activación solo con teclado, con el foco siempre visible.
+- Completar login, activación y recuperación de contraseña solo con teclado, con el foco siempre visible.
 - Al fallar un formulario, el foco va al primer campo con error y el lector de pantalla lo anuncia.
-- En las herramientas del navegador, comprobar que el almacenamiento no tenga contraseñas, enlaces, RFC ni CLABE.
+- En las herramientas del navegador, comprobar que el almacenamiento no tenga contraseñas, códigos, enlaces, RFC ni CLABE.
 
 ## Cierre
 

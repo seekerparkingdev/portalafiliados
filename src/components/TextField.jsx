@@ -7,15 +7,25 @@ const SIZES = {
 
 /**
  * Campo de texto con etiqueta, ayuda y error. El resto de las props va al <input>.
+ * `isInvalid` marca el campo sin texto propio, cuando el error se explica en otro.
  * @param {{
  *   label: string,
  *   help?: string,
  *   error?: string,
+ *   isInvalid?: boolean,
  *   size?: 'md' | 'lg',
  *   trailing?: import('react').ReactNode,
  * } & import('react').ComponentProps<'input'>} props
  */
-export function TextField({ label, help, error, size = 'md', trailing, ...inputProps }) {
+export function TextField({
+  label,
+  help,
+  error,
+  isInvalid = Boolean(error),
+  size = 'md',
+  trailing,
+  ...inputProps
+}) {
   const id = useId()
   const helpId = `${id}-help`
   const errorId = `${id}-error`
@@ -32,14 +42,14 @@ export function TextField({ label, help, error, size = 'md', trailing, ...inputP
         <input
           {...inputProps}
           id={id}
-          aria-invalid={Boolean(error)}
+          aria-invalid={isInvalid}
           aria-describedby={describedBy || undefined}
-          className={`w-full rounded-field border bg-white text-base text-ink placeholder:text-placeholder read-only:bg-canvas read-only:text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-action ${error ? 'border-danger' : 'border-line-field'} ${trailing ? 'pr-12' : ''} ${styles.input}`}
+          className={`w-full rounded-field border bg-white text-base text-ink placeholder:text-placeholder read-only:bg-canvas read-only:text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-action ${isInvalid ? 'border-danger-field' : 'border-line-field'} ${trailing ? 'pr-12' : ''} ${styles.input}`}
         />
         {trailing && <div className="absolute inset-y-0 right-0 flex items-center">{trailing}</div>}
       </div>
       {error && (
-        <p id={errorId} role="alert" className="text-xs text-danger">
+        <p id={errorId} role="alert" className="text-xs text-danger-field">
           {error}
         </p>
       )}

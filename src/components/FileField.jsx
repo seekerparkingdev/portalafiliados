@@ -42,7 +42,7 @@ export function FileField({ label, file, onChange, accept, error, inputRef }) {
         {label}
       </span>
       <div
-        className={`relative flex min-h-16 items-center gap-x-4 gap-y-1 rounded-button border-2 border-dashed bg-dropzone text-sm has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-action ${error ? 'border-danger' : 'border-dropzone-line'} ${file ? 'flex-wrap px-4 py-2 sm:flex-nowrap' : ''}`}
+        className={`relative flex min-h-16 items-center gap-x-4 gap-y-1 rounded-button border-2 border-dashed bg-dropzone text-sm has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-action ${error ? 'border-danger-field' : 'border-dropzone-line'} ${file ? 'flex-wrap px-4 py-2 sm:flex-nowrap' : ''}`}
       >
         <input
           ref={setInput}
@@ -80,7 +80,7 @@ export function FileField({ label, file, onChange, accept, error, inputRef }) {
         )}
       </div>
       {error && (
-        <p id={errorId} role="alert" className="text-xs text-danger">
+        <p id={errorId} role="alert" className="text-xs text-danger-field">
           {error}
         </p>
       )}

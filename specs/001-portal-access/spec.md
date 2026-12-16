@@ -20,7 +20,7 @@ Archivo de Figma "Seeker Side Proyects + Ajustes", página "Seeker Parking V.2 -
 | 4.1.3 Activar cuenta: Listo (paso 3) | [8121:8941](https://www.figma.com/design/yHBd8VwAzFVinlMqxZG8Kj/Seeker-Side-Proyects---Ajustes?node-id=8121-8941) | Escritorio |
 | Invitación vencida (dentro de 6.1) | [5357:26636](https://www.figma.com/design/yHBd8VwAzFVinlMqxZG8Kj/Seeker-Side-Proyects---Ajustes?node-id=5357-26636) | Tarjeta con textos |
 | Selector de afiliado, incluido el caso sin ningún afiliado | (no existe) | **Pendiente: lo entrega diseño** |
-| Recuperar contraseña | (no existe) | **Pendiente: lo entrega diseño** |
+| Recuperar contraseña: pedir código, verificarlo, contraseña nueva y confirmación, con sus errores | [8175:55962](https://www.figma.com/design/yHBd8VwAzFVinlMqxZG8Kj/Seeker-Side-Proyects---Ajustes?node-id=8175-55962) | Escritorio; incluye los dos emails, que envía el backend |
 | Activación sin paso 2 (rol Lectura, o afiliado con datos para cobrar ya cargados) | (no existe) | **Pendiente: lo entrega diseño** |
 | Errores, bloqueo y vistas móviles | (no existe) | Se definen en esta feature |
 
@@ -33,6 +33,11 @@ Archivo de Figma "Seeker Side Proyects + Ajustes", página "Seeker Parking V.2 -
 - P: Cuando una persona con varios afiliados vuelve a abrir el portal con la sesión iniciada, ¿debe elegir afiliado otra vez? → R: No. Entra directo al último afiliado elegido; el selector aparece solo al ingresar con email y contraseña.
 - P: Si se abre una invitación vigente para otro email en un navegador con una sesión iniciada, ¿qué pasa? → R: Se cierra la sesión abierta y sigue la activación o el ingreso de la persona invitada.
 - P: ¿El bloqueo por 5 intentos fallidos se aplica también a emails sin cuenta? → R: Sí, a cualquier email, para no revelar cuáles tienen cuenta.
+- P: En la recuperación de contraseña, ¿hay una pantalla "¡Listo!" entre pedir el código y escribirlo? → R: No. Diseño la quitó; se pasa directo a "Revisá tu email".
+- P: ¿Qué regla de contraseña se usa, si la activación pedía 10 caracteres y la recuperación pide 8 con mayúsculas y minúsculas? → R: La misma en ambas: 8 caracteres o más, con letras, números, mayúsculas y minúsculas.
+- P: ¿Cuánto dura el código y cuántos intentos admite? → R: 10 minutos y 5 intentos; después hay que pedir otro. El backend lo confirma.
+- P: Después de verificar el código, ¿cuánto tiempo hay para crear la contraseña nueva? → R: 10 minutos propios, desde la verificación, y para un solo cambio. El backend lo confirma.
+- P: Si se pulsa "Usar otro email" y se escribe el mismo, ¿se envía otro código? → R: No mientras dure la espera de 60 segundos: vuelve a la pantalla del código y la cuenta regresiva sigue.
 
 ## Escenarios de usuario y pruebas *(obligatorio)*
 
@@ -64,7 +69,7 @@ Una persona invitada abre el enlace de su correo, ve la bienvenida con el nombre
 **Escenarios de aceptación**:
 
 1. **Dado** un enlace vigente, **Cuando** lo abre, **Entonces** ve el paso 1 con el nombre del afiliado y su correo de acceso en solo lectura.
-2. **Dado** el paso 1, **Cuando** la contraseña tiene menos de 10 caracteres, no combina letras y números, no coincide con la repetición, o no aceptó los términos, **Entonces** ve el error correspondiente y no avanza.
+2. **Dado** el paso 1, **Cuando** la contraseña tiene menos de 8 caracteres, no combina letras y números o mayúsculas y minúsculas, no coincide con la repetición, o no aceptó los términos, **Entonces** ve el error correspondiente y no avanza.
 3. **Dado** el paso 1 válido, una persona con rol Admin o Finanzas y un afiliado sin datos para cobrar, **Cuando** pulsa "Continuar", **Entonces** su cuenta queda activa con la sesión iniciada, el enlace queda usado, pasa al paso 2 y el indicador de progreso lo refleja.
 4. **Dado** el paso 2 con todos los datos válidos, **Cuando** pulsa "Guardar y continuar", **Entonces** llega a "Tu cuenta está lista" con sus datos guardados, con RFC y CLABE enmascarados, y el aviso de revisión de Finanzas.
 5. **Dado** el paso 2, **Cuando** pulsa "Completar después", **Entonces** llega al paso 3 sin que se validen ni guarden los campos, y el resumen indica que los datos para cobrar están pendientes y se completan desde Pagos.
@@ -124,17 +129,46 @@ Quien abre un enlace vencido, usado o inválido entiende qué pasó y cómo segu
 3. **Dado** un enlace ya usado, **Cuando** lo abre, **Entonces** ve que la invitación ya se utilizó y puede ir al ingreso.
 4. **Dado** un enlace inexistente o incompleto, **Cuando** lo abre, **Entonces** ve que no es válido, sin datos del afiliado ni del correo.
 
+---
+
+### Historia de usuario 6 - Recuperar la contraseña (Prioridad: P2)
+
+Quien olvidó su contraseña pide un código por email, lo escribe y crea una contraseña nueva.
+
+**Por qué esta prioridad**: Sin ella, quien olvida su contraseña depende de soporte para volver a entrar, pero no forma parte del camino principal.
+
+**Prueba independiente**: Desde el login, pedir un código para un usuario simulado, verificarlo, crear la contraseña y volver al ingreso.
+
+**Escenarios de aceptación**:
+
+1. **Dado** el login, **Cuando** pulsa "¿Olvidaste tu contraseña?", **Entonces** ve la pantalla para escribir su email, con "Enviarme el código" y "Volver a ingresar".
+2. **Dado** esa pantalla, **Cuando** envía el email vacío o mal escrito, **Entonces** ve el error en el campo y no se envía nada.
+3. **Dado** un email con formato válido, tenga cuenta o no, **Cuando** pulsa "Enviarme el código", **Entonces** ve "Revisá tu email" con ese email y seis casillas para el código.
+4. **Dado** "Revisá tu email", **Cuando** faltan dígitos, **Entonces** "Verificar código" está inactivo; **Cuando** completa o pega los seis, **Entonces** se activa.
+5. **Dado** un código incorrecto, **Cuando** lo verifica, **Entonces** ve "El código no es correcto.", las casillas se vacían y puede intentar de nuevo.
+6. **Dado** un código vencido, o 4 intentos incorrectos, **Cuando** lo verifica o falla el quinto, **Entonces** ve "El código venció. Pedí uno nuevo.".
+7. **Dado** que terminó la espera para reenviar, **Cuando** pide otro código, **Entonces** ve "Te enviamos un código nuevo.", la espera vuelve a empezar y el código anterior deja de servir.
+8. **Dado** un código correcto, **Cuando** lo verifica, **Entonces** ve "Creá una contraseña nueva" y cada requisito se marca al cumplirse.
+9. **Dado** esa pantalla, **Cuando** falta algún requisito o la repetición no coincide, **Entonces** "Guardar contraseña" está inactivo y, si no coinciden, al salir del campo ve "Las contraseñas no coinciden".
+10. **Dado** una contraseña válida, **Cuando** la guarda, **Entonces** ve "Cambiaste tu contraseña" y con "Ir a ingresar" vuelve al login.
+
 ### Casos límite
+
 
 - El enlace vence mientras la persona completa el paso 1: al pulsar "Continuar" ve el estado de invitación vencida. Después del paso 1 el vencimiento ya no la afecta.
 - Recarga la página durante la activación: las contraseñas y los datos de cobro escritos no se recuperan; en el paso 1 empieza de nuevo; en el paso 2 el enlace ya figura como usado y los datos para cobrar quedan pendientes.
-- Falla la conexión al ingresar, guardar o validar el enlace: ve un error con opción de reintentar y conserva lo escrito mientras no recargue.
+- Falla la conexión al ingresar, guardar, validar el enlace o en cualquier paso de la recuperación de contraseña: ve un error con opción de reintentar y conserva lo escrito mientras no recargue.
 - Adjunta un archivo que no es PDF o supera el tamaño máximo: ve el motivo y puede elegir otro.
 - Pega la CLABE con espacios o el RFC en minúsculas: se normalizan antes de validar.
 - Una persona con sesión iniciada abre la pantalla de ingreso: va directo al panel del último afiliado elegido, o al selector si aún no eligió.
 - La persona ya no pertenece al último afiliado elegido: si le quedan otros, se aplica FR-007; si no, ve el mensaje de cuenta sin afiliados.
 - Se abre una invitación vigente para otro email con una sesión iniciada: se cierra esa sesión, se descartan sus datos y continúa la persona invitada. Si el enlace está vencido, usado o es inválido, o la invitación es para el mismo email, la sesión se mantiene.
 - Nombres de afiliado o razón social muy largos: se acomodan sin romper el diseño.
+- Recarga la página durante la recuperación de contraseña: empieza de nuevo desde el email.
+- Pega el código completo, con o sin espacios: se reparte en las seis casillas.
+- Pasan más de 10 minutos entre verificar el código y guardar la contraseña: al guardar, vuelve a "Revisá tu email" con "El código venció. Pedí uno nuevo.".
+- Pulsa "Usar otro email": vuelve a la pantalla del email. Con un email distinto se envía otro código; con el mismo, antes de los 60 segundos, vuelve al código ya enviado y la espera sigue.
+- Una persona con sesión iniciada abre la recuperación de contraseña: va al panel, igual que en el ingreso.
 
 ## Requisitos *(obligatorio)*
 
@@ -144,10 +178,10 @@ Quien abre un enlace vencido, usado o inválido entiende qué pasó y cómo segu
 
 - **FR-001**: La pantalla DEBE permitir ingresar con email y contraseña, e incluir "Recordarme", "¿Olvidaste tu contraseña?" e "Ingresar". El texto informativo del diseño ("Es la misma cuenta de Seeker…") no se muestra, por decisión del usuario (2026-12-16).
 - **FR-002**: El sistema DEBE validar que el email tenga formato correcto y que la contraseña no esté vacía antes de enviar.
-- **FR-003**: Ante credenciales incorrectas, el sistema DEBE mostrar un mensaje genérico, sin revelar si el email existe.
+- **FR-003**: Ante credenciales incorrectas, el sistema DEBE marcar los dos campos y mostrar bajo la contraseña "El email o la contraseña no coinciden.", sin revelar si el email existe.
 - **FR-004**: Tras 5 intentos fallidos seguidos con un mismo email, tenga cuenta o no, el sistema DEBE mostrar el bloqueo de 15 minutos con el texto exacto "Demasiados intentos. Probá de nuevo en 15 minutos".
 - **FR-005**: Con "Recordarme" marcado, la sesión DEBE mantenerse al cerrar y reabrir el navegador; sin marcar, DEBE terminar al cerrarlo.
-- **FR-006**: "¿Olvidaste tu contraseña?" DEBE llevar a la recuperación de contraseña. Su pantalla está pendiente de diseño; hasta recibirla, el enlace DEBE llevar a un aviso provisional.
+- **FR-006**: "¿Olvidaste tu contraseña?" DEBE llevar a la recuperación de contraseña (FR-029 a FR-035).
 
 **Selector de afiliado**
 
@@ -160,7 +194,7 @@ Quien abre un enlace vencido, usado o inválido entiende qué pasó y cómo segu
 - **FR-010**: El sistema DEBE comprobar el enlace antes de mostrar el formulario y distinguir entre vigente, vencido (más de 7 días), ya usado (un solo uso) e inválido. El enlace DEBE quedar usado, y la cuenta activa, al completar el paso 1.
 - **FR-011**: La activación DEBE mostrar el nombre del afiliado en la bienvenida y un indicador de los pasos que le corresponden (tres, o dos según FR-019) con el paso actual.
 - **FR-012**: El paso 1 DEBE mostrar el correo de acceso sin permitir editarlo, y pedir contraseña, repetición y aceptación de los términos del programa y el aviso de privacidad.
-- **FR-013**: La contraseña DEBE tener al menos 10 caracteres y combinar letras y números. La sugerencia de evitar el nombre o el correo se muestra como ayuda y no impide avanzar.
+- **FR-013**: La contraseña DEBE tener al menos 8 caracteres e incluir letras, números, mayúsculas y minúsculas, tanto en la activación como en la recuperación. Los textos del diseño de la activación que dicen "10 caracteres" pasan a decir "8 caracteres", y la ayuda menciona mayúsculas y minúsculas. La sugerencia de evitar el nombre o el correo se muestra como ayuda y no impide avanzar.
 - **FR-014**: El paso 2 DEBE pedir razón social, RFC (12 o 13 caracteres), régimen fiscal (lista), CLABE (18 dígitos) y constancia de situación fiscal (PDF). Todos son obligatorios para "Guardar y continuar".
 - **FR-015**: El paso 2 DEBE poder saltarse con "Completar después".
 - **FR-016**: Tras elegir la constancia, el sistema DEBE mostrar el nombre del archivo y permitir reemplazarlo o quitarlo.
@@ -170,14 +204,24 @@ Quien abre un enlace vencido, usado o inválido entiende qué pasó y cómo segu
 - **FR-020**: Si el correo invitado ya tiene cuenta de Seeker, el enlace vigente DEBE llevar al ingreso (4.0), sin pasar por los pasos de activación, con el email ya cargado y un aviso que nombre al afiliado (p. ej. "Ya tenés cuenta de Seeker. Ingresá para acceder a Ocesa"). Al ingresar, ese afiliado DEBE figurar entre los suyos y se aplica FR-007.
 - **FR-021**: Desde una invitación vencida se DEBE poder pedir una nueva y ver la confirmación. El texto "¿El enlace venció? Pedí uno nuevo." del paso 1 DEBE ofrecer la misma acción. En la simulación, pedir una nueva no anula el enlace actual; el comportamiento real lo define el backend.
 
+**Recuperar contraseña**
+
+- **FR-029**: La primera pantalla DEBE pedir el email, validarlo como FR-002 y ofrecer "Enviarme el código" y "Volver a ingresar".
+- **FR-030**: Tras pedir el código, el sistema DEBE mostrar "Revisá tu email" con el email escrito, tenga cuenta o no, sin revelar si existe.
+- **FR-031**: El código DEBE tener 6 dígitos y escribirse en seis casillas, que avanzan solas y admiten pegarlo completo. "Verificar código" DEBE estar inactivo hasta completarlas.
+- **FR-032**: El código DEBE vencer a los 10 minutos, al quinto intento incorrecto o al pedir otro. El sistema DEBE distinguir "El código no es correcto." de "El código venció. Pedí uno nuevo.", que se muestra desde el quinto intento. Verificarlo DEBE dar 10 minutos para crear la contraseña, válidos para un solo cambio.
+- **FR-033**: La pantalla del código DEBE permitir reenviarlo tras una espera de 60 segundos con cuenta regresiva visible ("Reenviar código en 0:45"), confirmar el reenvío, usar otro email (sin acortar la espera si se escribe el mismo) y mostrar "¿No te llegó? Revisá tu bandeja de spam".
+- **FR-034**: La pantalla de contraseña nueva DEBE mostrar los requisitos de FR-013 y marcar cada uno al cumplirse, pedir la repetición y avisar que al guardar se cierran las sesiones abiertas en otros dispositivos. "Guardar contraseña" DEBE estar inactivo hasta que todo sea válido. "Las contraseñas no coinciden" DEBE aparecer al salir del campo y, desde entonces, actualizarse al escribir.
+- **FR-035**: Al guardar, el sistema DEBE mostrar "Cambiaste tu contraseña", con el texto del diseño y "Ir a ingresar", que lleva al login sin iniciar sesión.
+
 **Generales**
 
 - **FR-022**: Las pantallas DEBEN respetar los textos, la jerarquía y el aspecto del diseño en escritorio.
 - **FR-023**: Todas las pantallas DEBEN ser utilizables desde 320 px de ancho, sin desplazamiento horizontal: la tarjeta de ingreso ocupa el ancho disponible, el panel de bienvenida pasa a un encabezado compacto sobre el formulario, los campos en dos columnas y los botones se apilan, y el indicador de pasos sigue visible.
 - **FR-024**: Los campos DEBEN tener etiqueta visible, los errores DEBEN anunciarse a lectores de pantalla y todo el flujo DEBE poder completarse con teclado.
-- **FR-025**: Contraseñas, enlaces de invitación, RFC y CLABE completos NO DEBEN guardarse en el almacenamiento de la aplicación ni aparecer en registros. La dirección del enlace en el historial del navegador queda fuera de este requisito.
-- **FR-026**: Todas las respuestas DEBEN ser simuladas, con casos reproducibles para: un afiliado, varios afiliados, ningún afiliado, credenciales incorrectas, bloqueo, error de conexión, y enlace vigente, vigente con cuenta de Seeker existente, vigente sin paso 2 (FR-019), vencido, usado e inválido.
-- **FR-027**: Los campos de contraseña DEBEN tener un botón para mostrar u ocultar lo escrito. No está en el diseño; aprobado por el usuario.
+- **FR-025**: Contraseñas, códigos de recuperación, enlaces de invitación, RFC y CLABE completos NO DEBEN guardarse en el almacenamiento de la aplicación ni aparecer en registros. La dirección del enlace en el historial del navegador queda fuera de este requisito.
+- **FR-026**: Todas las respuestas DEBEN ser simuladas, con casos reproducibles para: un afiliado, varios afiliados, ningún afiliado, credenciales incorrectas, bloqueo, error de conexión, y enlace vigente, vigente con cuenta de Seeker existente, vigente sin paso 2 (FR-019), vencido, usado e inválido. También para la recuperación: código correcto, incorrecto, vencido y reenviado, email sin cuenta y error de conexión en cada paso.
+- **FR-027**: Los campos de contraseña DEBEN tener un botón para mostrar u ocultar lo escrito. El diseño lo incluye solo en la recuperación; en las demás pantallas lo aprobó el usuario.
 - **FR-028**: Una dirección que no existe DEBE mostrar un mensaje que lo explique y la opción de ir al inicio. No está en el diseño; aprobado por el usuario.
 
 ### Entidades clave
@@ -185,6 +229,7 @@ Quien abre un enlace vencido, usado o inválido entiende qué pasó y cómo segu
 - **Usuario**: persona con cuenta de Seeker; tiene email y pertenece a cero o más afiliados.
 - **Afiliado**: empresa asociada a Seeker (p. ej. Ocesa); tiene nombre.
 - **Pertenencia**: relación entre usuario y afiliado, con un rol (Admin, Finanzas o Lectura).
+- **Código de recuperación**: 6 dígitos enviados por email, con vencimiento a 10 minutos y hasta 5 intentos.
 - **Invitación**: enlace de un solo uso, con correo, afiliado, rol, vencimiento a 7 días y estado (vigente, vencida, usada, inválida).
 - **Datos para cobrar**: razón social, RFC, régimen fiscal, CLABE y constancia fiscal de un afiliado; pueden estar pendientes, en revisión o validados.
 - **Sesión**: acceso activo de un usuario, con el afiliado elegido.
@@ -198,7 +243,7 @@ Quien abre un enlace vencido, usado o inválido entiende qué pasó y cómo segu
 - **SC-003**: El 100 % de los casos simulados de FR-026 se puede reproducir y muestra su mensaje y una acción para continuar.
 - **SC-004**: Todas las pantallas se usan sin desplazamiento horizontal ni contenido cortado a 320, 390, 768, 1024 y 1440 px.
 - **SC-005**: A 1440 px, la revisión contra el diseño no encuentra diferencias de textos, estructura ni colores sin justificar.
-- **SC-006**: El ingreso y la activación se completan de principio a fin solo con teclado.
+- **SC-006**: El ingreso, la activación y la recuperación de contraseña se completan de principio a fin solo con teclado.
 
 ## Supuestos
 
@@ -206,8 +251,10 @@ Quien abre un enlace vencido, usado o inválido entiende qué pasó y cómo segu
 - **Idioma**: se usan los textos exactos del diseño, con voseo ("Ingresá", "Probá"), aunque la convención del repo sea español de México/LatAm. Los textos nuevos siguen el mismo tono.
 - **País**: solo se maquetan los datos de cobro de México. La nota sobre Argentina se muestra como texto, sin su formulario.
 - **"Recordarme"**: el diseño muestra solo el texto; se agrega una casilla.
-- **Diseños pendientes**: selector de afiliado, recuperación de contraseña y activación sin paso 2 se maquetan cuando diseño los entregue; mientras tanto muestran un aviso provisional, y los escenarios que dependen de ellos se validan recién entonces. Si cambian el comportamiento descrito aquí, se actualiza la spec. El resto no depende de ellos.
+- **Diseños pendientes**: selector de afiliado y activación sin paso 2 se maquetan cuando diseño los entregue; mientras tanto muestran un aviso provisional, y los escenarios que dependen de ellos se validan recién entonces. Si cambian el comportamiento descrito aquí, se actualiza la spec. El resto no depende de ellos.
 - **Bloqueo y errores**: se diseñan con el estilo de la tarjeta de ingreso. El bloqueo muestra el mensaje fijo, sin cuenta regresiva.
+- **Recuperar contraseña**: los dos emails (código y aviso del cambio) y el cierre de las otras sesiones corresponden al backend. Cambiar la contraseña levanta el bloqueo por intentos (FR-004), porque la persona demostró que controla el correo; el backend lo confirma.
+- **Texto informativo del login**: el diseño de la recuperación lo sigue mostrando, pero no se muestra (FR-001).
 - **Constancia**: PDF de hasta 10 MB; el límite definitivo lo confirma el backend.
 - **Validación de RFC y CLABE**: solo longitud y tipo de caracteres; la verificación real es del backend.
 - **Panel (4.2)**: aún no existe; el destino es una pantalla provisional que muestra el afiliado elegido.

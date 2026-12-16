@@ -69,11 +69,21 @@ Tomados de Figma y definidos como tokens en `src/index.css`.
 | Zona de archivo: fondo / borde punteado | `#f7f8fc` / `#c1c7df` |
 | Aviso: fondo / borde / texto | `#fff4e5` / `#f3d9b1` / `#6b3a00` |
 | Error: fondo / borde / texto | `#f8e3e1` / `#ebc0bb` / `#8a1f16` |
+| Error de un campo: borde y texto | `#c0392b` |
+| Confirmación: fondo / texto e ícono | `#e6f4ec` / `#1f7a4d` |
+| Requisito de contraseña cumplido | `#a3d162` |
+| Casilla del código | 50 × 55 px, dígito de 22 px |
 | Esquinas: campo / botón / tarjeta / login | 6 / 10 / 12 / 14 px |
 | Alto de campo y botón: login / activación | 44 / 48 px |
 | Textos | 12, 13, 14, 15, 16, 17, 18, 20, 28 y 36.5 px |
 
 **Diferencia justificada**: los textos de ayuda usan `#737373` en el diseño. Sobre el fondo `#f3f3f3` el contraste es de 4.3:1, por debajo del mínimo recomendado de 4.5:1; ahí se usa `#6b6b6b`, que ya existe en el diseño.
+
+**Diferencias con el diseño de recuperar contraseña**:
+
+- Con las casillas vacías tras un error, Figma muestra "Verificar código" activo. Queda inactivo, como pide FR-031 y como está en el camino feliz.
+- "Las contraseñas no coinciden" usa `#d32f2f` en Figma; se usa `#c0392b`, igual que los demás errores del mismo diseño.
+- El botón inactivo es el azul de acción al 45 % de opacidad.
 
 ## D10. Régimen fiscal
 
@@ -85,3 +95,37 @@ Tomados de Figma y definidos como tokens en `src/index.css`.
 
 - **Decisión**: validación manual con `quickstart.md`.
 - **Motivo**: el proyecto no tiene test runner y elegirlo es una decisión pendiente aparte.
+
+## D12. Pasos de la recuperación
+
+- **Decisión**: una sola ruta, `/recuperar-contrasena`, con el paso actual, el email y el permiso para cambiar la contraseña en memoria.
+- **Motivo**: igual que en la activación (D6). Nadie puede entrar al paso 3 sin verificar el código, y nada sensible queda en la dirección ni en el almacenamiento (FR-025). Recargar empieza de nuevo, como define la spec.
+- **Alternativas**: una ruta por paso, que obligaría a guardar el email y el permiso.
+
+## D13. Verificar el código y cambiar la contraseña
+
+- **Decisión**: verificar el código devuelve un permiso temporal (`resetToken`), que se envía junto con la contraseña nueva. Dura 10 minutos desde la verificación y sirve para un solo cambio.
+- **Motivo**: el diseño valida el código antes de pedir la contraseña. Con el permiso no hace falta reenviar el código, y el servidor comprueba que el paso 2 se hizo de verdad. El plazo propio evita que venza en segundos si el código se verificó al final de su vigencia.
+- **Alternativas**: enviar email, código y contraseña al final, que no permite avisar a tiempo de un código incorrecto.
+
+## D14. Casillas del código
+
+- **Decisión**: componente propio, `src/components/CodeField.jsx`, con seis campos dentro de un grupo con etiqueta. Avanza al escribir, retrocede al borrar, admite pegar el código completo y sugiere el código recibido (`autocomplete="one-time-code"`).
+- **Motivo**: no agrega dependencias. Va en `components` porque no depende de la feature, y la vista compartida con PIN podría usarlo.
+- **Alternativas**: un solo campo con aspecto de casillas, más simple, pero no permite corregir un dígito del medio con el foco visible del diseño.
+
+## D15. Regla de contraseña única
+
+- **Decisión**: `password.schema.js` define los requisitos una sola vez; los usan la activación, la recuperación y la lista que se va marcando.
+- **Motivo**: FR-013 pide la misma regla en los dos lugares.
+
+## D16. Espera para reenviar
+
+- **Decisión**: `useCountdown` calcula lo que falta a partir de la hora de fin, no restando de a uno.
+- **Motivo**: el navegador frena los temporizadores de las pestañas en segundo plano, y la persona suele ir a su correo mientras espera.
+- **Límite**: es solo visual; el límite real de envíos lo aplica el backend.
+
+## D17. Simulación de la recuperación
+
+- **Decisión**: el código correcto es siempre `482913`, el del diseño. Sin conexión en el navegador (`navigator.onLine`), las tres operaciones fallan con `NETWORK_ERROR`, para probar ese caso en cada paso. El vencimiento y los intentos se guardan en memoria, porque recargar empieza de nuevo. La contraseña nueva no se guarda: se sigue ingresando con la de demostración.
+- **Motivo**: permite probar todos los casos sin guardar códigos ni contraseñas.

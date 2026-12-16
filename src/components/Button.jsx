@@ -1,6 +1,6 @@
 const VARIANTS = {
-  primary: 'border-action bg-action text-white hover:border-action-hover hover:bg-action-hover',
-  secondary: 'border-secondary-line bg-white text-secondary hover:bg-dropzone',
+  primary: 'border-action bg-action text-white not-aria-disabled:hover:border-action-hover not-aria-disabled:hover:bg-action-hover',
+  secondary: 'border-secondary-line bg-white text-secondary not-aria-disabled:hover:bg-dropzone',
 }
 
 const SIZES = {
@@ -14,6 +14,7 @@ const SIZES = {
  *   as?: import('react').ElementType,
  *   variant?: 'primary' | 'secondary',
  *   size?: 'md' | 'lg',
+ *   isDisabled?: boolean,
  *   isLoading?: boolean,
  *   loadingLabel?: string,
  *   className?: string,
@@ -24,6 +25,7 @@ export function Button({
   as: Component = 'button',
   variant = 'primary',
   size = 'md',
+  isDisabled = false,
   isLoading = false,
   loadingLabel = 'Procesando…',
   className = '',
@@ -32,8 +34,9 @@ export function Button({
   ...props
 }) {
   // Se usa aria-disabled en lugar de disabled para no perder el foco del teclado.
+  const isBlocked = isDisabled || isLoading
   const handleClick = (event) => {
-    if (isLoading) {
+    if (isBlocked) {
       event.preventDefault()
       return
     }
@@ -45,9 +48,9 @@ export function Button({
       {...(Component === 'button' ? { type: 'button' } : {})}
       {...props}
       onClick={handleClick}
-      aria-disabled={isLoading || undefined}
+      aria-disabled={isBlocked || undefined}
       aria-busy={isLoading || undefined}
-      className={`inline-flex items-center justify-center rounded-button border px-4 py-2 text-center font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action aria-disabled:cursor-progress aria-disabled:opacity-70 ${VARIANTS[variant]} ${SIZES[size]} ${className}`}
+      className={`inline-flex items-center justify-center rounded-button border px-4 py-2 text-center font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action ${isLoading ? 'cursor-progress opacity-70' : ''} ${isDisabled && !isLoading ? 'cursor-not-allowed opacity-45' : ''} ${VARIANTS[variant]} ${SIZES[size]} ${className}`}
     >
       {isLoading ? loadingLabel : children}
     </Component>

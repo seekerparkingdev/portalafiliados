@@ -22,6 +22,9 @@ La interfaz decide el texto según `code`, no muestra `message`.
 | Consultar invitación | `GET /invitations/:token` | | `Invitation` | |
 | Activar cuenta | `POST /invitations/:token/activate` | `password`, `acceptedTerms` | `token` | `INVITATION_EXPIRED` (410), `INVITATION_USED` (409) |
 | Pedir nueva invitación | `POST /invitations/:token/renew` | | vacío | `INVITATION_INVALID` (404) |
+| Pedir código de recuperación, o reenviarlo | `POST /auth/password-recovery` | `email` | vacío, exista o no la cuenta | |
+| Verificar código | `POST /auth/password-recovery/verify` | `email`, `code` | `resetToken` | `RECOVERY_CODE_INVALID` (400), `RECOVERY_CODE_EXPIRED` (410) |
+| Cambiar contraseña | `POST /auth/password-recovery/reset` | `resetToken`, `password` | vacío | `RECOVERY_CODE_EXPIRED` (410), `VALIDATION_ERROR` (422) |
 | Guardar datos para cobrar | `POST /affiliates/:affiliateId/payout-data` | formulario con archivo | `PayoutDataSummary` | `VALIDATION_ERROR` (422) |
 
 Cualquier operación puede fallar con `NETWORK_ERROR`, que muestra la opción de reintentar.
@@ -30,8 +33,10 @@ Cualquier operación puede fallar con `NETWORK_ERROR`, que muestra la opción de
 
 | Código | Texto |
 |--------|-------|
-| `INVALID_CREDENTIALS` | "El email o la contraseña no son correctos." |
+| `INVALID_CREDENTIALS` | "El email o la contraseña no coinciden." |
 | `LOGIN_LOCKED` | "Demasiados intentos. Probá de nuevo en 15 minutos" |
+| `RECOVERY_CODE_INVALID` | "El código no es correcto." |
+| `RECOVERY_CODE_EXPIRED` | "El código venció. Pedí uno nuevo." |
 | `NETWORK_ERROR` y desconocidos | "No pudimos conectarnos. Probá de nuevo." |
 | `VALIDATION_ERROR` | "Revisá los datos e intentá de nuevo." |
 
@@ -44,3 +49,8 @@ Cualquier operación puede fallar con `NETWORK_ERROR`, que muestra la opción de
 5. ¿El bloqueo cuenta también los emails sin cuenta? Si no, revela cuáles existen.
 6. ¿Pedir una invitación nueva anula la anterior si todavía está vigente?
 7. ¿"Recordarme" cambia la duración de la sesión en el servidor?
+8. ¿El código dura 10 minutos y admite 5 intentos? ¿Cada cuánto se puede reenviar y qué responde si se pide antes? ¿Hay un límite total de envíos e intentos por email? Sin él, se pueden seguir probando códigos pidiendo uno nuevo cada vez.
+9. ¿Pedir un código tarda lo mismo con y sin cuenta? Si no, se puede deducir qué emails existen.
+10. ¿Cambiar la contraseña levanta el bloqueo por intentos y cierra las demás sesiones?
+11. ¿La regla de contraseña (8 caracteres, letras, números, mayúsculas y minúsculas) es la misma del resto de Seeker?
+12. ¿El permiso para cambiar la contraseña dura 10 minutos desde la verificación y sirve una sola vez?

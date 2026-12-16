@@ -57,7 +57,7 @@ export function PasswordStep({
     <>
       <StepHeading
         title="Creá tu contraseña"
-        description="Es la que vas a usar para entrar a tu panel. Tiene que tener al menos 10 caracteres."
+        description="Es la que vas a usar para entrar a tu panel. Tiene que tener al menos 8 caracteres."
       />
       <form noValidate onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
         <TextField
@@ -71,8 +71,8 @@ export function PasswordStep({
         <PasswordField
           size="lg"
           label="Contraseña"
-          placeholder="Mínimo 10 caracteres"
-          help="Usá letras y números. Evitá tu nombre o tu correo."
+          placeholder="Mínimo 8 caracteres"
+          help="Usá letras, números, mayúsculas y minúsculas. Evitá tu nombre o tu correo."
           autoComplete="new-password"
           error={errors.password?.message}
           {...register('password')}

@@ -24,7 +24,7 @@ export function CheckboxField({ label, error, ...inputProps }) {
         </label>
       </div>
       {error && (
-        <p id={errorId} role="alert" className="text-xs text-danger">
+        <p id={errorId} role="alert" className="text-xs text-danger-field">
           {error}
         </p>
       )}

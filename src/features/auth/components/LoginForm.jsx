@@ -9,9 +9,9 @@ import { TextField } from '@/components/TextField'
 import { loginFormSchema } from '../schemas/auth.schema'
 
 const ERROR_MESSAGES = {
-  INVALID_CREDENTIALS: 'El email o la contraseña no son correctos.',
   LOGIN_LOCKED: 'Demasiados intentos. Probá de nuevo en 15 minutos',
 }
+const INVALID_CREDENTIALS_MESSAGE = 'El email o la contraseña no coinciden.'
 const DEFAULT_ERROR_MESSAGE = 'No pudimos conectarnos. Probá de nuevo.'
 
 /**
@@ -19,10 +19,17 @@ const DEFAULT_ERROR_MESSAGE = 'No pudimos conectarnos. Probá de nuevo.'
  *   onSubmit: (form: import('../schemas/auth.schema').LoginForm) => void,
  *   isSubmitting: boolean,
  *   errorCode?: string,
+ *   onDismissError: () => void,
  *   defaultEmail?: string,
  * }} props
  */
-export function LoginForm({ onSubmit, isSubmitting, errorCode, defaultEmail = '' }) {
+export function LoginForm({
+  onSubmit,
+  isSubmitting,
+  errorCode,
+  onDismissError,
+  defaultEmail = '',
+}) {
   const {
     register,
     handleSubmit,
@@ -32,22 +39,29 @@ export function LoginForm({ onSubmit, isSubmitting, errorCode, defaultEmail = ''
     defaultValues: { email: defaultEmail, password: '', remember: false },
   })
 
+  // Se marcan los dos campos para no revelar cuál falló; editar cualquiera quita la marca.
+  const isRejected = errorCode === 'INVALID_CREDENTIALS'
+  const credentialOptions = { onChange: () => isRejected && onDismissError() }
+
   return (
     <form noValidate onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
-      {errorCode && <Alert>{ERROR_MESSAGES[errorCode] ?? DEFAULT_ERROR_MESSAGE}</Alert>}
+      {errorCode && !isRejected && (
+        <Alert>{ERROR_MESSAGES[errorCode] ?? DEFAULT_ERROR_MESSAGE}</Alert>
+      )}
 
       <TextField
         label="Email"
         type="email"
         autoComplete="username"
         error={errors.email?.message}
-        {...register('email')}
+        isInvalid={isRejected || Boolean(errors.email)}
+        {...register('email', credentialOptions)}
       />
       <PasswordField
         label="Contraseña"
         autoComplete="current-password"
-        error={errors.password?.message}
-        {...register('password')}
+        error={errors.password?.message ?? (isRejected ? INVALID_CREDENTIALS_MESSAGE : undefined)}
+        {...register('password', credentialOptions)}
       />
 
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">

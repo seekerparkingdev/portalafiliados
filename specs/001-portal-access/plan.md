@@ -2,11 +2,13 @@
 
 **Rama**: `001-portal-access` | **Fecha**: 2026-12-16 | **Spec**: [spec.md](./spec.md)
 
-**Entrada**: `specs/001-portal-access/spec.md` e indicación del usuario: "Solo maquetación con mocks. No maquetar todavía las pantallas pendientes de diseño."
+**Entrada**: `specs/001-portal-access/spec.md` e indicación del usuario: "Solo maquetación con mocks. No maquetar todavía las pantallas pendientes de diseño." Actualizado el mismo día: "Actualizar el plan con la historia 6, solo maquetación con mocks".
 
 ## Resumen
 
 Maquetar el login (4.0) y la activación de cuenta (4.1) con datos simulados, más la base técnica que el repo aún no tiene: rutas, sesión, cliente HTTP y componentes de formulario. Todo vive en una feature, `src/features/auth`, y los datos pasan por una capa `api/` que hoy responde con mocks y después con el backend, sin tocar las pantallas.
+
+**Actualización (historia 6)**: se suma recuperar contraseña, que reemplaza el aviso provisional. También cambian dos partes ya hechas: la regla de contraseña de la activación (FR-013) y el error de credenciales del login (FR-003). No hacen falta dependencias ni carpetas nuevas.
 
 ### Qué se maqueta y qué no
 
@@ -18,7 +20,8 @@ Maquetar el login (4.0) y la activación de cuenta (4.1) con datos simulados, m�
 | Aviso en el login para invitado con cuenta de Seeker | Sí, resuelto con el estilo actual |
 | Responsivo | Sí |
 | Selector de afiliado (incluido el caso sin afiliados) | **No**: aviso provisional |
-| Recuperar contraseña | **No**: aviso provisional |
+| Recuperar contraseña: email, código, contraseña nueva y confirmación | Sí |
+| Emails del código y del aviso de cambio | **No**: los envía el backend |
 | Activación sin paso 2 (FR-019) | **No**: aviso provisional |
 | Panel (4.2) | Solo un destino provisional con el nombre del afiliado |
 
@@ -40,9 +43,9 @@ El aviso provisional es un único componente con un texto breve y una salida (vo
 
 **Rendimiento**: cada página se carga por separado; los mocks no entran en el código que descarga el usuario cuando están apagados
 
-**Restricciones**: sin backend; sin guardar contraseñas, enlaces, RFC ni CLABE en el navegador (FR-025)
+**Restricciones**: sin backend; sin guardar contraseñas, códigos, enlaces, RFC ni CLABE en el navegador (FR-025)
 
-**Alcance**: 2 pantallas con diseño (login y activación con sus estados), 1 aviso provisional y 1 panel provisional
+**Alcance**: 3 pantallas con diseño (login, activación y recuperar contraseña, con sus estados), 1 aviso provisional y 1 panel provisional
 
 ## Verificación de la constitución
 
@@ -99,6 +102,7 @@ src/
 ├── components/
 │   ├── Button.jsx  TextField.jsx  PasswordField.jsx  SelectField.jsx
 │   ├── CheckboxField.jsx  FileField.jsx
+│   ├── CodeField.jsx             # casillas para un código numérico
 │   ├── Alert.jsx  Logo.jsx  Spinner.jsx
 │   ├── StatusCard.jsx            # título, texto y acción
 │   └── PendingDesignNotice.jsx   # aviso provisional
@@ -114,17 +118,24 @@ src/
 │   └── session-store.js
 └── features/auth/
     ├── api/          auth.api.js  invitations.api.js  payout-data.api.js
+    │                 password-recovery.api.js
     ├── components/   AuthCard.jsx  LoginForm.jsx  ActivationLayout.jsx
     │                 ActivationSteps.jsx  PasswordStep.jsx  PayoutDataStep.jsx
     │                 DoneStep.jsx  StepHeading.jsx  InvitationStatus.jsx
-    │                 RenewalConfirmation.jsx
+    │                 RenewalConfirmation.jsx  PasswordRequirements.jsx
+    │                 RecoveryEmailStep.jsx  RecoveryCodeStep.jsx
+    │                 RecoveryPasswordStep.jsx  RecoveryDoneStep.jsx
     ├── hooks/        useLogin.js  useLogout.js  useMe.js  useInvitation.js
     │                 useActivateAccount.js  useSavePayoutData.js  useRenewInvitation.js
-    │                 useCloseOtherSession.js
+    │                 useCloseOtherSession.js  useRequestRecoveryCode.js
+    │                 useVerifyRecoveryCode.js  useResetPassword.js  useCountdown.js
     ├── mocks/        auth.mock.js  invitations.mock.js  payout-data.mock.js  mock-state.js
+    │                 password-recovery.mock.js
     ├── pages/        LoginPage.jsx  ActivationPage.jsx
-    │                 ForgotPasswordPage.jsx  SelectAffiliatePage.jsx   # provisionales
+    │                 ForgotPasswordPage.jsx  # recuperar contraseña: un paso por vez
+    │                 SelectAffiliatePage.jsx # provisional
     └── schemas/      auth.schema.js  invitation.schema.js  payout-data.schema.js
+                      password.schema.js  password-recovery.schema.js
 ```
 
 **Decisión de estructura**: una sola feature `auth`, porque login y activación comparten sesión, contraseña y afiliados; separarlas obligaría a importar entre features. `App.jsx` y `App.css` dejan de usarse.
@@ -136,6 +147,8 @@ src/
 | Menos de 640 px | Tarjeta a todo el ancho con 16 px de margen y 24 px internos | Encabezado azul compacto (logo y bienvenida, sin la lista); campos y botones apilados |
 | 640 a 1023 px | Tarjeta de 440 px centrada | Encabezado azul compacto; formulario de hasta 560 px; RFC y régimen en dos columnas |
 | Desde 1024 px | Como el diseño | Dos paneles: azul 44 % y formulario 56 %, como el diseño |
+
+Recuperar contraseña usa la misma tarjeta que el login. A 320 px las seis casillas del código se reparten el ancho disponible.
 
 Los campos usan texto de 16 px por debajo de 640 px para que iOS no amplíe la pantalla al tocarlos.
 
@@ -150,11 +163,37 @@ La primera entrega son los pasos 1 y 2.
 5. **Historia 4**: bloqueo por intentos.
 6. **Historia 5**: enlaces vencidos, usados e inválidos.
 7. **Cierre**: accesibilidad, revisión en los 5 anchos y comparación con Figma.
+8. **Ajustes por el diseño nuevo**: regla de contraseña compartida, textos de la activación, error del login y color de error de los campos.
+9. **Historia 6**: recuperar contraseña, y después la misma revisión del cierre sobre lo que cambió.
+
+Hechos los pasos 1 a 3 y 5 a 7; el 4 espera el diseño.
+
+## Cambios en lo ya construido
+
+| Qué | Dónde |
+|-----|-------|
+| Contraseña de 8 caracteres con letras, números, mayúsculas y minúsculas, y sus textos | `invitation.schema.js`, `PasswordStep.jsx` |
+| "El email o la contraseña no coinciden." bajo la contraseña, con los dos campos marcados | `LoginForm.jsx` |
+| Error de los campos en `#c0392b`, en toda la app | `index.css` y los campos de `src/components/` |
+| Ícono de ver la contraseña en azul, tachado mientras está oculta | `PasswordField.jsx` |
+| Botón inactivo | `Button.jsx` |
+| Cambiar la contraseña levanta el bloqueo | `auth.mock.js` |
+
+## Agregados: aprobados por el usuario (2026-12-16)
+
+No están en la spec ni en el diseño, y hacen falta para completar la historia 6.
+
+| # | Agregado | Motivo |
+|---|----------|--------|
+| A1 | Al terminar la espera, el texto pasa a ser el botón "Reenviar código" | El diseño solo muestra la cuenta regresiva |
+| A2 | Requisito de contraseña sin cumplir: el mismo ícono en gris | El diseño solo muestra los tres cumplidos |
+| A3 | Textos mientras se procesa: "Enviando…", "Verificando…", "Guardando…" | Mismo criterio que el login y la activación |
 
 ## Aprobado por el usuario (2026-12-16)
 
 - Instalar las 7 dependencias listadas.
 - Borrar `src/App.css` y `src/App.jsx`.
+- Los agregados A1, A2 y A3 de la historia 6.
 
 ## Complejidad
 

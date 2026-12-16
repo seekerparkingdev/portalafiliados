@@ -1,7 +1,6 @@
 import { z } from 'zod'
 import { membershipSchema } from './auth.schema'
-
-const MIN_PASSWORD_LENGTH = 10
+import { newPasswordSchema } from './password.schema'
 
 // Solo una invitación vigente trae datos del afiliado y del correo.
 export const invitationSchema = z.discriminatedUnion('status', [
@@ -17,10 +16,7 @@ export const invitationSchema = z.discriminatedUnion('status', [
 
 export const passwordStepSchema = z
   .object({
-    password: z
-      .string()
-      .min(MIN_PASSWORD_LENGTH, 'Usá al menos 10 caracteres')
-      .regex(/^(?=.*\p{L})(?=.*\d)/u, 'Combiná letras y números'),
+    password: newPasswordSchema,
     passwordConfirmation: z.string(),
     acceptedTerms: z.literal(true, {
       error: 'Tenés que aceptar los términos para continuar',

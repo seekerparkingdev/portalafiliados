@@ -34,6 +34,10 @@
   --color-danger: #8a1f16;
   --color-danger-bg: #f8e3e1;
   --color-danger-line: #ebc0bb;
+  --color-danger-field: #c0392b;
+  --color-success: #1f7a4d;
+  --color-success-bg: #e6f4ec;
+  --color-check: #a3d162;
 
   --radius-field: 0.375rem;
   --radius-button: 0.625rem;
