@@ -126,8 +126,8 @@
 
 **Prueba independiente**: E4, E5 y E20, y el usuario `bloqueado@seeker.test`.
 
-- [ ] T055 [US4] Agregar el bloqueo en `src/features/auth/mocks/auth.mock.js`: cuenta los fallos por email, tenga cuenta o no; el quinto seguido responde `LOGIN_LOCKED` con `retryAfterSeconds`, se mantiene aunque la contraseña sea correcta, vence a los 15 minutos, y un ingreso correcto reinicia el contador
-- [ ] T056 [US4] Mostrar en `src/features/auth/components/LoginForm.jsx` el texto exacto "Demasiados intentos. Probá de nuevo en 15 minutos" ante `LOGIN_LOCKED`, sin deshabilitar el formulario, para poder reintentar al vencer el plazo
+- [x] T055 [US4] Agregar el bloqueo en `src/features/auth/mocks/auth.mock.js`: cuenta los fallos por email, tenga cuenta o no; el quinto seguido responde `LOGIN_LOCKED` con `retryAfterSeconds`, se mantiene aunque la contraseña sea correcta, vence a los 15 minutos, y un ingreso correcto reinicia el contador
+- [x] T056 [US4] Mostrar en `src/features/auth/components/LoginForm.jsx` el texto exacto "Demasiados intentos. Probá de nuevo en 15 minutos" ante `LOGIN_LOCKED`, sin deshabilitar el formulario, para poder reintentar al vencer el plazo
 
 **Punto de control**: el bloqueo sobrevive a recargar la página.
 
@@ -139,11 +139,11 @@
 
 **Prueba independiente**: E13, E15, E16 y E19.
 
-- [ ] T057 [US5] Agregar a `src/features/auth/mocks/invitations.mock.js` los casos `demo-vencido`, `demo-usado` e inválido, la función `renewInvitation` y los errores `INVITATION_EXPIRED` e `INVITATION_USED` al activar
-- [ ] T058 [US5] Agregar `renewInvitation` a `src/features/auth/api/invitations.api.js` y crear `src/features/auth/hooks/useRenewInvitation.js` (depende de T057)
-- [ ] T059 [P] [US5] Crear `src/features/auth/components/InvitationStatus.jsx` con `StatusCard`: vencida (textos del diseño y "Pedir nueva invitación", que tras el pedido muestra la confirmación y no se puede repetir), usada (acción "Ir al ingreso") e inválida, sin datos del afiliado ni del correo
-- [ ] T060 [US5] Mostrar `InvitationStatus` en `src/features/auth/pages/ActivationPage.jsx` según el estado del enlace, también si vence o se usa al pulsar "Continuar" (depende de T058, T059)
-- [ ] T061 [US5] Conectar "¿El enlace venció? Pedí uno nuevo." en `src/features/auth/components/PasswordStep.jsx` con la misma acción y confirmación (depende de T058)
+- [x] T057 [US5] Agregar a `src/features/auth/mocks/invitations.mock.js` los casos `demo-vencido`, `demo-usado` e inválido, la función `renewInvitation` y los errores `INVITATION_EXPIRED` e `INVITATION_USED` al activar
+- [x] T058 [US5] Agregar `renewInvitation` a `src/features/auth/api/invitations.api.js` y crear `src/features/auth/hooks/useRenewInvitation.js` (depende de T057)
+- [x] T059 [P] [US5] Crear `src/features/auth/components/InvitationStatus.jsx` con `StatusCard`: vencida (textos del diseño y "Pedir nueva invitación", que tras el pedido muestra la confirmación y no se puede repetir), usada (acción "Ir al ingreso") e inválida, sin datos del afiliado ni del correo
+- [x] T060 [US5] Mostrar `InvitationStatus` en `src/features/auth/pages/ActivationPage.jsx` según el estado del enlace, también si vence o se usa al pulsar "Continuar" (depende de T058, T059)
+- [x] T061 [US5] Conectar "¿El enlace venció? Pedí uno nuevo." en `src/features/auth/components/PasswordStep.jsx` con la misma acción y confirmación (depende de T058)
 
 **Punto de control**: todos los enlaces de `quickstart.md` muestran su mensaje y una salida.
 

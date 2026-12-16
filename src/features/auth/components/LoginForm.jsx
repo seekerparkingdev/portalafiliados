@@ -10,6 +10,7 @@ import { loginFormSchema } from '../schemas/auth.schema'
 
 const ERROR_MESSAGES = {
   INVALID_CREDENTIALS: 'El email o la contraseña no son correctos.',
+  LOGIN_LOCKED: 'Demasiados intentos. Probá de nuevo en 15 minutos',
 }
 const DEFAULT_ERROR_MESSAGE = 'No pudimos conectarnos. Probá de nuevo.'
 

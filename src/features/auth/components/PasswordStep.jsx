@@ -7,6 +7,7 @@ import { PasswordField } from '@/components/PasswordField'
 import { TextField } from '@/components/TextField'
 import { LEGAL_LINKS } from '@/config/legal-links'
 import { passwordStepSchema } from '../schemas/invitation.schema'
+import { RenewalConfirmation } from './RenewalConfirmation'
 import { StepHeading } from './StepHeading'
 
 /** Muestra solo el texto mientras no haya dirección. */
@@ -27,9 +28,22 @@ function LegalLink({ href, children }) {
  *   onSubmit: (form: import('../schemas/invitation.schema').PasswordStepForm) => void,
  *   isSubmitting: boolean,
  *   errorMessage?: string,
+ *   onRenew: () => void,
+ *   isRenewing: boolean,
+ *   isRenewed: boolean,
+ *   renewalErrorMessage?: string,
  * }} props
  */
-export function PasswordStep({ email, onSubmit, isSubmitting, errorMessage }) {
+export function PasswordStep({
+  email,
+  onSubmit,
+  isSubmitting,
+  errorMessage,
+  onRenew,
+  isRenewing,
+  isRenewed,
+  renewalErrorMessage,
+}) {
   const {
     register,
     handleSubmit,
@@ -89,6 +103,22 @@ export function PasswordStep({ email, onSubmit, isSubmitting, errorMessage }) {
           Continuar
         </Button>
       </form>
+      {renewalErrorMessage && <Alert>{renewalErrorMessage}</Alert>}
+      {isRenewed ? (
+        <RenewalConfirmation />
+      ) : (
+        <p className="text-xs text-ink-muted">
+          ¿El enlace venció?{' '}
+          <button
+            type="button"
+            onClick={() => !isRenewing && onRenew()}
+            aria-disabled={isRenewing || undefined}
+            className="cursor-pointer rounded-field py-1 underline hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action aria-disabled:cursor-progress"
+          >
+            {isRenewing ? 'Pidiendo…' : 'Pedí uno nuevo.'}
+          </button>
+        </p>
+      )}
     </>
   )
 }

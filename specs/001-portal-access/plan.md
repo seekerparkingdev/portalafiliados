@@ -117,6 +117,7 @@ src/
     ├── components/   AuthCard.jsx  LoginForm.jsx  ActivationLayout.jsx
     │                 ActivationSteps.jsx  PasswordStep.jsx  PayoutDataStep.jsx
     │                 DoneStep.jsx  StepHeading.jsx  InvitationStatus.jsx
+    │                 RenewalConfirmation.jsx
     ├── hooks/        useLogin.js  useLogout.js  useMe.js  useInvitation.js
     │                 useActivateAccount.js  useSavePayoutData.js  useRenewInvitation.js
     │                 useCloseOtherSession.js

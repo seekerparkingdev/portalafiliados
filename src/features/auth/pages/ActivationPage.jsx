@@ -8,11 +8,13 @@ import { CenteredLayout } from '@/layouts/CenteredLayout'
 import { ActivationLayout } from '../components/ActivationLayout'
 import { ActivationSteps } from '../components/ActivationSteps'
 import { DoneStep } from '../components/DoneStep'
+import { InvitationStatus } from '../components/InvitationStatus'
 import { PasswordStep } from '../components/PasswordStep'
 import { PayoutDataStep } from '../components/PayoutDataStep'
 import { useActivateAccount } from '../hooks/useActivateAccount'
 import { useCloseOtherSession } from '../hooks/useCloseOtherSession'
 import { useInvitation } from '../hooks/useInvitation'
+import { useRenewInvitation } from '../hooks/useRenewInvitation'
 import { useSavePayoutData } from '../hooks/useSavePayoutData'
 
 const STEPS = [
@@ -20,6 +22,13 @@ const STEPS = [
   { id: 'payout', label: 'Datos para cobrar' },
   { id: 'done', label: 'Listo' },
 ]
+
+// El enlace puede dejar de servir mientras la persona completa el paso 1.
+const STATUS_BY_ERROR = {
+  INVITATION_EXPIRED: 'expired',
+  INVITATION_USED: 'used',
+  INVITATION_INVALID: 'invalid',
+}
 
 const ERROR_MESSAGES = { VALIDATION_ERROR: 'Revisá los datos e intentá de nuevo.' }
 const DEFAULT_ERROR_MESSAGE = 'No pudimos conectarnos. Probá de nuevo.'
@@ -48,6 +57,15 @@ export default function ActivationPage() {
 
   const activation = useActivateAccount({ token, affiliateId })
   const payoutData = useSavePayoutData(affiliateId)
+  const renewal = useRenewInvitation(token)
+
+  const status = STATUS_BY_ERROR[activation.error?.code] ?? invitation.data?.status
+  const renewalProps = {
+    onRenew: () => renewal.mutate(),
+    isRenewing: renewal.isPending,
+    isRenewed: renewal.isSuccess,
+    renewalErrorMessage: getErrorMessage(renewal.error),
+  }
 
   // Después de activar, la sesión ya es de la persona invitada.
   const isBeforeActivation = step === 'password' && !activation.isPending && !activation.isSuccess
@@ -75,16 +93,10 @@ export default function ActivationPage() {
 
   if (invitation.isPending || otherSession.isChecking) return <Spinner className="min-h-svh" />
 
-  // Provisional: la historia 5 explica cada caso (vencida, usada o inválida).
-  if (!isValid) {
+  if (status !== 'valid') {
     return (
       <CenteredLayout>
-        <StatusCard
-          title="Este enlace no está disponible"
-          description="Si ya activaste tu cuenta, ingresá con tu email y contraseña."
-        >
-          <BackToLogin />
-        </StatusCard>
+        <InvitationStatus status={status} {...renewalProps} />
       </CenteredLayout>
     )
   }
@@ -132,6 +144,7 @@ export default function ActivationPage() {
           onSubmit={handleActivate}
           isSubmitting={activation.isPending}
           errorMessage={getErrorMessage(activation.error)}
+          {...renewalProps}
         />
       )}
       {step === 'payout' && (

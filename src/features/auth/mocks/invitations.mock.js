@@ -43,6 +43,21 @@ const INVITATIONS = {
       requiresPayoutData: false,
     },
   },
+  'demo-vencido': { scenario: 'vencido', invitation: { status: 'expired' } },
+  'demo-usado': { scenario: 'usado', invitation: { status: 'used' } },
+  // Se abre vigente y vence al pulsar "Continuar".
+  'demo-vence-al-continuar': {
+    scenario: 'vence-al-continuar',
+    expiresOnActivate: true,
+    invitation: {
+      status: 'valid',
+      ...OCESA,
+      email: 'tarde@ocesa.test',
+      role: 'admin',
+      hasSeekerAccount: false,
+      requiresPayoutData: true,
+    },
+  },
   'demo-sin-conexion': { failsWith: { code: 'NETWORK_ERROR' } },
 }
 
@@ -79,7 +94,23 @@ export async function activateAccount(token) {
 
   const entry = findInvitation(token)
   if (!entry) throw new ApiError({ code: 'INVITATION_INVALID', status: 404 })
+  if (isUsed(entry.scenario) || entry.invitation.status === 'used') {
+    throw new ApiError({ code: 'INVITATION_USED', status: 409 })
+  }
+  if (entry.expiresOnActivate || entry.invitation.status === 'expired') {
+    throw new ApiError({ code: 'INVITATION_EXPIRED', status: 410 })
+  }
 
   updateMockState({ usedInvitations: [...readMockState().usedInvitations, entry.scenario] })
   return { token: createMockToken(entry.userId) }
+}
+
+/**
+ * Pide una invitación nueva. En la simulación no se envía nada ni se anula el enlace actual.
+ * @param {string} token
+ */
+export async function renewInvitation(token) {
+  await simulateLatency()
+
+  if (!findInvitation(token)) throw new ApiError({ code: 'INVITATION_INVALID', status: 404 })
 }

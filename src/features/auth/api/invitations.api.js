@@ -31,3 +31,15 @@ export async function activateAccount({ token, password, acceptedTerms }) {
   })
   return data
 }
+
+/**
+ * @param {string} token
+ * @returns {Promise<void>}
+ */
+export async function renewInvitation(token) {
+  if (import.meta.env.VITE_USE_MOCKS === 'true') {
+    const mock = await import('../mocks/invitations.mock')
+    return mock.renewInvitation(token)
+  }
+  await apiClient.post(`${invitationUrl(token)}/renew`)
+}

@@ -31,6 +31,7 @@ Contraseña para todos los usuarios: `Seeker2026demo`
 | `/activar/demo-sin-paso-2` | Activación sin datos para cobrar |
 | `/activar/demo-vencido` | Vencido |
 | `/activar/demo-usado` | Ya usado |
+| `/activar/demo-vence-al-continuar` | Se abre vigente y vence al pulsar "Continuar" |
 | `/activar/demo-sin-conexion` | Error de conexión |
 | `/activar/cualquier-otro` | Inválido |
 
