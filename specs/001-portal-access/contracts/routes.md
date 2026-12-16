@@ -6,7 +6,7 @@
 | `/ingresar` | Login (4.0) | Pública; con sesión redirige a `/panel` | Se maqueta |
 | `/activar/:token` | Activación (4.1) y estados del enlace | Pública | Se maqueta |
 | `/recuperar-contrasena` | Recuperar contraseña | Pública | Aviso provisional |
-| `/elegir-afiliado` | Selector de afiliado | Con sesión, sin afiliado elegido | Aviso provisional |
+| `/elegir-afiliado` | Selector de afiliado | Privada; con afiliado elegido redirige a `/panel` | Aviso provisional |
 | `/panel` | Panel (4.2) | Privada | Destino provisional |
 | Otra | No encontrada | Pública | Mensaje con enlace al inicio |
 
@@ -19,10 +19,15 @@ Se evalúan en este orden:
 3. Error al cargarlo: mensaje con "Reintentar".
 4. El afiliado guardado ya no está en su lista: se descarta.
 5. Sin afiliado elegido y con uno solo: se elige automáticamente.
-6. Sin afiliado elegido y con varios o ninguno: va a `/elegir-afiliado`.
-7. En otro caso, muestra la sección dentro de `DashboardLayout`.
+6. Sin afiliado elegido y con varios o ninguno: va a `/elegir-afiliado`, salvo que ya esté ahí.
+7. En `/elegir-afiliado` con un afiliado elegido: va a `/panel`.
+8. En otro caso, muestra la sección dentro de `DashboardLayout`.
 
-`/elegir-afiliado` queda fuera de `ProtectedRoute` para evitar un ciclo; comprueba la sesión por su cuenta.
+`/elegir-afiliado` y `/panel` están dentro de `ProtectedRoute` y `DashboardLayout`, como exige el principio VII de la constitución.
+
+## Invitación con otra sesión iniciada
+
+Si la invitación está vigente y su email no es el de la sesión, se cierra la sesión y se vacía la caché antes de continuar. En los demás casos la sesión no cambia.
 
 ## Enlace de la invitación
 

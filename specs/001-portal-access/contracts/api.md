@@ -41,4 +41,6 @@ Cualquier operación puede fallar con `NETWORK_ERROR`, que muestra la opción de
 2. ¿Qué códigos y estados HTTP devuelve cada error? Solo `LOGIN_LOCKED` está confirmado.
 3. ¿La invitación informa si el correo ya tiene cuenta y si faltan datos para cobrar?
 4. ¿La constancia se envía junto con los datos o por separado? ¿Cuál es el tamaño máximo?
-5. ¿"Recordarme" cambia la duración de la sesión en el servidor?
+5. ¿El bloqueo cuenta también los emails sin cuenta? Si no, revela cuáles existen.
+6. ¿Pedir una invitación nueva anula la anterior si todavía está vigente?
+7. ¿"Recordarme" cambia la duración de la sesión en el servidor?

@@ -23,7 +23,7 @@
 
 ## D4. Simulación
 
-- **Decisión**: funciones de mock propias, cargadas con `import()` solo si `VITE_USE_MOCKS` es `true`, con 600 ms de latencia. El caso depende del email o del enlace usado.
+- **Decisión**: funciones de mock propias, cargadas con `import()` solo si `import.meta.env.VITE_USE_MOCKS` es `'true'` (comparado en cada archivo de `api/`), con 600 ms de latencia. El caso depende del email o del enlace usado.
 - **Motivo**: no agrega dependencias y deja los mocks fuera del código de producción.
 - **Estado que persiste**: intentos fallidos, bloqueos y enlaces usados, en `localStorage`, para poder recargar o reabrir un enlace. Se guarda un identificador de escenario, nunca contraseñas, enlaces, RFC ni CLABE.
 - **Alternativas**: MSW, más realista pero es otra dependencia.

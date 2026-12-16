@@ -19,7 +19,7 @@ Archivo de Figma "Seeker Side Proyects + Ajustes", página "Seeker Parking V.2 -
 | 4.1 Activar cuenta: Datos para cobrar (paso 2) | [8121:9005](https://www.figma.com/design/yHBd8VwAzFVinlMqxZG8Kj/Seeker-Side-Proyects---Ajustes?node-id=8121-9005) | Escritorio |
 | 4.1.3 Activar cuenta: Listo (paso 3) | [8121:8941](https://www.figma.com/design/yHBd8VwAzFVinlMqxZG8Kj/Seeker-Side-Proyects---Ajustes?node-id=8121-8941) | Escritorio |
 | Invitación vencida (dentro de 6.1) | [5357:26636](https://www.figma.com/design/yHBd8VwAzFVinlMqxZG8Kj/Seeker-Side-Proyects---Ajustes?node-id=5357-26636) | Tarjeta con textos |
-| Selector de afiliado | (no existe) | **Pendiente: lo entrega diseño** |
+| Selector de afiliado, incluido el caso sin ningún afiliado | (no existe) | **Pendiente: lo entrega diseño** |
 | Recuperar contraseña | (no existe) | **Pendiente: lo entrega diseño** |
 | Activación sin paso 2 (rol Lectura, o afiliado con datos para cobrar ya cargados) | (no existe) | **Pendiente: lo entrega diseño** |
 | Errores, bloqueo y vistas móviles | (no existe) | Se definen en esta feature |
@@ -31,6 +31,8 @@ Archivo de Figma "Seeker Side Proyects + Ajustes", página "Seeker Parking V.2 -
 - P: Si la persona crea su contraseña en el paso 1 y cierra la página antes de terminar, ¿su cuenta ya queda activa? → R: Sí. La cuenta se activa y el enlace queda usado al terminar el paso 1; los datos para cobrar quedan pendientes y se completan desde Pagos.
 - P: Si se invita a otra persona con rol Admin o Finanzas, sin cuenta de Seeker, a un afiliado que ya tiene cargados sus datos para cobrar, ¿debe ver ese paso? → R: No. Crea su contraseña y pasa directo a "Listo".
 - P: Cuando una persona con varios afiliados vuelve a abrir el portal con la sesión iniciada, ¿debe elegir afiliado otra vez? → R: No. Entra directo al último afiliado elegido; el selector aparece solo al ingresar con email y contraseña.
+- P: Si se abre una invitación vigente para otro email en un navegador con una sesión iniciada, ¿qué pasa? → R: Se cierra la sesión abierta y sigue la activación o el ingreso de la persona invitada.
+- P: ¿El bloqueo por 5 intentos fallidos se aplica también a emails sin cuenta? → R: Sí, a cualquier email, para no revelar cuáles tienen cuenta.
 
 ## Escenarios de usuario y pruebas *(obligatorio)*
 
@@ -131,6 +133,7 @@ Quien abre un enlace vencido, usado o inválido entiende qué pasó y cómo segu
 - Pega la CLABE con espacios o el RFC en minúsculas: se normalizan antes de validar.
 - Una persona con sesión iniciada abre la pantalla de ingreso: va directo al panel del último afiliado elegido, o al selector si aún no eligió.
 - La persona ya no pertenece al último afiliado elegido: si le quedan otros, se aplica FR-007; si no, ve el mensaje de cuenta sin afiliados.
+- Se abre una invitación vigente para otro email con una sesión iniciada: se cierra esa sesión, se descartan sus datos y continúa la persona invitada. Si el enlace está vencido, usado o es inválido, o la invitación es para el mismo email, la sesión se mantiene.
 - Nombres de afiliado o razón social muy largos: se acomodan sin romper el diseño.
 
 ## Requisitos *(obligatorio)*
@@ -142,14 +145,14 @@ Quien abre un enlace vencido, usado o inválido entiende qué pasó y cómo segu
 - **FR-001**: La pantalla DEBE permitir ingresar con email y contraseña, e incluir "Recordarme", "¿Olvidaste tu contraseña?", "Ingresar" y el texto informativo del diseño.
 - **FR-002**: El sistema DEBE validar que el email tenga formato correcto y que la contraseña no esté vacía antes de enviar.
 - **FR-003**: Ante credenciales incorrectas, el sistema DEBE mostrar un mensaje genérico, sin revelar si el email existe.
-- **FR-004**: Tras 5 intentos fallidos, el sistema DEBE mostrar el bloqueo de 15 minutos con el texto exacto "Demasiados intentos. Probá de nuevo en 15 minutos".
+- **FR-004**: Tras 5 intentos fallidos seguidos con un mismo email, tenga cuenta o no, el sistema DEBE mostrar el bloqueo de 15 minutos con el texto exacto "Demasiados intentos. Probá de nuevo en 15 minutos".
 - **FR-005**: Con "Recordarme" marcado, la sesión DEBE mantenerse al cerrar y reabrir el navegador; sin marcar, DEBE terminar al cerrarlo.
 - **FR-006**: "¿Olvidaste tu contraseña?" DEBE llevar a la recuperación de contraseña. Su pantalla está pendiente de diseño; hasta recibirla, el enlace DEBE llevar a un aviso provisional.
 
 **Selector de afiliado**
 
-- **FR-007**: El sistema DEBE llevar directo al panel a quien tiene un solo afiliado, y mostrar el selector, como pantalla intermedia entre el ingreso y el panel, a quien tiene más de uno cada vez que ingresa con email y contraseña. Mientras la sesión siga iniciada, DEBE recordar el último afiliado elegido y no volver a preguntar. Su aspecto está pendiente de diseño.
-- **FR-008**: El selector DEBE mostrar el nombre de cada afiliado y el rol de la persona en él, y permitir cerrar sesión.
+- **FR-007**: El sistema DEBE llevar directo al panel a quien tiene un solo afiliado, y mostrar el selector, como pantalla intermedia entre el ingreso y el panel, a quien tiene más de uno cada vez que ingresa con email y contraseña. Mientras la sesión siga iniciada, DEBE recordar el último afiliado elegido y no volver a preguntar. La pantalla está pendiente de diseño; hasta recibirla, quien tiene varios afiliados o ninguno DEBE ver un aviso provisional con la opción de cerrar sesión.
+- **FR-008**: El selector DEBE mostrar el nombre de cada afiliado y el rol de la persona en él, y permitir cerrar sesión. Se implementa cuando llegue su diseño.
 - **FR-009**: Las secciones privadas DEBEN ser inaccesibles sin sesión iniciada y afiliado elegido.
 
 **Activación (4.1)**
@@ -163,16 +166,16 @@ Quien abre un enlace vencido, usado o inválido entiende qué pasó y cómo segu
 - **FR-016**: Tras elegir la constancia, el sistema DEBE mostrar el nombre del archivo y permitir reemplazarlo o quitarlo.
 - **FR-017**: El paso 3 DEBE mostrar razón social, RFC y CLABE enmascarados (de la CLABE, solo los últimos 4 dígitos) y nombre de la constancia, junto con el aviso de revisión de Finanzas.
 - **FR-018**: Si los datos para cobrar se saltaron, el paso 3 DEBE indicarlo en lugar del resumen y omitir el aviso de revisión.
-- **FR-019**: El paso 2 DEBE mostrarse solo si la persona invitada tiene rol Admin o Finanzas y el afiliado aún no tiene datos para cobrar. En los demás casos se pasa de la contraseña a "Listo", sin pedir ni mostrar esos datos. Esta variante de dos pasos está pendiente de diseño.
+- **FR-019**: El paso 2 DEBE mostrarse solo si la persona invitada tiene rol Admin o Finanzas y el afiliado aún no tiene datos para cobrar. En los demás casos se pasa de la contraseña a "Listo", sin pedir ni mostrar esos datos. Esta variante de dos pasos está pendiente de diseño; hasta recibirla, al abrir esos enlaces DEBE mostrarse un aviso provisional.
 - **FR-020**: Si el correo invitado ya tiene cuenta de Seeker, el enlace vigente DEBE llevar al ingreso (4.0), sin pasar por los pasos de activación, con el email ya cargado y un aviso que nombre al afiliado (p. ej. "Ya tenés cuenta de Seeker. Ingresá para acceder a Ocesa"). Al ingresar, ese afiliado DEBE figurar entre los suyos y se aplica FR-007.
-- **FR-021**: Desde una invitación vencida se DEBE poder pedir una nueva y ver la confirmación. El texto "¿El enlace venció? Pedí uno nuevo." del paso 1 DEBE ofrecer la misma acción.
+- **FR-021**: Desde una invitación vencida se DEBE poder pedir una nueva y ver la confirmación. El texto "¿El enlace venció? Pedí uno nuevo." del paso 1 DEBE ofrecer la misma acción. En la simulación, pedir una nueva no anula el enlace actual; el comportamiento real lo define el backend.
 
 **Generales**
 
 - **FR-022**: Las pantallas DEBEN respetar los textos, la jerarquía y el aspecto del diseño en escritorio.
 - **FR-023**: Todas las pantallas DEBEN ser utilizables desde 320 px de ancho, sin desplazamiento horizontal: la tarjeta de ingreso ocupa el ancho disponible, el panel de bienvenida pasa a un encabezado compacto sobre el formulario, los campos en dos columnas y los botones se apilan, y el indicador de pasos sigue visible.
 - **FR-024**: Los campos DEBEN tener etiqueta visible, los errores DEBEN anunciarse a lectores de pantalla y todo el flujo DEBE poder completarse con teclado.
-- **FR-025**: Contraseñas, enlaces de invitación, RFC y CLABE completos NO DEBEN guardarse en el navegador ni aparecer en registros.
+- **FR-025**: Contraseñas, enlaces de invitación, RFC y CLABE completos NO DEBEN guardarse en el almacenamiento de la aplicación ni aparecer en registros. La dirección del enlace en el historial del navegador queda fuera de este requisito.
 - **FR-026**: Todas las respuestas DEBEN ser simuladas, con casos reproducibles para: un afiliado, varios afiliados, ningún afiliado, credenciales incorrectas, bloqueo, error de conexión, y enlace vigente, vigente con cuenta de Seeker existente, vigente sin paso 2 (FR-019), vencido, usado e inválido.
 
 ### Entidades clave
@@ -201,7 +204,7 @@ Quien abre un enlace vencido, usado o inválido entiende qué pasó y cómo segu
 - **Idioma**: se usan los textos exactos del diseño, con voseo ("Ingresá", "Probá"), aunque la convención del repo sea español de México/LatAm. Los textos nuevos siguen el mismo tono.
 - **País**: solo se maquetan los datos de cobro de México. La nota sobre Argentina se muestra como texto, sin su formulario.
 - **"Recordarme"**: el diseño muestra solo el texto; se agrega una casilla.
-- **Diseños pendientes**: selector de afiliado, recuperación de contraseña y activación sin paso 2 se maquetan cuando diseño los entregue; si cambian el comportamiento descrito aquí, se actualiza la spec. El resto no depende de ellos.
+- **Diseños pendientes**: selector de afiliado, recuperación de contraseña y activación sin paso 2 se maquetan cuando diseño los entregue; mientras tanto muestran un aviso provisional, y los escenarios que dependen de ellos se validan recién entonces. Si cambian el comportamiento descrito aquí, se actualiza la spec. El resto no depende de ellos.
 - **Bloqueo y errores**: se diseñan con el estilo de la tarjeta de ingreso. El bloqueo muestra el mensaje fijo, sin cuenta regresiva.
 - **Constancia**: PDF de hasta 10 MB; el límite definitivo lo confirma el backend.
 - **Validación de RFC y CLABE**: solo longitud y tipo de caracteres; la verificación real es del backend.

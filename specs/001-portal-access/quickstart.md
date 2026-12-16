@@ -20,6 +20,8 @@ Contraseña para todos los usuarios: `Seeker2026demo`
 | `ninguno@seeker.test` | Sin afiliados |
 | `bloqueado@seeker.test` | Ya bloqueado |
 | `sinconexion@seeker.test` | Error de conexión |
+| `cuenta@seeker.test` | Un afiliado (Ocesa, Finanzas); es el email de `demo-con-cuenta` |
+| `nueva@ocesa.test` | Email de `demo-vigente`; ingresa solo después de activarse |
 
 | Enlace | Caso |
 |--------|------|
@@ -49,12 +51,15 @@ Los mocks no guardan la contraseña creada en la activación: para volver a ingr
 | 10 | Pegar la CLABE con espacios y el RFC en minúsculas | Se aceptan | Casos límite |
 | 11 | Adjuntar una imagen y un PDF de más de 10 MB | Error que explica el motivo | FR-014 |
 | 12 | De cero, usar "Completar después" | "Listo" indica datos pendientes, sin aviso de revisión | FR-015, FR-018 |
-| 13 | De cero, terminar el paso 1 y recargar | Enlace ya usado, con acceso al ingreso | FR-010 |
-| 14 | `demo-con-cuenta` | Login con email cargado y aviso del afiliado | FR-020 |
+| 13 | De cero, terminar el paso 1 y recargar | Enlace ya usado; al cerrar sesión puede ingresar con `nueva@ocesa.test` | FR-010 |
+| 14 | `demo-con-cuenta` | Login con `cuenta@seeker.test` cargado y aviso de Ocesa; al ingresar llega a su panel | FR-020 |
 | 15 | `demo-vencido` y pedir una nueva | Confirmación; el botón no se puede repetir | FR-021 |
 | 16 | `demo-usado` y un enlace cualquiera | Mensaje propio, sin datos del afiliado | FR-010 |
 | 17 | Casos sin conexión | Mensaje con opción de reintentar | FR-026 |
-| 18 | `varios@`, `ninguno@`, `demo-sin-paso-2` y "¿Olvidaste tu contraseña?" | Aviso provisional con salida | FR-006, FR-007, FR-019 |
+| 18 | Con la sesión de Ana, abrir `demo-vigente` y, por separado, `demo-con-cuenta` | Se cierra la sesión de Ana y sigue la persona invitada | Casos límite |
+| 19 | Con la sesión de Ana, abrir `demo-vencido` | Ve el mensaje; la sesión de Ana sigue | Casos límite |
+| 20 | Fallar 5 veces con un email que no existe | Mismo mensaje de bloqueo | FR-003, FR-004 |
+| 21 | `varios@`, `ninguno@`, `demo-sin-paso-2` y "¿Olvidaste tu contraseña?" | Aviso provisional con salida | FR-006, FR-007, FR-019 |
 
 ## Revisión visual y de accesibilidad
 

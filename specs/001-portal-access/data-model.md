@@ -119,4 +119,4 @@ incorrecto (1 a 4) ──► mensaje genérico
 incorrecto (5) ──► bloqueo de 15 min ──► contador en cero
 ```
 
-Un ingreso correcto también reinicia el contador.
+Los intentos se cuentan por email, tenga cuenta o no. Un ingreso correcto también reinicia el contador.

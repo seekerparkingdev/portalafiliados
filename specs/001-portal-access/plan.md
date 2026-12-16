@@ -56,7 +56,7 @@ El aviso provisional es un único componente con un texto breve y una salida (vo
 | IV. Features aisladas | ✅ | ✅ | Todo en `features/auth`; la sesión, que usarán las demás features, va en `src/lib` |
 | V. Estado | ✅ | ✅ | Zustand guarda solo sesión y afiliado elegido; usuario y afiliados vienen de TanStack Query |
 | VI. Mocks | ✅ | ✅ | Mocks en la feature, validados con Zod, elegidos con `VITE_USE_MOCKS` |
-| VII. UI y rutas | ✅ | ✅ | Estados de carga, error y vacío; rutas privadas bajo `ProtectedRoute` y `DashboardLayout` |
+| VII. UI y rutas | ✅ | ✅ | Estados de carga, error y vacío; rutas privadas, incluida `/elegir-afiliado`, bajo `ProtectedRoute` y `DashboardLayout` |
 
 Sin violaciones. No se crean carpetas globales fuera de las previstas en la constitución.
 
@@ -92,6 +92,7 @@ src/
 │   ├── providers.jsx             # QueryClient + router
 │   ├── router.jsx
 │   ├── ProtectedRoute.jsx
+│   ├── PrivateLayout.jsx         # DashboardLayout + cerrar sesión
 │   └── PanelPlaceholderPage.jsx  # provisional hasta 4.2
 ├── assets/fonts/                 # Inter variable (woff2) y su licencia
 ├── components/
@@ -134,12 +135,14 @@ Los campos usan texto de 16 px por debajo de 640 px para que iOS no amplíe la p
 
 ## Orden de construcción
 
+La primera entrega son los pasos 1 y 2.
+
 1. **Base**: dependencias, alias, tokens, fuente, cliente HTTP, sesión, rutas y componentes de formulario.
 2. **Historia 1**: login y entrada al panel provisional.
 3. **Historia 2**: activación completa.
-4. **Historia 4**: bloqueo por intentos.
-5. **Historia 5**: enlaces vencidos, usados e inválidos.
-6. **Historia 3**: solo la lógica y el aviso provisional; la pantalla espera el diseño.
+4. **Historia 3**: solo la lógica y el aviso provisional; la pantalla espera el diseño.
+5. **Historia 4**: bloqueo por intentos.
+6. **Historia 5**: enlaces vencidos, usados e inválidos.
 7. **Cierre**: accesibilidad, revisión en los 5 anchos y comparación con Figma.
 
 ## Aprobado por el usuario (2026-12-16)
