@@ -8,6 +8,9 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - Spec Kit instalado con integración Claude (`.specify/`, `.claude/skills/speckit-*`).
 - Constitución v1.0.0 escrita (2026-12-15) en `.specify/memory/constitution.md`.
 - `AGENTS.md` y `MEMORY.md` creados; `CLAUDE.md` solo los importa (`@AGENTS.md`, `@MEMORY.md`).
+- Feature 001 (`specs/001-portal-access`): spec de ingreso 4.0 + activación 4.1, solo maquetación
+  con mocks, lista para `/speckit-plan`. Diseño debe entregar: selector de afiliado, recuperar
+  contraseña y activación sin datos de cobro (Lectura o datos ya cargados). La vista compartida con PIN (5.x) va en spec aparte.
 - Repo git local con un commit inicial; sin remoto.
 
 ## Decisiones (y por qué)
@@ -26,13 +29,15 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 ## Aprendizajes y errores a evitar
 
 - `specify init` sin TTY falla al pedir confirmación: usar `--force --non-interactive`.
+- Figma: el MCP oficial agota su cuota (plan Starter); usar `figma-mcp-rs` (`npx figma-mcp-rs`)
+  con su plugin abierto en Figma Desktop. Estados y errores: sección 6 de la página de Afiliados.
 - La constitución la define el usuario; no proponer principios por cuenta propia.
 - No suponer el alcance a partir de una sola pantalla: al principio se asumió "solo lectura"
   por los diseños 5.x y era incorrecto.
 
 ## Próximos pasos
 
-- `/speckit-specify` por feature (4.0 ingreso, 4.1 activación, 4.2 panel, 4.3 links, 4.7
+- `/speckit-specify` por feature (4.2 panel, 4.3 links, 4.7
   eventos, 4.4 ventas, 4.5 pagos, 4.6 cuenta, 5.x vista compartida).
 - Base técnica pendiente: instalar dependencias del stack, `jsconfig.json` + alias `@/` en
   Vite, eliminar `src/App.css`, crear estructura `src/app`, `features`, `lib`.
