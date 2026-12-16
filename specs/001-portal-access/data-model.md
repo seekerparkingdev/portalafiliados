@@ -58,6 +58,17 @@ Es lo único que se muestra después de guardar; llega enmascarado.
 | `taxCertificateName` | `constancia-ocesa.pdf` |
 | `status` | `in_review` |
 
+En Argentina (`VITE_COUNTRY=ar`):
+
+| Campo | Ejemplo |
+|-------|---------|
+| `legalName` | Ocesa Argentina S.A. |
+| `taxIdMasked` | `30-••••••••-7` |
+| `vatCondition` | `registered` (se muestra "Responsable inscripto") |
+| `cbuMasked` | `•••• •••• •••• •••• ••4821` |
+| `taxCertificateName` | `constancia-ocesa.pdf` |
+| `status` | `in_review` |
+
 ### Recuperación de contraseña (`PasswordRecovery`)
 
 Vive solo en memoria mientras la pantalla está abierta.
@@ -69,6 +80,12 @@ Vive solo en memoria mientras la pantalla está abierta.
 | `resendAvailableAt` | fecha | 60 segundos después de cada envío; no cambia si se vuelve a escribir el mismo email |
 
 El código dura 10 minutos, admite 5 intentos y deja de servir al pedir otro. Esas reglas las aplica el backend.
+
+### Configuración de la publicación
+
+| Dato | Valores | Regla |
+|------|---------|-------|
+| País (`VITE_COUNTRY`) | `mx` \| `ar` | Vacío equivale a `mx`; otro valor detiene el arranque y el build |
 
 ## Formularios
 
@@ -101,7 +118,7 @@ Textos que cambian respecto del diseño 4.1 (FR-013): "Tiene que tener al menos 
 | `password` | Igual que en el paso 1 | Lista: "Mínimo 8 caracteres.", "Debe incluir letras y números", "Debe incluir mayúsculas y minúsculas" |
 | `passwordConfirmation` | Igual a `password` | "Las contraseñas no coinciden", al salir del campo |
 
-### Paso 2: datos para cobrar
+### Paso 2: datos para cobrar (México)
 
 | Campo | Normalización | Regla | Mensaje |
 |-------|---------------|-------|---------|
@@ -111,6 +128,18 @@ Textos que cambian respecto del diseño 4.1 (FR-013): "Tiene que tener al menos 
 | `clabe` | Quitar espacios y guiones | 18 dígitos | "La CLABE tiene 18 dígitos" |
 | `taxCertificate` | | Obligatorio, PDF | "Subí tu constancia en PDF" |
 | `taxCertificate` | | Hasta 10 MB | "El archivo supera los 10 MB" |
+
+### Paso 2: datos para cobrar (Argentina)
+
+| Campo | Normalización | Regla | Mensaje |
+|-------|---------------|-------|---------|
+| `legalName` | Igual que en México | Obligatorio | "Ingresá la razón social" |
+| `taxId` | Quitar espacios y guiones | 11 dígitos | "El CUIT tiene 11 dígitos" |
+| `vatCondition` | | `registered` (Responsable inscripto), `monotributo` (Monotributo) o `exempt` (Exento) | "Elegí tu condición frente al IVA" |
+| `cbu` | Quitar espacios y guiones | 22 dígitos | "El CBU o CVU tiene 22 dígitos" |
+| `taxCertificate` | | Igual que en México | Los mismos |
+
+Los mensajes de CUIT, condición frente al IVA y CBU / CVU no están en el diseño; los aprobó el usuario (A4 del [plan](./plan.md)).
 
 ## Transiciones
 

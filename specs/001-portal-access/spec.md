@@ -21,6 +21,8 @@ Archivo de Figma "Seeker Side Proyects + Ajustes", página "Seeker Parking V.2 -
 | Invitación vencida (dentro de 6.1) | [5357:26636](https://www.figma.com/design/yHBd8VwAzFVinlMqxZG8Kj/Seeker-Side-Proyects---Ajustes?node-id=5357-26636) | Tarjeta con textos |
 | Selector de afiliado, incluido el caso sin ningún afiliado | (no existe) | **Pendiente: lo entrega diseño** |
 | Recuperar contraseña: pedir código, verificarlo, contraseña nueva y confirmación, con sus errores | [8175:55962](https://www.figma.com/design/yHBd8VwAzFVinlMqxZG8Kj/Seeker-Side-Proyects---Ajustes?node-id=8175-55962) | Escritorio; incluye los dos emails, que envía el backend |
+| 4.1 Activar cuenta, Argentina: Datos para cobrar (paso 2) | [8185:55965](https://www.figma.com/design/yHBd8VwAzFVinlMqxZG8Kj/Seeker-Side-Proyects---Ajustes?node-id=8185-55965) | Escritorio |
+| 4.1.3 Activar cuenta, Argentina: Listo (paso 3) | [8185:56024](https://www.figma.com/design/yHBd8VwAzFVinlMqxZG8Kj/Seeker-Side-Proyects---Ajustes?node-id=8185-56024) | Escritorio |
 | Activación sin paso 2 (rol Lectura, o afiliado con datos para cobrar ya cargados) | (no existe) | **Pendiente: lo entrega diseño** |
 | Errores, bloqueo y vistas móviles | (no existe) | Se definen en esta feature |
 
@@ -39,6 +41,9 @@ Archivo de Figma "Seeker Side Proyects + Ajustes", página "Seeker Parking V.2 -
 - P: Después de verificar el código, ¿cuánto tiempo hay para crear la contraseña nueva? → R: 10 minutos propios, desde la verificación, y para un solo cambio. El backend lo confirma.
 - P: Si se pulsa "Usar otro email" y se escribe el mismo, ¿se envía otro código? → R: No mientras dure la espera de 60 segundos: vuelve a la pantalla del código y la cuenta regresiva sigue.
 - P: Si el código vence por el quinto intento antes de los 60 segundos, ¿se puede reenviar enseguida? → R: No. Se mantiene la espera, aunque el diseño muestre el botón con el código vencido.
+- P: ¿Cómo sabe el portal si pide los datos para cobrar de México o los de Argentina? → R: Por una variable de entorno con valor `mx` o `ar`. Cada publicación del portal atiende a un solo país.
+- P: ¿Qué se hace con la nota "En Argentina se piden CUIT…" de la pantalla de México? → R: Se quita, porque Argentina tiene su propia pantalla.
+- P: ¿Qué se valida del CUIT y del CBU/CVU? → R: Solo la cantidad de dígitos, igual que con RFC y CLABE.
 
 ## Escenarios de usuario y pruebas *(obligatorio)*
 
@@ -72,12 +77,14 @@ Una persona invitada abre el enlace de su correo, ve la bienvenida con el nombre
 1. **Dado** un enlace vigente, **Cuando** lo abre, **Entonces** ve el paso 1 con el nombre del afiliado y su correo de acceso en solo lectura.
 2. **Dado** el paso 1, **Cuando** la contraseña tiene menos de 8 caracteres, no combina letras y números o mayúsculas y minúsculas, no coincide con la repetición, o no aceptó los términos, **Entonces** ve el error correspondiente y no avanza.
 3. **Dado** el paso 1 válido, una persona con rol Admin o Finanzas y un afiliado sin datos para cobrar, **Cuando** pulsa "Continuar", **Entonces** su cuenta queda activa con la sesión iniciada, el enlace queda usado, pasa al paso 2 y el indicador de progreso lo refleja.
-4. **Dado** el paso 2 con todos los datos válidos, **Cuando** pulsa "Guardar y continuar", **Entonces** llega a "Tu cuenta está lista" con sus datos guardados, con RFC y CLABE enmascarados, y el aviso de revisión de Finanzas.
+4. **Dado** el paso 2 con todos los datos válidos, **Cuando** pulsa "Guardar y continuar", **Entonces** llega a "Tu cuenta está lista" con sus datos guardados, con RFC y CLABE enmascarados (en Argentina, escenario 11), y el aviso de revisión de Finanzas.
 5. **Dado** el paso 2, **Cuando** pulsa "Completar después", **Entonces** llega al paso 3 sin que se validen ni guarden los campos, y el resumen indica que los datos para cobrar están pendientes y se completan desde Pagos.
 6. **Dado** el paso 3, **Cuando** pulsa "Ir a mi panel", **Entonces** entra al panel con la sesión iniciada.
 7. **Dado** un enlace vigente cuyo correo ya tiene cuenta de Seeker, **Cuando** lo abre, **Entonces** ve el ingreso con su email cargado y el aviso con el nombre del afiliado, y al ingresar accede a ese afiliado (o al selector, si tiene más de uno).
 8. **Dado** que terminó el paso 1 y cerró la página en el paso 2, **Cuando** vuelve a abrir el enlace, **Entonces** ve que la invitación ya se utilizó y puede ir al ingreso; sus datos para cobrar siguen pendientes.
 9. **Dado** una persona invitada con rol Lectura, o un afiliado que ya tiene datos para cobrar, **Cuando** completa el paso 1, **Entonces** pasa directo a "Listo" y no se le piden ni muestran esos datos.
+10. **Dado** el portal configurado para Argentina y el paso 2, **Cuando** lo abre, **Entonces** ve razón social, CUIT, condición frente al IVA, CBU / CVU y constancia de inscripción en ARCA, y ningún dato de México.
+11. **Dado** el portal configurado para Argentina y el paso 2 con todos los datos válidos, **Cuando** pulsa "Guardar y continuar", **Entonces** ve el resumen con CUIT y CBU / CVU enmascarados, la condición frente al IVA y el aviso de que Finanzas revisa la constancia de ARCA.
 
 ---
 
@@ -161,6 +168,7 @@ Quien olvidó su contraseña pide un código por email, lo escribe y crea una co
 - Falla la conexión al ingresar, guardar, validar el enlace o en cualquier paso de la recuperación de contraseña: ve un error con opción de reintentar y conserva lo escrito mientras no recargue.
 - Adjunta un archivo que no es PDF o supera el tamaño máximo: ve el motivo y puede elegir otro.
 - Pega la CLABE con espacios o el RFC en minúsculas: se normalizan antes de validar.
+- Pega el CUIT con guiones ("30-12345678-7") o el CBU / CVU con espacios: se normalizan antes de validar.
 - Una persona con sesión iniciada abre la pantalla de ingreso: va directo al panel del último afiliado elegido, o al selector si aún no eligió.
 - La persona ya no pertenece al último afiliado elegido: si le quedan otros, se aplica FR-007; si no, ve el mensaje de cuenta sin afiliados.
 - Se abre una invitación vigente para otro email con una sesión iniciada: se cierra esa sesión, se descartan sus datos y continúa la persona invitada. Si el enlace está vencido, usado o es inválido, o la invitación es para el mismo email, la sesión se mantiene.
@@ -196,14 +204,18 @@ Quien olvidó su contraseña pide un código por email, lo escribe y crea una co
 - **FR-011**: La activación DEBE mostrar el nombre del afiliado en la bienvenida y un indicador de los pasos que le corresponden (tres, o dos según FR-019) con el paso actual.
 - **FR-012**: El paso 1 DEBE mostrar el correo de acceso sin permitir editarlo, y pedir contraseña, repetición y aceptación de los términos del programa y el aviso de privacidad.
 - **FR-013**: La contraseña DEBE tener al menos 8 caracteres e incluir letras, números, mayúsculas y minúsculas, tanto en la activación como en la recuperación. Los textos del diseño de la activación que dicen "10 caracteres" pasan a decir "8 caracteres", y la ayuda menciona mayúsculas y minúsculas. La sugerencia de evitar el nombre o el correo se muestra como ayuda y no impide avanzar.
-- **FR-014**: El paso 2 DEBE pedir razón social, RFC (12 o 13 caracteres), régimen fiscal (lista), CLABE (18 dígitos) y constancia de situación fiscal (PDF). Todos son obligatorios para "Guardar y continuar".
+- **FR-014**: En México, el paso 2 DEBE pedir razón social, RFC (12 o 13 caracteres), régimen fiscal (lista), CLABE (18 dígitos) y constancia de situación fiscal (PDF). Todos son obligatorios para "Guardar y continuar".
 - **FR-015**: El paso 2 DEBE poder saltarse con "Completar después".
 - **FR-016**: Tras elegir la constancia, el sistema DEBE mostrar el nombre del archivo y permitir reemplazarlo o quitarlo.
-- **FR-017**: El paso 3 DEBE mostrar razón social, RFC y CLABE enmascarados (de la CLABE, solo los últimos 4 dígitos) y nombre de la constancia, junto con el aviso de revisión de Finanzas.
+- **FR-017**: En México, el paso 3 DEBE mostrar razón social, RFC y CLABE enmascarados (de la CLABE, solo los últimos 4 dígitos) y nombre de la constancia, junto con el aviso de revisión de Finanzas.
 - **FR-018**: Si los datos para cobrar se saltaron, el paso 3 DEBE indicarlo en lugar del resumen y omitir el aviso de revisión.
 - **FR-019**: El paso 2 DEBE mostrarse solo si la persona invitada tiene rol Admin o Finanzas y el afiliado aún no tiene datos para cobrar. En los demás casos se pasa de la contraseña a "Listo", sin pedir ni mostrar esos datos. Esta variante de dos pasos está pendiente de diseño; hasta recibirla, al abrir esos enlaces DEBE mostrarse un aviso provisional.
 - **FR-020**: Si el correo invitado ya tiene cuenta de Seeker, el enlace vigente DEBE llevar al ingreso (4.0), sin pasar por los pasos de activación, con el email ya cargado y un aviso que nombre al afiliado (p. ej. "Ya tenés cuenta de Seeker. Ingresá para acceder a Ocesa"). Al ingresar, ese afiliado DEBE figurar entre los suyos y se aplica FR-007.
 - **FR-021**: Desde una invitación vencida se DEBE poder pedir una nueva y ver la confirmación. El texto "¿El enlace venció? Pedí uno nuevo." del paso 1 DEBE ofrecer la misma acción. En la simulación, pedir una nueva no anula el enlace actual; el comportamiento real lo define el backend.
+- **FR-036**: El país del portal DEBE definirse en la configuración de cada publicación, con valor `mx` o `ar`, y determinar los campos del paso 2 y el resumen del paso 3. Sin configurar, DEBE usarse México; un valor distinto DEBE impedir que el portal funcione con datos del país equivocado. La persona no elige el país ni ve datos del otro.
+- **FR-037**: En Argentina, el paso 2 DEBE pedir razón social, CUIT (11 dígitos), condición frente al IVA (Responsable inscripto, Monotributo o Exento), CBU / CVU (22 dígitos) y constancia de inscripción en ARCA (PDF), con los textos de su diseño. Todos son obligatorios para "Guardar y continuar".
+- **FR-038**: En Argentina, el paso 3 DEBE mostrar razón social, CUIT enmascarado (solo los 2 primeros dígitos y el último), condición frente al IVA, CBU / CVU enmascarado (solo los últimos 4 dígitos) y nombre de la constancia, junto con el aviso de que Finanzas revisa la constancia de ARCA.
+- **FR-039**: El paso 2 de México NO DEBE mostrar la nota "En Argentina se piden CUIT, condición frente al IVA y CBU/CVU.", por decisión del usuario (2026-12-16), aunque siga en el diseño.
 
 **Recuperar contraseña**
 
@@ -220,8 +232,8 @@ Quien olvidó su contraseña pide un código por email, lo escribe y crea una co
 - **FR-022**: Las pantallas DEBEN respetar los textos, la jerarquía y el aspecto del diseño en escritorio.
 - **FR-023**: Todas las pantallas DEBEN ser utilizables desde 320 px de ancho, sin desplazamiento horizontal: la tarjeta de ingreso ocupa el ancho disponible, el panel de bienvenida pasa a un encabezado compacto sobre el formulario, los campos en dos columnas y los botones se apilan, y el indicador de pasos sigue visible.
 - **FR-024**: Los campos DEBEN tener etiqueta visible, los errores DEBEN anunciarse a lectores de pantalla y todo el flujo DEBE poder completarse con teclado.
-- **FR-025**: Contraseñas, códigos de recuperación, enlaces de invitación, RFC y CLABE completos NO DEBEN guardarse en el almacenamiento de la aplicación ni aparecer en registros. La dirección del enlace en el historial del navegador queda fuera de este requisito.
-- **FR-026**: Todas las respuestas DEBEN ser simuladas, con casos reproducibles para: un afiliado, varios afiliados, ningún afiliado, credenciales incorrectas, bloqueo, error de conexión, y enlace vigente, vigente con cuenta de Seeker existente, vigente sin paso 2 (FR-019), vencido, usado e inválido. También para la recuperación: código correcto, incorrecto, vencido y reenviado, email sin cuenta y error de conexión en cada paso.
+- **FR-025**: Contraseñas, códigos de recuperación, enlaces de invitación, RFC, CLABE, CUIT y CBU / CVU completos NO DEBEN guardarse en el almacenamiento de la aplicación ni aparecer en registros. La dirección del enlace en el historial del navegador queda fuera de este requisito.
+- **FR-026**: Todas las respuestas DEBEN ser simuladas, con casos reproducibles para: un afiliado, varios afiliados, ningún afiliado, credenciales incorrectas, bloqueo, error de conexión, y enlace vigente, vigente con cuenta de Seeker existente, vigente sin paso 2 (FR-019), vencido, usado e inválido. También para la recuperación: código correcto, incorrecto, vencido y reenviado, email sin cuenta y error de conexión en cada paso. La activación DEBE poder probarse en los dos países.
 - **FR-027**: Los campos de contraseña DEBEN tener un botón para mostrar u ocultar lo escrito. El diseño lo incluye solo en la recuperación; en las demás pantallas lo aprobó el usuario.
 - **FR-028**: Una dirección que no existe DEBE mostrar un mensaje que lo explique y la opción de ir al inicio. No está en el diseño; aprobado por el usuario.
 
@@ -232,7 +244,7 @@ Quien olvidó su contraseña pide un código por email, lo escribe y crea una co
 - **Pertenencia**: relación entre usuario y afiliado, con un rol (Admin, Finanzas o Lectura).
 - **Código de recuperación**: 6 dígitos enviados por email, con vencimiento a 10 minutos y hasta 5 intentos.
 - **Invitación**: enlace de un solo uso, con correo, afiliado, rol, vencimiento a 7 días y estado (vigente, vencida, usada, inválida).
-- **Datos para cobrar**: razón social, RFC, régimen fiscal, CLABE y constancia fiscal de un afiliado; pueden estar pendientes, en revisión o validados.
+- **Datos para cobrar**: datos fiscales y bancarios de un afiliado. En México: razón social, RFC, régimen fiscal, CLABE y constancia fiscal. En Argentina: razón social, CUIT, condición frente al IVA, CBU / CVU y constancia de ARCA; pueden estar pendientes, en revisión o validados.
 - **Sesión**: acceso activo de un usuario, con el afiliado elegido.
 
 ## Criterios de éxito *(obligatorio)*
@@ -250,14 +262,14 @@ Quien olvidó su contraseña pide un código por email, lo escribe y crea una co
 
 - **Alcance**: solo maquetación con respuestas simuladas. El envío de correos, la validación real del enlace y el bloqueo efectivo corresponden al backend.
 - **Idioma**: se usan los textos exactos del diseño, con voseo ("Ingresá", "Probá"), aunque la convención del repo sea español de México/LatAm. Los textos nuevos siguen el mismo tono.
-- **País**: solo se maquetan los datos de cobro de México. La nota sobre Argentina se muestra como texto, sin su formulario.
+- **País**: se maquetan los datos para cobrar de México y Argentina. Lo demás del acceso (login, contraseña, enlaces y recuperación) es igual en los dos. Como cada publicación atiende a un solo país, hace falta una para México y otra para Argentina, y los enlaces de invitación deben apuntar a la que corresponde; lo resuelven el backend y el despliegue.
 - **"Recordarme"**: el diseño muestra solo el texto; se agrega una casilla.
 - **Diseños pendientes**: selector de afiliado y activación sin paso 2 se maquetan cuando diseño los entregue; mientras tanto muestran un aviso provisional, y los escenarios que dependen de ellos se validan recién entonces. Si cambian el comportamiento descrito aquí, se actualiza la spec. El resto no depende de ellos.
 - **Bloqueo y errores**: se diseñan con el estilo de la tarjeta de ingreso. El bloqueo muestra el mensaje fijo, sin cuenta regresiva.
 - **Recuperar contraseña**: los dos emails (código y aviso del cambio) y el cierre de las otras sesiones corresponden al backend. Cambiar la contraseña levanta el bloqueo por intentos (FR-004), porque la persona demostró que controla el correo; el backend lo confirma.
 - **Texto informativo del login**: el diseño de la recuperación lo sigue mostrando, pero no se muestra (FR-001).
 - **Constancia**: PDF de hasta 10 MB; el límite definitivo lo confirma el backend.
-- **Validación de RFC y CLABE**: solo longitud y tipo de caracteres; la verificación real es del backend.
+- **Validación de RFC, CLABE, CUIT y CBU / CVU**: solo longitud y tipo de caracteres; la verificación real es del backend.
 - **Panel (4.2)**: aún no existe; el destino es una pantalla provisional que muestra el afiliado elegido.
 - **Términos y aviso de privacidad**: faltan las direcciones de los documentos; los enlaces quedan provisionales.
 - **Invitado con cuenta de Seeker**: completa los datos para cobrar después, desde Pagos. El backend vincula la cuenta con el afiliado.

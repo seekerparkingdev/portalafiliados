@@ -7,6 +7,12 @@ npm install
 VITE_USE_MOCKS=true npm run dev
 ```
 
+Eso abre el portal de México. Para el de Argentina:
+
+```bash
+VITE_USE_MOCKS=true VITE_COUNTRY=ar npm run dev
+```
+
 Para empezar de cero, borra los datos del sitio en el navegador.
 
 ## Datos simulados
@@ -77,14 +83,21 @@ Los mocks no guardan la contraseña creada en la activación ni en la recuperaci
 | 32 | Sin conexión: verificar el código, reenviarlo y guardar la contraseña | Aviso de conexión en cada paso; se conserva lo escrito y se puede reintentar | FR-026, Casos límite |
 | 33 | Pedir un código, "Usar otro email" y escribir el mismo antes de 60 segundos; repetir con otro | Con el mismo, la cuenta regresiva sigue y no hay otro envío; con otro, empieza de nuevo | FR-033 |
 | 34 | Adelantar 9 minutos el reloj, verificar, adelantar 5 más y guardar | Se guarda: el plazo cuenta desde la verificación | FR-032 |
+| 35 | Con `VITE_COUNTRY=ar`, abrir `demo-vigente` y crear la contraseña | El paso 2 pide razón social, CUIT, condición frente al IVA, CBU / CVU y constancia de ARCA; nada de México | FR-036, FR-037 |
+| 36 | Argentina: guardar vacío; después, CUIT de 10 dígitos y CBU de 21 | Un error por campo; no avanza | FR-037 |
+| 37 | Argentina: pegar `30-12345678-7` y un CBU con espacios, elegir una condición, adjuntar un PDF y guardar | Resumen con `30-••••••••-7`, la condición, los últimos 4 dígitos del CBU y el aviso de la constancia de ARCA | FR-037, FR-038, Casos límite |
+| 38 | Argentina, de cero: "Completar después" | "Listo" indica datos pendientes, sin aviso de revisión | FR-015, FR-018 |
+| 39 | Sin `VITE_COUNTRY`, y con `mx`: repetir los escenarios 9 y 10 | Igual que antes, sin la nota sobre Argentina | FR-036, FR-039 |
+| 40 | Arrancar y compilar con `VITE_COUNTRY=xx` | Los dos se detienen con un mensaje que nombra los valores válidos | FR-036 |
 
 ## Revisión visual y de accesibilidad
 
 - Anchos de 320, 390, 768, 1024 y 1440 px: sin desplazamiento horizontal ni textos cortados.
 - A 1440 px, comparar con las pantallas de Figma enlazadas en la [spec](./spec.md).
+- Repetir la revisión de los pasos 2 y 3 de la activación en los dos países.
 - Completar login, activación y recuperación de contraseña solo con teclado, con el foco siempre visible.
 - Al fallar un formulario, el foco va al primer campo con error y el lector de pantalla lo anuncia.
-- En las herramientas del navegador, comprobar que el almacenamiento no tenga contraseñas, códigos, enlaces, RFC ni CLABE.
+- En las herramientas del navegador, comprobar que el almacenamiento no tenga contraseñas, códigos, enlaces, RFC, CLABE, CUIT ni CBU / CVU.
 
 ## Cierre
 

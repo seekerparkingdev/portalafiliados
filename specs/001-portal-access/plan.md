@@ -2,7 +2,7 @@
 
 **Rama**: `001-portal-access` | **Fecha**: 2026-12-16 | **Spec**: [spec.md](./spec.md)
 
-**Entrada**: `specs/001-portal-access/spec.md` e indicación del usuario: "Solo maquetación con mocks. No maquetar todavía las pantallas pendientes de diseño." Actualizado el mismo día: "Actualizar el plan con la historia 6, solo maquetación con mocks".
+**Entrada**: `specs/001-portal-access/spec.md` e indicación del usuario: "Solo maquetación con mocks. No maquetar todavía las pantallas pendientes de diseño." Actualizado el mismo día: "Actualizar el plan con la historia 6, solo maquetación con mocks" y "Agregar los datos para cobrar de Argentina (FR-036 a FR-039), solo maquetación con mocks".
 
 ## Resumen
 
@@ -10,12 +10,16 @@ Maquetar el login (4.0) y la activación de cuenta (4.1) con datos simulados, m�
 
 **Actualización (historia 6)**: se suma recuperar contraseña, que reemplaza el aviso provisional. También cambian dos partes ya hechas: la regla de contraseña de la activación (FR-013) y el error de credenciales del login (FR-003). No hacen falta dependencias ni carpetas nuevas.
 
+**Actualización (Argentina)**: los pasos 2 y 3 de la activación se adaptan al país de la publicación, definido con `VITE_COUNTRY` (`mx` o `ar`). Es un solo formulario y un solo resumen que cambian campos, textos y validaciones según el país (D18 y D19). No hacen falta dependencias ni carpetas nuevas.
+
 ### Qué se maqueta y qué no
 
 | Parte | En este plan |
 |-------|--------------|
 | Login, errores y bloqueo | Sí |
 | Activación de 3 pasos, con "Completar después" | Sí |
+| Datos para cobrar y resumen de Argentina | Sí |
+| Elegir el país en pantalla, o dos países en una misma publicación | **No**: lo define la configuración |
 | Enlace vencido, usado o inválido | Sí, con el estilo de la tarjeta "Invitación vencida" |
 | Aviso en el login para invitado con cuenta de Seeker | Sí, resuelto con el estilo actual |
 | Responsivo | Sí |
@@ -43,9 +47,11 @@ El aviso provisional es un único componente con un texto breve y una salida (vo
 
 **Rendimiento**: cada página se carga por separado; los mocks no entran en el código que descarga el usuario cuando están apagados
 
-**Restricciones**: sin backend; sin guardar contraseñas, códigos, enlaces, RFC ni CLABE en el navegador (FR-025)
+**Restricciones**: sin backend; sin guardar contraseñas, códigos, enlaces, RFC, CLABE, CUIT ni CBU / CVU en el navegador (FR-025)
 
-**Alcance**: 3 pantallas con diseño (login, activación y recuperar contraseña, con sus estados), 1 aviso provisional y 1 panel provisional
+**Configuración**: `VITE_USE_MOCKS`, `VITE_API_URL` y `VITE_COUNTRY`; quedan fijas al compilar, así que hay un build por país
+
+**Alcance**: 3 pantallas con diseño (login, activación en sus dos países y recuperar contraseña, con sus estados), 1 aviso provisional y 1 panel provisional
 
 ## Verificación de la constitución
 
@@ -86,8 +92,8 @@ specs/001-portal-access/
 ```text
 index.html                        # lang="es" y título
 jsconfig.json                     # alias @/
-vite.config.js                    # alias @/
-.env.example                      # VITE_USE_MOCKS, VITE_API_URL
+vite.config.js                    # alias @/ y control de VITE_COUNTRY
+.env.example                      # VITE_USE_MOCKS, VITE_API_URL, VITE_COUNTRY
 src/
 ├── main.jsx
 ├── index.css                     # Tailwind, fuente y tokens
@@ -109,7 +115,8 @@ src/
 ├── config/
 │   ├── env.js
 │   ├── legal-links.js            # términos y privacidad, sin dirección todavía
-│   └── tax-regimes.js            # catálogo del SAT
+│   ├── tax-regimes.js            # catálogo del SAT
+│   └── vat-conditions.js         # condición frente al IVA (Argentina)
 ├── layouts/
 │   ├── CenteredLayout.jsx        # pantallas públicas centradas
 │   └── DashboardLayout.jsx       # mínimo: logo y contenido
@@ -126,6 +133,7 @@ src/
     │                 RecoveryEmailStep.jsx  RecoveryCodeStep.jsx
     │                 RecoveryPasswordStep.jsx  RecoveryDoneStep.jsx
     │                 TextAction.jsx          # acción con aspecto de enlace
+    │                 payout-country.js       # textos y campos del paso 2 y 3 por país
     ├── hooks/        useLogin.js  useLogout.js  useMe.js  useInvitation.js
     │                 useActivateAccount.js  useSavePayoutData.js  useRenewInvitation.js
     │                 useCloseOtherSession.js  useRequestRecoveryCode.js
@@ -146,7 +154,7 @@ src/
 | Ancho | Login | Activación |
 |-------|-------|------------|
 | Menos de 640 px | Tarjeta a todo el ancho con 16 px de margen y 24 px internos | Encabezado azul compacto (logo y bienvenida, sin la lista); campos y botones apilados |
-| 640 a 1023 px | Tarjeta de 440 px centrada | Encabezado azul compacto; formulario de hasta 560 px; RFC y régimen en dos columnas |
+| 640 a 1023 px | Tarjeta de 440 px centrada | Encabezado azul compacto; formulario de hasta 560 px; RFC y régimen (o CUIT y condición frente al IVA) en dos columnas |
 | Desde 1024 px | Como el diseño | Dos paneles: azul 44 % y formulario 56 %, como el diseño |
 
 Recuperar contraseña usa la misma tarjeta que el login. A 320 px las seis casillas del código se reparten el ancho disponible.
@@ -166,8 +174,9 @@ La primera entrega son los pasos 1 y 2.
 7. **Cierre**: accesibilidad, revisión en los 5 anchos y comparación con Figma.
 8. **Ajustes por el diseño nuevo**: regla de contraseña compartida, textos de la activación, error del login y color de error de los campos.
 9. **Historia 6**: recuperar contraseña, y después la misma revisión del cierre sobre lo que cambió.
+10. **Argentina**: país en la configuración, datos para cobrar y resumen, y revisión de los dos países.
 
-Hechos los pasos 1 a 3 y 5 a 7; el 4 espera el diseño.
+Hechos los pasos 1 a 3 y 5 a 9; el 4 espera el diseño y el 10 está por hacerse.
 
 ## Cambios en lo ya construido
 
@@ -182,6 +191,18 @@ Hechos los pasos 1 a 3 y 5 a 7; el 4 espera el diseño.
 | Sin conexión, los pedidos fallan y muestran el error en lugar de quedar cargando | `query-client.js` |
 | Descripción y foco en el título de la tarjeta | `AuthCard.jsx` |
 
+### Por Argentina
+
+| Qué | Dónde |
+|-----|-------|
+| País de la publicación; con un valor distinto de `mx` o `ar`, `npm run dev` y `npm run build` se detienen con un mensaje | `vite.config.js`, `env.js`, `.env.example` |
+| Esquemas del formulario y del resumen para cada país | `payout-data.schema.js` |
+| El paso 2 toma campos y textos del país; sin la nota sobre Argentina en México (FR-039) | `PayoutDataStep.jsx` |
+| El resumen y el aviso de revisión toman los textos del país | `DoneStep.jsx` |
+| Resumen simulado con CUIT y CBU / CVU enmascarados | `payout-data.mock.js` |
+
+Los datos que México envía y recibe no cambian.
+
 ## Agregados: aprobados por el usuario (2026-12-16)
 
 No están en la spec ni en el diseño, y hacen falta para completar la historia 6.
@@ -192,11 +213,19 @@ No están en la spec ni en el diseño, y hacen falta para completar la historia 
 | A2 | Requisito de contraseña sin cumplir: el mismo ícono en gris | El diseño solo muestra los tres cumplidos |
 | A3 | Textos mientras se procesa: "Enviando…", "Verificando…", "Guardando…" | Mismo criterio que el login y la activación |
 
+## Agregado de Argentina: aprobado por el usuario (2026-12-16)
+
+El diseño de Argentina no incluye los mensajes de error. Siguen el mismo criterio que los de México.
+
+| # | Agregado | Textos |
+|---|----------|--------|
+| A4 | Errores del paso 2 en Argentina | "El CUIT tiene 11 dígitos", "Elegí tu condición frente al IVA", "El CBU o CVU tiene 22 dígitos". Razón social y constancia usan los textos que ya existen |
+
 ## Aprobado por el usuario (2026-12-16)
 
 - Instalar las 7 dependencias listadas.
 - Borrar `src/App.css` y `src/App.jsx`.
-- Los agregados A1, A2 y A3 de la historia 6.
+- Los agregados A1, A2 y A3 de la historia 6, y A4 de Argentina.
 
 ## Complejidad
 

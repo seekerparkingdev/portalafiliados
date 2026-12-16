@@ -130,3 +130,25 @@ Tomados de Figma y definidos como tokens en `src/index.css`.
 
 - **Decisión**: el código correcto es siempre `482913`, el del diseño. Sin conexión en el navegador (`navigator.onLine`), las tres operaciones fallan con `NETWORK_ERROR`, para probar ese caso en cada paso. El vencimiento y los intentos se guardan en memoria, porque recargar empieza de nuevo. La contraseña nueva no se guarda: se sigue ingresando con la de demostración.
 - **Motivo**: permite probar todos los casos sin guardar códigos ni contraseñas.
+
+## D18. País de la publicación
+
+- **Decisión**: variable `VITE_COUNTRY`, con `mx` o `ar`. Vacía o ausente equivale a `mx`. `vite.config.js` la comprueba al arrancar y al compilar, y se detiene si el valor no es válido. `src/config/env.js` la expone al resto del código.
+- **Motivo**: la decidió el usuario (FR-036). Comprobarla al compilar evita publicar un portal mal configurado; si se comprobara en el navegador, el error lo vería el afiliado.
+- **Consecuencias**: hace falta un build y una dirección por país. Una persona con afiliados en los dos países usaría dos portales. Si una invitación apunta al portal equivocado, el frontend no lo puede detectar con el contrato actual (pregunta 13 de [api.md](./contracts/api.md)).
+- **Alternativas**: que el país venga en la invitación, según el afiliado. Permite un solo portal, pero no fue la opción elegida. Para migrar, alcanza con cambiar de dónde sale el país en los pasos 2 y 3.
+
+## D19. Un formulario para los dos países
+
+- **Decisión**: se mantienen `PayoutDataStep` y `DoneStep`. `payout-country.js` define por país las etiquetas, las ayudas, las opciones, la nota final, las filas del resumen y el aviso. `payout-data.schema.js` tiene un esquema por país y comparte razón social y constancia.
+- **Motivo**: las pantallas tienen la misma estructura y orden; solo cambian los textos y tres campos. Duplicarlas obligaría a corregir todo dos veces.
+- **Nombres de los datos**: `taxId` y `taxCertificate` sirven para los dos. Argentina usa `vatCondition` en lugar de `taxRegime` y `cbu` en lugar de `clabe`, para no guardar un CBU en un campo llamado CLABE.
+- **Alternativas**: un componente por país, o un formulario genérico armado desde una lista de campos, más difícil de leer para solo dos casos.
+
+## D20. Condición frente al IVA
+
+- **Decisión**: lista fija en `src/config/vat-conditions.js` con las tres opciones del diseño: Responsable inscripto, Monotributo y Exento.
+- **Motivo**: igual que el régimen fiscal (D10), la reutilizarán Pagos y Cuenta.
+- **A confirmar en la integración**: los códigos que espera el backend.
+
+**Diseño de Argentina**: usa los mismos colores, tamaños y posiciones que México. La única medida distinta es la columna de etiquetas del resumen: 170 px, para que "Condición frente al IVA" entre en una línea.

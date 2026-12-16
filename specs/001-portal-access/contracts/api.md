@@ -27,6 +27,8 @@ La interfaz decide el texto según `code`, no muestra `message`.
 | Cambiar contraseña | `POST /auth/password-recovery/reset` | `resetToken`, `password` | vacío | `RECOVERY_CODE_EXPIRED` (410), `VALIDATION_ERROR` (422) |
 | Guardar datos para cobrar | `POST /affiliates/:affiliateId/payout-data` | formulario con archivo | `PayoutDataSummary` | `VALIDATION_ERROR` (422) |
 
+Los campos del formulario y de `PayoutDataSummary` dependen del país: ver "Paso 2" en [data-model.md](../data-model.md). La operación es la misma.
+
 Cualquier operación puede fallar con `NETWORK_ERROR`, que muestra la opción de reintentar.
 
 ## Textos por código
@@ -54,3 +56,6 @@ Cualquier operación puede fallar con `NETWORK_ERROR`, que muestra la opción de
 10. ¿Cambiar la contraseña levanta el bloqueo por intentos y cierra las demás sesiones?
 11. ¿La regla de contraseña (8 caracteres, letras, números, mayúsculas y minúsculas) es la misma del resto de Seeker?
 12. ¿El permiso para cambiar la contraseña dura 10 minutos desde la verificación y sirve una sola vez?
+13. ¿Las invitaciones apuntan al portal del país del afiliado? ¿Qué pasa si se abren en el del otro? Si la invitación informara el país, el portal podría avisarlo antes de pedir los datos equivocados.
+14. Para Argentina, ¿los datos se llaman `vatCondition` y `cbu`, y qué códigos usa la condición frente al IVA?
+15. ¿El backend comprueba los dígitos verificadores de CUIT, CBU / CVU, RFC y CLABE, y con qué error responde?
