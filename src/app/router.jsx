@@ -1,14 +1,15 @@
 import { Suspense } from "react";
 import { createBrowserRouter, Navigate, Outlet } from "react-router";
 import {
+  ActivationPage,
   ForgotPasswordPage,
   LoginPage,
   NotFoundPage,
   PanelPlaceholderPage,
 } from "@/app/pages";
-import { PrivateLayout } from "@/app/PrivateLayout";
 import { ProtectedRoute } from "@/app/ProtectedRoute";
 import { Spinner } from "@/components/Spinner";
+import { DashboardLayout } from "@/layouts/DashboardLayout";
 
 export const router = createBrowserRouter([
   {
@@ -22,6 +23,7 @@ export const router = createBrowserRouter([
 
       // Públicas
       { path: "/ingresar", element: <LoginPage /> },
+      { path: "/activar/:token", element: <ActivationPage /> },
       { path: "/recuperar-contrasena", element: <ForgotPasswordPage /> },
 
       // Privadas
@@ -29,7 +31,7 @@ export const router = createBrowserRouter([
         element: <ProtectedRoute />,
         children: [
           {
-            element: <PrivateLayout />,
+            element: <DashboardLayout />,
             children: [{ path: "/panel", element: <PanelPlaceholderPage /> }],
           },
         ],

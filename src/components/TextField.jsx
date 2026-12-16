@@ -2,7 +2,7 @@ import { useId } from 'react'
 
 const SIZES = {
   md: { label: 'text-xs text-ink-muted', input: 'h-11 px-3 sm:text-sm' },
-  lg: { label: 'text-13 text-ink-label', input: 'h-12 px-3.5 sm:text-15' },
+  lg: { label: 'text-13 leading-tight text-ink-label', input: 'h-12 px-3.5 sm:text-15' },
 }
 
 /**

@@ -1,0 +1,85 @@
+import { ApiError } from '@/lib/api-error'
+import { createMockToken } from './auth.mock'
+import { readMockState, simulateLatency, updateMockState } from './mock-state'
+import { invitationSchema } from '../schemas/invitation.schema'
+
+const OCESA = { affiliateId: 'ocesa', affiliateName: 'Ocesa' }
+
+// `scenario` es lo que se guarda al usar la invitación, para no guardar el enlace.
+const INVITATIONS = {
+  'demo-vigente': {
+    scenario: 'vigente',
+    userId: 'nueva',
+    invitation: {
+      status: 'valid',
+      ...OCESA,
+      email: 'nueva@ocesa.test',
+      role: 'admin',
+      hasSeekerAccount: false,
+      requiresPayoutData: true,
+    },
+  },
+  'demo-con-cuenta': {
+    scenario: 'con-cuenta',
+    userId: 'cuenta',
+    invitation: {
+      status: 'valid',
+      ...OCESA,
+      email: 'cuenta@seeker.test',
+      role: 'finance',
+      hasSeekerAccount: true,
+      requiresPayoutData: false,
+    },
+  },
+  'demo-sin-paso-2': {
+    scenario: 'sin-paso-2',
+    userId: 'lectura',
+    invitation: {
+      status: 'valid',
+      ...OCESA,
+      email: 'lectura@ocesa.test',
+      role: 'viewer',
+      hasSeekerAccount: false,
+      requiresPayoutData: false,
+    },
+  },
+  'demo-sin-conexion': { failsWith: { code: 'NETWORK_ERROR' } },
+}
+
+/** @param {string} token */
+function findInvitation(token) {
+  const entry = Object.hasOwn(INVITATIONS, token) ? INVITATIONS[token] : null
+  if (entry?.failsWith) throw new ApiError(entry.failsWith)
+  return entry
+}
+
+/** @param {string} scenario */
+const isUsed = (scenario) => readMockState().usedInvitations.includes(scenario)
+
+/**
+ * @param {string} token
+ * @returns {Promise<import('../schemas/invitation.schema').Invitation>}
+ */
+export async function getInvitation(token) {
+  await simulateLatency()
+
+  const entry = findInvitation(token)
+  if (!entry) return invitationSchema.parse({ status: 'invalid' })
+  if (isUsed(entry.scenario)) return invitationSchema.parse({ status: 'used' })
+  return invitationSchema.parse(entry.invitation)
+}
+
+/**
+ * Activa la cuenta. La contraseña no se guarda: para volver a ingresar se usa la de demostración.
+ * @param {string} token
+ * @returns {Promise<{ token: string }>}
+ */
+export async function activateAccount(token) {
+  await simulateLatency()
+
+  const entry = findInvitation(token)
+  if (!entry) throw new ApiError({ code: 'INVITATION_INVALID', status: 404 })
+
+  updateMockState({ usedInvitations: [...readMockState().usedInvitations, entry.scenario] })
+  return { token: createMockToken(entry.userId) }
+}

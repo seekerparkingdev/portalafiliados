@@ -66,13 +66,13 @@
 - [x] T025 [US1] Crear `src/features/auth/api/auth.api.js` con `login`, `logout` y `getMe`, que cargan el mock con `import()` si `import.meta.env.VITE_USE_MOCKS === 'true'`, comparado directamente en el archivo para que el mock no entre en la versión final, y si no usan `apiClient` (depende de T011, T024)
 - [x] T026 [US1] Crear `src/features/auth/hooks/useLogin.js`, `useLogout.js` y `useMe.js`; ingresar y cerrar sesión vacían la caché de consultas (depende de T025)
 - [x] T027 [P] [US1] Crear `src/features/auth/components/AuthCard.jsx`: tarjeta blanca de 440 px con esquinas de 14 px, centrada; por debajo de 640 px ocupa el ancho con 16 px de margen y 24 px internos
-- [x] T028 [US1] Crear `src/features/auth/components/LoginForm.jsx` con React Hook Form: email, contraseña, "Recordarme", enlace "¿Olvidaste tu contraseña?", botón "Ingresar" y texto informativo del diseño; al fallar conserva el email y muestra el texto según el código de error (depende de T023)
+- [x] T028 [US1] Crear `src/features/auth/components/LoginForm.jsx` con React Hook Form: email, contraseña, "Recordarme", enlace "¿Olvidaste tu contraseña?" y botón "Ingresar" (el texto informativo se quitó el 2026-12-16 por decisión del usuario); al fallar conserva el email y muestra el texto según el código de error (depende de T023)
 - [x] T029 [US1] Crear `src/features/auth/pages/LoginPage.jsx`, que une `AuthCard`, `LoginForm` y `useLogin`; con sesión iniciada redirige a `/panel` (depende de T026, T027, T028)
 - [x] T030 [P] [US1] Crear `src/features/auth/pages/ForgotPasswordPage.jsx` con `PendingDesignNotice` y la acción de volver al ingreso
 - [x] T031 [US1] Crear `src/app/ProtectedRoute.jsx` con las reglas 1, 2, 3, 5 y 8 de `contracts/routes.md`: sin sesión, cargando, error con "Reintentar", afiliado único elegido solo y contenido (depende de T026)
-- [x] T032 [P] [US1] Crear `src/layouts/DashboardLayout.jsx`, mínimo: encabezado con logo, contenido y botón "Cerrar sesión" recibido por props o `children`, sin importar de `features`
+- [x] T032 [P] [US1] Crear `src/layouts/DashboardLayout.jsx`, mínimo: encabezado con logo y contenido, sin importar de `features` (el botón "Cerrar sesión" se quitó el 2026-12-16 por decisión del usuario: no estaba en la spec)
 - [x] T033 [US1] Crear `src/app/PanelPlaceholderPage.jsx`, que muestra el afiliado elegido y que el panel está en construcción (depende de T026)
-- [x] T034 [US1] Declarar en `src/app/router.jsx` `/`, `/ingresar`, `/recuperar-contrasena` y `/panel`, esta última bajo `ProtectedRoute` y `DashboardLayout`, y crear `src/app/PrivateLayout.jsx`, que une `DashboardLayout` con `useLogout` (depende de T029 a T033)
+- [x] T034 [US1] Declarar en `src/app/router.jsx` `/`, `/ingresar`, `/recuperar-contrasena` y `/panel`, esta última bajo `ProtectedRoute` y `DashboardLayout` (depende de T029 a T033)
 
 **Punto de control**: el login funciona de punta a punta para una persona con un solo afiliado.
 
@@ -84,23 +84,23 @@
 
 **Prueba independiente**: E8 a E14 y E18.
 
-- [ ] T035 [P] [US2] Crear `src/features/auth/schemas/invitation.schema.js` con `invitationSchema` (sin datos del afiliado ni del correo si `status` no es `valid`) y `passwordStepSchema`: "10 caracteres o más", "Al menos una letra y un número", `passwordConfirmation` "Igual a `password`" y `acceptedTerms` "Marcado", con los mensajes de `data-model.md`
-- [ ] T036 [P] [US2] Crear `src/config/tax-regimes.js` con los códigos y nombres del catálogo de regímenes fiscales del SAT, contrastados con la fuente oficial
-- [ ] T037 [US2] Crear `src/features/auth/schemas/payout-data.schema.js` con `payoutDataFormSchema`: `legalName` obligatorio; `taxId` "12 o 13 caracteres: letras, números, Ñ o &", sin espacios y en mayúsculas; `taxRegime` del catálogo; `clabe` "18 dígitos", sin espacios ni guiones; `taxCertificate` "Obligatorio, PDF" y "Hasta 10 MB"; y `payoutDataSummarySchema` (depende de T036)
-- [ ] T038 [US2] Crear `src/features/auth/mocks/invitations.mock.js` con `getInvitation` y `activateAccount` para `demo-vigente`, `demo-con-cuenta`, `demo-sin-paso-2` y `demo-sin-conexion`; activar marca el enlace como usado y devuelve un token válido para `getMe` (depende de T020, T024, T035)
-- [ ] T039 [P] [US2] Crear `src/features/auth/mocks/payout-data.mock.js`, que devuelve el resumen con RFC y CLABE enmascarados y no guarda los valores completos
-- [ ] T040 [US2] Crear `src/features/auth/api/invitations.api.js` y `src/features/auth/api/payout-data.api.js` con el mismo patrón que `auth.api.js`; los datos para cobrar se envían como formulario con archivo (depende de T038, T039)
-- [ ] T041 [US2] Crear `src/features/auth/hooks/useInvitation.js` (no vuelve a pedir los datos durante el proceso y no los conserva al salir), `useActivateAccount.js` (vacía la caché, inicia sesión con `remember` falso y elige el afiliado) y `useSavePayoutData.js` (depende de T040)
-- [ ] T042 [P] [US2] Crear `src/components/SelectField.jsx` con etiqueta, opción inicial "Elegí una opción", error e ícono
-- [ ] T043 [P] [US2] Crear `src/components/FileField.jsx`: zona punteada "Subir archivo", usable con teclado, que muestra el nombre del archivo y permite reemplazarlo o quitarlo
-- [ ] T044 [P] [US2] Crear `src/features/auth/components/ActivationSteps.jsx`: indicador que recibe la lista de pasos y marca el actual con `aria-current="step"`
-- [ ] T045 [P] [US2] Crear `src/features/auth/components/ActivationLayout.jsx`: dos paneles (44 % y 56 %) desde 1024 px; por debajo, encabezado azul compacto sin la lista y formulario de hasta 560 px
-- [ ] T046 [US2] Crear `src/features/auth/components/PasswordStep.jsx`: correo en solo lectura, contraseña con ayuda, repetición, términos con enlaces provisionales y botón "Continuar" (depende de T035)
-- [ ] T047 [US2] Crear `src/features/auth/components/PayoutDataStep.jsx`: campos del paso 2, RFC y régimen en dos columnas desde 640 px, "Guardar y continuar", "Completar después" sin validar y nota sobre Argentina (depende de T037, T042, T043)
-- [ ] T048 [P] [US2] Crear `src/features/auth/components/DoneStep.jsx`: resumen enmascarado y aviso de Finanzas, o mensaje de datos pendientes que se completan desde Pagos; botón "Ir a mi panel"
-- [ ] T049 [US2] Crear `src/features/auth/pages/ActivationPage.jsx`: carga, error con "Reintentar", cierre de la sesión de otro email si la invitación está vigente (`contracts/routes.md`), paso actual en memoria y foco en el título al cambiar de paso; con `hasSeekerAccount` redirige a `/ingresar` pasando email y afiliado por el estado de navegación; con `requiresPayoutData` falso muestra `PendingDesignNotice` (depende de T041, T044 a T048)
-- [ ] T050 [US2] Mostrar en `src/features/auth/pages/LoginPage.jsx` el aviso "Ya tenés cuenta de Seeker. Ingresá para acceder a {afiliado}" y el email cargado cuando llegan por el estado de navegación (depende de T029, T049)
-- [ ] T051 [US2] Declarar `/activar/:token` como ruta pública en `src/app/router.jsx` (depende de T049)
+- [x] T035 [P] [US2] Crear `src/features/auth/schemas/invitation.schema.js` con `invitationSchema` (sin datos del afiliado ni del correo si `status` no es `valid`) y `passwordStepSchema`: "10 caracteres o más", "Al menos una letra y un número", `passwordConfirmation` "Igual a `password`" y `acceptedTerms` "Marcado", con los mensajes de `data-model.md`
+- [x] T036 [P] [US2] Crear `src/config/tax-regimes.js` con los códigos y nombres del catálogo de regímenes fiscales del SAT, contrastados con la fuente oficial
+- [x] T037 [US2] Crear `src/features/auth/schemas/payout-data.schema.js` con `payoutDataFormSchema`: `legalName` obligatorio; `taxId` "12 o 13 caracteres: letras, números, Ñ o &", sin espacios y en mayúsculas; `taxRegime` del catálogo; `clabe` "18 dígitos", sin espacios ni guiones; `taxCertificate` "Obligatorio, PDF" y "Hasta 10 MB"; y `payoutDataSummarySchema` (depende de T036)
+- [x] T038 [US2] Crear `src/features/auth/mocks/invitations.mock.js` con `getInvitation` y `activateAccount` para `demo-vigente`, `demo-con-cuenta`, `demo-sin-paso-2` y `demo-sin-conexion`; activar marca el enlace como usado y devuelve un token válido para `getMe` (depende de T020, T024, T035)
+- [x] T039 [P] [US2] Crear `src/features/auth/mocks/payout-data.mock.js`, que devuelve el resumen con RFC y CLABE enmascarados y no guarda los valores completos
+- [x] T040 [US2] Crear `src/features/auth/api/invitations.api.js` y `src/features/auth/api/payout-data.api.js` con el mismo patrón que `auth.api.js`; los datos para cobrar se envían como formulario con archivo (depende de T038, T039)
+- [x] T041 [US2] Crear `src/features/auth/hooks/useInvitation.js` (no vuelve a pedir los datos durante el proceso y no los conserva al salir), `useActivateAccount.js` (vacía la caché, inicia sesión con `remember` falso y elige el afiliado) y `useSavePayoutData.js` (depende de T040)
+- [x] T042 [P] [US2] Crear `src/components/SelectField.jsx` con etiqueta, opción inicial "Elegí una opción", error e ícono
+- [x] T043 [P] [US2] Crear `src/components/FileField.jsx`: zona punteada "Subir archivo", usable con teclado, que muestra el nombre del archivo y permite reemplazarlo o quitarlo
+- [x] T044 [P] [US2] Crear `src/features/auth/components/ActivationSteps.jsx`: indicador que recibe la lista de pasos y marca el actual con `aria-current="step"`
+- [x] T045 [P] [US2] Crear `src/features/auth/components/ActivationLayout.jsx`: dos paneles (44 % y 56 %) desde 1024 px; por debajo, encabezado azul compacto sin la lista y formulario de hasta 560 px
+- [x] T046 [US2] Crear `src/features/auth/components/PasswordStep.jsx`: correo en solo lectura, contraseña con ayuda, repetición, términos con enlaces provisionales y botón "Continuar" (depende de T035)
+- [x] T047 [US2] Crear `src/features/auth/components/PayoutDataStep.jsx`: campos del paso 2, RFC y régimen en dos columnas desde 640 px, "Guardar y continuar", "Completar después" sin validar y nota sobre Argentina (depende de T037, T042, T043)
+- [x] T048 [P] [US2] Crear `src/features/auth/components/DoneStep.jsx`: resumen enmascarado y aviso de Finanzas, o mensaje de datos pendientes que se completan desde Pagos; botón "Ir a mi panel"
+- [x] T049 [US2] Crear `src/features/auth/pages/ActivationPage.jsx`: carga, error con "Reintentar", cierre de la sesión de otro email si la invitación está vigente (`contracts/routes.md`), paso actual en memoria y foco en el título al cambiar de paso; con `hasSeekerAccount` redirige a `/ingresar` pasando email y afiliado por el estado de navegación; con `requiresPayoutData` falso muestra `PendingDesignNotice` (depende de T041, T044 a T048)
+- [x] T050 [US2] Mostrar en `src/features/auth/pages/LoginPage.jsx` el aviso "Ya tenés cuenta de Seeker. Ingresá para acceder a {afiliado}" y el email cargado cuando llegan por el estado de navegación (depende de T029, T049)
+- [x] T051 [US2] Declarar `/activar/:token` como ruta pública en `src/app/router.jsx` (depende de T049)
 
 **Punto de control**: la activación funciona completa, con datos de cobro y sin ellos.
 

@@ -142,7 +142,7 @@ Quien abre un enlace vencido, usado o inválido entiende qué pasó y cómo segu
 
 **Ingreso (4.0)**
 
-- **FR-001**: La pantalla DEBE permitir ingresar con email y contraseña, e incluir "Recordarme", "¿Olvidaste tu contraseña?", "Ingresar" y el texto informativo del diseño.
+- **FR-001**: La pantalla DEBE permitir ingresar con email y contraseña, e incluir "Recordarme", "¿Olvidaste tu contraseña?" e "Ingresar". El texto informativo del diseño ("Es la misma cuenta de Seeker…") no se muestra, por decisión del usuario (2026-12-16).
 - **FR-002**: El sistema DEBE validar que el email tenga formato correcto y que la contraseña no esté vacía antes de enviar.
 - **FR-003**: Ante credenciales incorrectas, el sistema DEBE mostrar un mensaje genérico, sin revelar si el email existe.
 - **FR-004**: Tras 5 intentos fallidos seguidos con un mismo email, tenga cuenta o no, el sistema DEBE mostrar el bloqueo de 15 minutos con el texto exacto "Demasiados intentos. Probá de nuevo en 15 minutos".
@@ -177,6 +177,8 @@ Quien abre un enlace vencido, usado o inválido entiende qué pasó y cómo segu
 - **FR-024**: Los campos DEBEN tener etiqueta visible, los errores DEBEN anunciarse a lectores de pantalla y todo el flujo DEBE poder completarse con teclado.
 - **FR-025**: Contraseñas, enlaces de invitación, RFC y CLABE completos NO DEBEN guardarse en el almacenamiento de la aplicación ni aparecer en registros. La dirección del enlace en el historial del navegador queda fuera de este requisito.
 - **FR-026**: Todas las respuestas DEBEN ser simuladas, con casos reproducibles para: un afiliado, varios afiliados, ningún afiliado, credenciales incorrectas, bloqueo, error de conexión, y enlace vigente, vigente con cuenta de Seeker existente, vigente sin paso 2 (FR-019), vencido, usado e inválido.
+- **FR-027**: Los campos de contraseña DEBEN tener un botón para mostrar u ocultar lo escrito. No está en el diseño; aprobado por el usuario.
+- **FR-028**: Una dirección que no existe DEBE mostrar un mensaje que lo explique y la opción de ir al inicio. No está en el diseño; aprobado por el usuario.
 
 ### Entidades clave
 
@@ -212,4 +214,4 @@ Quien abre un enlace vencido, usado o inválido entiende qué pasó y cómo segu
 - **Términos y aviso de privacidad**: faltan las direcciones de los documentos; los enlaces quedan provisionales.
 - **Invitado con cuenta de Seeker**: completa los datos para cobrar después, desde Pagos. El backend vincula la cuenta con el afiliado.
 - **Pendiente con negocio/legal**: ese invitado no pasa por la casilla de términos del programa de afiliados; falta definir dónde los acepta. No bloquea la maquetación.
-- **Fuera de alcance**: vista compartida `/r/<token>` y su PIN (5.x, spec aparte), cambio de afiliado desde dentro del portal (por ahora se cambia cerrando sesión y volviendo a ingresar), edición posterior de datos de cobro (4.5 y 4.6) y pantallas del backoffice.
+- **Fuera de alcance**: vista compartida `/r/<token>` y su PIN (5.x, spec aparte), cambio de afiliado desde dentro del portal y cierre de sesión desde el panel (llegan con el diseño del panel 4.2; hasta entonces, para salir hay que borrar los datos del sitio), edición posterior de datos de cobro (4.5 y 4.6) y pantallas del backoffice.

@@ -75,6 +75,9 @@ Desarrollo sin backend: `VITE_USE_MOCKS=true npm run dev`. Aún no hay test runn
 
 - Features nuevas: seguir Spec Kit (`/speckit-specify` → `/speckit-plan` → `/speckit-tasks` →
   `/speckit-implement`) y respetar la constitución.
+- Todo lo visible para el usuario viene de un requisito de la spec o del diseño. Si hace falta
+  algo más, se lista como "Agregado" en el plan y se pregunta antes de crear las tareas. Cada
+  tarea de una historia indica su requisito (`FR-xxx`), y `/speckit-analyze` reporta las que no.
 - Cambios de más de un archivo o que toquen arquitectura: proponer un plan corto antes de
   editar.
 - Cambios pequeños y enfocados; no refactorizar lo que no se pidió.

@@ -18,16 +18,17 @@ const DEFAULT_ERROR_MESSAGE = 'No pudimos conectarnos. Probá de nuevo.'
  *   onSubmit: (form: import('../schemas/auth.schema').LoginForm) => void,
  *   isSubmitting: boolean,
  *   errorCode?: string,
+ *   defaultEmail?: string,
  * }} props
  */
-export function LoginForm({ onSubmit, isSubmitting, errorCode }) {
+export function LoginForm({ onSubmit, isSubmitting, errorCode, defaultEmail = '' }) {
   const {
     register,
     handleSubmit,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(loginFormSchema),
-    defaultValues: { email: '', password: '', remember: false },
+    defaultValues: { email: defaultEmail, password: '', remember: false },
   })
 
   return (
@@ -61,11 +62,6 @@ export function LoginForm({ onSubmit, isSubmitting, errorCode }) {
       <Button type="submit" isLoading={isSubmitting} loadingLabel="Ingresando…">
         Ingresar
       </Button>
-
-      <p className="text-xs leading-tight text-ink-help">
-        Es la misma cuenta de Seeker. Si tu usuario pertenece a más de un afiliado, después de
-        ingresar elegís con cuál trabajar. Tras 5 intentos fallidos la cuenta se bloquea 15 minutos.
-      </p>
     </form>
   )
 }

@@ -94,7 +94,6 @@ src/
 │   ├── pages.js                  # páginas con carga diferida
 │   ├── NotFoundPage.jsx
 │   ├── ProtectedRoute.jsx
-│   ├── PrivateLayout.jsx         # DashboardLayout + cerrar sesión
 │   └── PanelPlaceholderPage.jsx  # provisional hasta 4.2
 ├── assets/fonts/                 # Inter variable (woff2) y su licencia
 ├── components/
@@ -105,10 +104,11 @@ src/
 │   └── PendingDesignNotice.jsx   # aviso provisional
 ├── config/
 │   ├── env.js
+│   ├── legal-links.js            # términos y privacidad, sin dirección todavía
 │   └── tax-regimes.js            # catálogo del SAT
 ├── layouts/
 │   ├── CenteredLayout.jsx        # pantallas públicas centradas
-│   └── DashboardLayout.jsx       # mínimo: contenido y cerrar sesión
+│   └── DashboardLayout.jsx       # mínimo: logo y contenido
 ├── lib/
 │   ├── api-client.js  api-error.js  query-client.js
 │   └── session-store.js
@@ -116,9 +116,10 @@ src/
     ├── api/          auth.api.js  invitations.api.js  payout-data.api.js
     ├── components/   AuthCard.jsx  LoginForm.jsx  ActivationLayout.jsx
     │                 ActivationSteps.jsx  PasswordStep.jsx  PayoutDataStep.jsx
-    │                 DoneStep.jsx  InvitationStatus.jsx
+    │                 DoneStep.jsx  StepHeading.jsx  InvitationStatus.jsx
     ├── hooks/        useLogin.js  useLogout.js  useMe.js  useInvitation.js
     │                 useActivateAccount.js  useSavePayoutData.js  useRenewInvitation.js
+    │                 useCloseOtherSession.js
     ├── mocks/        auth.mock.js  invitations.mock.js  payout-data.mock.js  mock-state.js
     ├── pages/        LoginPage.jsx  ActivationPage.jsx
     │                 ForgotPasswordPage.jsx  SelectAffiliatePage.jsx   # provisionales

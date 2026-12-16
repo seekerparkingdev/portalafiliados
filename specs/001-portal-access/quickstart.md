@@ -22,6 +22,7 @@ Contraseña para todos los usuarios: `Seeker2026demo`
 | `sinconexion@seeker.test` | Error de conexión |
 | `cuenta@seeker.test` | Un afiliado (Ocesa, Finanzas); es el email de `demo-con-cuenta` |
 | `nueva@ocesa.test` | Email de `demo-vigente`; ingresa solo después de activarse |
+| `lectura@ocesa.test` | Email de `demo-sin-paso-2`; no puede ingresar hasta que esa activación tenga diseño |
 
 | Enlace | Caso |
 |--------|------|
@@ -51,7 +52,7 @@ Los mocks no guardan la contraseña creada en la activación: para volver a ingr
 | 10 | Pegar la CLABE con espacios y el RFC en minúsculas | Se aceptan | Casos límite |
 | 11 | Adjuntar una imagen y un PDF de más de 10 MB | Error que explica el motivo | FR-014 |
 | 12 | De cero, usar "Completar después" | "Listo" indica datos pendientes, sin aviso de revisión | FR-015, FR-018 |
-| 13 | De cero, terminar el paso 1 y recargar | Enlace ya usado; al cerrar sesión puede ingresar con `nueva@ocesa.test` | FR-010 |
+| 13 | De cero, terminar el paso 1 y recargar | Enlace ya usado; tras borrar `seeker-partners:session` del almacenamiento, puede ingresar con `nueva@ocesa.test` | FR-010 |
 | 14 | `demo-con-cuenta` | Login con `cuenta@seeker.test` cargado y aviso de Ocesa; al ingresar llega a su panel | FR-020 |
 | 15 | `demo-vencido` y pedir una nueva | Confirmación; el botón no se puede repetir | FR-021 |
 | 16 | `demo-usado` y un enlace cualquiera | Mensaje propio, sin datos del afiliado | FR-010 |

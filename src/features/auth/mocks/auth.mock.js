@@ -67,7 +67,19 @@ const ACCOUNTS = [
     },
     invitation: 'vigente',
   },
+  {
+    user: {
+      id: 'lectura',
+      name: 'Leo Sosa',
+      email: 'lectura@ocesa.test',
+      memberships: [{ ...OCESA, role: 'viewer' }],
+    },
+    invitation: 'sin-paso-2',
+  },
 ]
+
+/** @param {string} userId */
+export const createMockToken = (userId) => `${TOKEN_PREFIX}${userId}`
 
 /** @param {{ email: string, password: string }} credentials */
 export async function login({ email, password }) {
@@ -83,7 +95,7 @@ export async function login({ email, password }) {
     throw new ApiError({ code: 'INVALID_CREDENTIALS', status: 401 })
   }
 
-  return { token: `${TOKEN_PREFIX}${account.user.id}` }
+  return { token: createMockToken(account.user.id) }
 }
 
 export async function logout() {
@@ -95,7 +107,7 @@ export async function getMe() {
   await simulateLatency()
 
   const { token, endSession } = useSessionStore.getState()
-  const account = ACCOUNTS.find(({ user }) => token === `${TOKEN_PREFIX}${user.id}`)
+  const account = ACCOUNTS.find(({ user }) => token === createMockToken(user.id))
 
   if (!account) {
     // Igual que el interceptor de apiClient ante un 401 con sesión iniciada.
