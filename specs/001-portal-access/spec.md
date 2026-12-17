@@ -4,7 +4,7 @@
 
 **Creada**: 2026-12-16
 
-**Estado**: Borrador
+**Estado**: Implementada con datos simulados (2026-12-17). Pendiente: la activación sin paso 2 (FR-019), que espera su diseño, y la conexión con el backend
 
 **Pedido original**: "Cuenta de acceso: los usuarios ingresan con su cuenta de Seeker; si tienen acceso a más de un afiliado, eligen con cuál ingresar. Activación inicial: quienes reciben una invitación por primera vez acceden por un enlace único en su correo (pantalla 4.1), válido 7 días, para crear la contraseña y registrar los datos de cobro. Seguridad y bloqueo: ante demasiados intentos fallidos (LOGIN_LOCKED), el acceso se bloquea 15 minutos con el mensaje 'Demasiados intentos. Probá de nuevo en 15 minutos'. Solo maquetación, sin conexión con el backend; lo necesario se simula. No hay diseño responsivo: lo definimos nosotros."
 
@@ -183,6 +183,9 @@ Quien olvidó su contraseña pide un código por email, lo escribe y crea una co
 - Una persona con sesión iniciada abre la pantalla de ingreso: va directo al panel del último afiliado elegido, o al selector si aún no eligió.
 - La persona ya no pertenece al último afiliado elegido: si le quedan otros, se aplica FR-007; si no, ve el mensaje de cuenta sin afiliados.
 - Se abre una invitación vigente para otro email con una sesión iniciada: se cierra esa sesión, se descartan sus datos y continúa la persona invitada. Si el enlace está vencido, usado o es inválido, o la invitación es para el mismo email, la sesión se mantiene.
+- Cierra sesión sin conexión o con el servidor sin responder: sale igual y vuelve al ingreso.
+- Tiene una sesión sin "Recordarme" en una pestaña y otra recordada en el mismo navegador: cambiar de afiliado en la primera no modifica la recordada.
+- Llega tarde el rechazo de un pedido de una sesión ya cerrada: no cierra la sesión nueva.
 - Nombres de afiliado o razón social muy largos: se acomodan sin romper el diseño.
 - Recarga la página durante la recuperación de contraseña: empieza de nuevo desde el email.
 - Pega el código completo, con o sin espacios: se reparte en las seis casillas.
@@ -200,7 +203,7 @@ Quien olvidó su contraseña pide un código por email, lo escribe y crea una co
 - **FR-002**: El sistema DEBE validar que el email tenga formato correcto y que la contraseña no esté vacía antes de enviar.
 - **FR-003**: Ante credenciales incorrectas, el sistema DEBE marcar los dos campos y mostrar bajo la contraseña "El email o la contraseña no coinciden.", sin revelar si el email existe.
 - **FR-004**: Tras 5 intentos fallidos seguidos con un mismo email, tenga cuenta o no, el sistema DEBE mostrar el bloqueo de 15 minutos con el texto exacto "Demasiados intentos. Probá de nuevo en 15 minutos".
-- **FR-005**: Con "Recordarme" marcado, la sesión DEBE mantenerse al cerrar y reabrir el navegador; sin marcar, DEBE terminar al cerrarlo.
+- **FR-005**: Con "Recordarme" marcado, la sesión DEBE mantenerse al cerrar y reabrir el navegador; sin marcar, DEBE valer solo en la pestaña donde se ingresó y terminar al cerrarla.
 - **FR-006**: "¿Olvidaste tu contraseña?" DEBE llevar a la recuperación de contraseña (FR-029 a FR-035).
 
 **Selector de afiliado**
@@ -208,7 +211,12 @@ Quien olvidó su contraseña pide un código por email, lo escribe y crea una co
 - **FR-007**: El sistema DEBE llevar directo al panel a quien tiene un solo afiliado, y mostrar el selector, como pantalla intermedia entre el ingreso y el panel, a quien tiene más de uno cada vez que ingresa con email y contraseña. Mientras la sesión siga iniciada, DEBE recordar el último afiliado elegido y no volver a preguntar.
 - **FR-008**: El selector DEBE mostrar "¿Con cuál querés trabajar?", una opción por afiliado con el primer nombre de la persona, el afiliado y el rol ("Admin", "Finanzas" o "Solo lectura"), y el texto que indica que se puede cambiar después desde el menú. No incluye "Cerrar sesión", como en el diseño.
 - **FR-040**: Quien no pertenece a ningún afiliado DEBE ver "Tu cuenta no tiene acceso a ningún afiliado", la indicación de pedir acceso y "Volver a ingresar", que cierra la sesión.
-- **FR-041**: Con un afiliado elegido, el encabezado DEBE mostrar las iniciales, el primer nombre y el afiliado, y abrir un menú con el perfil actual y su rol, la lista de afiliados con el actual marcado y "Cerrar sesión". Elegir otro afiliado DEBE llevar a su panel. Con un solo afiliado no se muestra la lista.
+- **FR-041**: Con un afiliado elegido, el encabezado DEBE mostrar las iniciales, el primer nombre y el afiliado, y abrir un menú con el perfil actual y su rol, la lista de afiliados con el actual marcado y "Cerrar sesión". Elegir otro afiliado DEBE llevar a su panel. Con un solo afiliado no se muestra la lista. El menú DEBE cerrarse con Escape, con un clic afuera o al salir de él con el teclado.
+
+**Sesión**
+
+- **FR-042**: "Cerrar sesión" DEBE terminar la sesión en el navegador de inmediato, sin esperar la respuesta del servidor y aunque no haya conexión. El aviso al servidor se envía en segundo plano.
+- **FR-043**: Con "Recordarme" y el portal abierto en varias pestañas, si en una se cierra la sesión o ingresa otra persona, las demás DEBEN reflejarlo sin recargar y sin mostrar datos de la sesión anterior. Mientras la sesión sea la misma, cada pestaña conserva su afiliado.
 - **FR-009**: Las secciones privadas DEBEN ser inaccesibles sin sesión iniciada y afiliado elegido.
 
 **Activación (4.1)**
@@ -283,6 +291,7 @@ Quien olvidó su contraseña pide un código por email, lo escribe y crea una co
 - **Texto informativo del login**: el diseño de la recuperación lo sigue mostrando, pero no se muestra (FR-001).
 - **Constancia**: PDF de hasta 10 MB; el límite definitivo lo confirma el backend.
 - **Validación de RFC, CLABE, CUIT y CBU / CVU**: solo longitud y tipo de caracteres; la verificación real es del backend.
+- **Cierre de sesión**: si el aviso no llega al servidor, la sesión sigue siendo válida ahí hasta que venza; el vencimiento lo define el backend.
 - **Panel (4.2)**: aún no existe; el destino es una pantalla provisional que muestra el afiliado elegido.
 - **Términos y aviso de privacidad**: faltan las direcciones de los documentos; los enlaces quedan provisionales.
 - **Invitado con cuenta de Seeker**: completa los datos para cobrar después, desde Pagos. El backend vincula la cuenta con el afiliado.

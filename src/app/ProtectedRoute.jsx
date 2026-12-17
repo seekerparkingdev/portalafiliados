@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { Navigate, Outlet, useMatch } from 'react-router'
+import { preloadLoginPage } from '@/app/pages'
 import { Button } from '@/components/Button'
 import { Spinner } from '@/components/Spinner'
 import { StatusCard } from '@/components/StatusCard'
@@ -36,6 +37,10 @@ export function ProtectedRoute() {
   useEffect(() => {
     if (mustUpdateAffiliate) selectAffiliate(affiliateId)
   }, [mustUpdateAffiliate, affiliateId, selectAffiliate])
+
+  useEffect(() => {
+    if (hasSession) preloadLoginPage()
+  }, [hasSession])
 
   if (!hasSession) return <Navigate to="/ingresar" replace />
 

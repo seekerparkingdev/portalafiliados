@@ -17,7 +17,7 @@ La interfaz decide el texto según `code`, no muestra `message`.
 | Operación | Método y ruta | Envía | Recibe | Errores |
 |-----------|---------------|-------|--------|---------|
 | Ingresar | `POST /auth/login` | `email`, `password` | `token` | `INVALID_CREDENTIALS` (401), `LOGIN_LOCKED` (423) |
-| Cerrar sesión | `POST /auth/logout` | | vacío | |
+| Cerrar sesión | `POST /auth/logout` | token de la sesión que se cierra, en la cabecera `Authorization` | vacío; el portal no espera la respuesta | |
 | Usuario actual | `GET /auth/me` | | `User` | `UNAUTHENTICATED` (401) |
 | Consultar invitación | `GET /invitations/:token` | | `Invitation` | |
 | Activar cuenta | `POST /invitations/:token/activate` | `password`, `acceptedTerms` | `token` | `INVITATION_EXPIRED` (410), `INVITATION_USED` (409) |
@@ -59,3 +59,4 @@ Cualquier operación puede fallar con `NETWORK_ERROR`, que muestra la opción de
 13. ¿Las invitaciones apuntan al portal del país del afiliado? ¿Qué pasa si se abren en el del otro? Si la invitación informara el país, el portal podría avisarlo antes de pedir los datos equivocados.
 14. Para Argentina, ¿los datos se llaman `vatCondition` y `cbu`, y qué códigos usa la condición frente al IVA?
 15. ¿El backend comprueba los dígitos verificadores de CUIT, CBU / CVU, RFC y CLABE, y con qué error responde?
+16. ¿Cuánto dura una sesión en el servidor? Si el aviso de cierre no llega, sigue siendo válida hasta que venza.

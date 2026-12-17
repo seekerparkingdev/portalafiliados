@@ -4,7 +4,7 @@
 
 **Requisitos previos**: [plan.md](./plan.md), [spec.md](./spec.md), [research.md](./research.md), [data-model.md](./data-model.md), [contracts/](./contracts/), [quickstart.md](./quickstart.md)
 
-**Pruebas**: no hay tareas de pruebas automáticas, porque la spec no las pide y el proyecto no tiene test runner. Cada fase se valida a mano con los escenarios (E1 a E46) de `quickstart.md`.
+**Pruebas**: no hay tareas de pruebas automáticas, porque la spec no las pide y el proyecto no tiene test runner. Cada fase se valida a mano con los escenarios (E1 a E51) de `quickstart.md`.
 
 ## Formato: `[ID] [P?] [Historia?] Descripción`
 
@@ -242,6 +242,17 @@
 
 ---
 
+## Fase 14: Sesión, correcciones de la revisión de código
+
+**Objetivo**: cerrar sesión al instante, no mezclar sesiones entre pestañas y corregir el selector y el menú.
+
+**Prueba independiente**: E47 a E51.
+
+- [x] T107 [US3] Cerrar la sesión en el navegador antes de avisar al servidor, en `src/features/auth/hooks/useLogout.js` y `src/features/auth/api/auth.api.js`, y seguir los cambios de otras pestañas en `src/lib/session-store.js` y `src/app/providers.jsx`; en `src/lib/api-client.js`, un 401 solo cierra la sesión a la que pertenece (FR-042, FR-043, `research.md` D21)
+- [x] T108 [US3] Reconocer `/elegir-afiliado` con las reglas del router en `src/app/ProtectedRoute.jsx` y cerrar el menú con Escape desde cualquier foco en `src/features/auth/components/AccountMenu.jsx` (FR-007, FR-041)
+
+---
+
 ## Dependencias
 
 ```text
@@ -283,7 +294,7 @@ US2 ─► Fase 12 (Argentina) ─► Fase 13
 4. **Cierre**: revisión visual, accesibilidad y validación completa.
 5. **Quinta entrega**: fases 9 a 11, ya hechas.
 6. **Sexta entrega**: fases 12 y 13, ya hechas.
-7. **Séptima entrega**: fase 5, ya hecha.
+7. **Séptima entrega**: fases 5 y 14, ya hechas.
 
 ## Fuera de estas tareas: esperan diseño
 
@@ -292,3 +303,11 @@ US2 ─► Fase 12 (Argentina) ─► Fase 13
 | Activación sin paso 2 | El aviso en `ActivationPage.jsx` |
 
 Cuando llegue un diseño: actualizar la spec y agregar las tareas con `/speckit-converge`.
+
+## Fase 15: Convergencia
+
+- [x] T109 Precargar la página de ingreso mientras hay una sesión abierta, en `src/app/pages.js` y `src/app/ProtectedRoute.jsx`, para que "Cerrar sesión" sin conexión muestre el login también después de recargar el panel, y quitar "sin recargar" de E47 en `specs/001-portal-access/quickstart.md`, según FR-042 (partial)
+
+## Fase 16: Convergencia
+
+- [x] T110 Avanzar a la casilla siguiente en `src/components/CodeField.jsx` también cuando se escribe el mismo dígito que ya tenía la casilla, para que reescribir un código sobre otro (p. ej. `482999` sobre `482913`) deje el código escrito, y sumar el caso a E24 en `specs/001-portal-access/quickstart.md`, según FR-031 (partial)

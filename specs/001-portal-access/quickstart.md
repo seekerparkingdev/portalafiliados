@@ -72,7 +72,7 @@ Los mocks no guardan la contraseña creada en la activación ni en la recuperaci
 | 21 | `demo-sin-paso-2` | Aviso provisional con salida | FR-019 |
 | 22 | "¿Olvidaste tu contraseña?": enviar vacío y mal escrito; "Volver a ingresar" | Error en el campo, sin envío; vuelve al login | FR-006, FR-029 |
 | 23 | Recuperar con Ana, pegar `482913`, crear la contraseña e ir a ingresar | Cada paso avanza; termina en "Cambiaste tu contraseña" y en el login, sin sesión | FR-030 a FR-035 |
-| 24 | Escribir menos de 6 dígitos; después, un código incorrecto | Botón inactivo; "El código no es correcto." y casillas vacías | FR-031, FR-032 |
+| 24 | Escribir menos de 6 dígitos; completar `482913` y, desde la primera casilla, escribir `482999` encima; verificarlo | Botón inactivo; las casillas quedan con `482999`; "El código no es correcto." y casillas vacías | FR-031, FR-032 |
 | 25 | Fallar el código 5 veces; por separado, adelantar el reloj 10 minutos | "El código venció. Pedí uno nuevo."; `482913` ya no sirve | FR-032 |
 | 26 | Esperar 60 segundos y reenviar; "Usar otro email" | Confirmación y espera de nuevo; vuelve al email | FR-033 |
 | 27 | Contraseña nueva: escribir de a poco y repetirla distinta | Los requisitos se marcan al cumplirse; "Las contraseñas no coinciden" al salir del campo; botón inactivo | FR-013, FR-034 |
@@ -95,6 +95,11 @@ Los mocks no guardan la contraseña creada en la activación ni en la recuperaci
 | 44 | Ingresar con `ninguno@` y pulsar "Volver a ingresar" | Mensaje sin acceso; vuelve al login sin sesión | FR-040 |
 | 45 | Abrir el menú con Ana | Perfil y "Cerrar sesión", sin lista de afiliados | FR-041 |
 | 46 | Con `varios@`, cambiar `selectedAffiliateId` en el almacenamiento por otro valor y recargar | Se descarta y vuelve al selector | Casos límite |
+| 47 | Ingresar con `ana.torres@`, recargar el panel, activar "Sin conexión" en las herramientas del navegador y pulsar "Cerrar sesión" | Vuelve al login al instante; `seeker-partners:session` ya no está en el almacenamiento | FR-042 |
+| 48 | Ingresar con `varios@` y "Recordarme", abrir `/panel` en otra pestaña y elegir otro afiliado en la primera | La segunda conserva su afiliado | FR-043 |
+| 49 | Con las dos pestañas de E48, cerrar sesión en la primera | La segunda va al login sin recargar | FR-043 |
+| 50 | Abrir `/elegir-afiliado/` y `/Elegir-Afiliado` con un afiliado elegido | Van al panel | FR-007 |
+| 51 | Abrir el menú, hacer clic en el nombre del perfil y pulsar Escape | El menú se cierra y el foco vuelve a su botón | FR-024, FR-041 |
 
 ## Revisión visual y de accesibilidad
 

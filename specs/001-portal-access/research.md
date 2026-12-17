@@ -152,3 +152,10 @@ Tomados de Figma y definidos como tokens en `src/index.css`.
 - **A confirmar en la integración**: los códigos que espera el backend.
 
 **Diseño de Argentina**: usa los mismos colores, tamaños y posiciones que México. La única medida distinta es la columna de etiquetas del resumen: 170 px, para que "Condición frente al IVA" entre en una línea.
+
+## D21. Cierre de sesión y varias pestañas
+
+- **Decisión**: cerrar sesión borra primero la sesión del navegador y después avisa al servidor, con el token de la sesión que termina. Las pestañas con sesión recordada escuchan el evento `storage`; si cambia el token, adoptan la sesión nueva y descartan los datos cargados. Al leer la sesión, la de la pestaña (`sessionStorage`) va antes que la recordada.
+- **Motivo**: esperar al servidor dejaba la sesión abierta si la red se colgaba, y una pestaña desactualizada podía volver a guardar una sesión ya cerrada (FR-042, FR-043).
+- **Un 401 atrasado**: solo cierra la sesión si el pedido llevaba el token actual.
+- **Límite**: si el aviso no llega, el token sigue siendo válido en el servidor hasta que venza.

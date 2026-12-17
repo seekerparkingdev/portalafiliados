@@ -45,6 +45,13 @@ export function CodeField({ label, value, onChange, length = 6, error, inputRef 
     fill(index, text.length === 2 ? text.replace(digits[index], '') : text)
   }
 
+  const handleBeforeInput = (event, index) => {
+    // Repetir el dígito de la casilla no cambia su valor, así que onChange no avisa.
+    if (event.data !== digits[index]) return
+    event.preventDefault()
+    focusBox(index + 1)
+  }
+
   const handleKeyDown = (event, index) => {
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       event.preventDefault()
@@ -82,6 +89,7 @@ export function CodeField({ label, value, onChange, length = 6, error, inputRef 
             aria-invalid={Boolean(error)}
             value={digit === BLANK ? '' : digit}
             onChange={(event) => handleChange(index, event.target.value)}
+            onBeforeInput={(event) => handleBeforeInput(event, index)}
             onKeyDown={(event) => handleKeyDown(event, index)}
             onPaste={(event) => {
               event.preventDefault()
