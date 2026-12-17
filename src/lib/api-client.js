@@ -7,6 +7,9 @@ import { useSessionStore } from '@/lib/session-store'
 export const apiClient = axios.create({ baseURL: env.apiUrl })
 
 apiClient.interceptors.request.use((config) => {
+  // La vista compartida es pública: con skipSession nunca viaja la sesión del portal.
+  if (config.skipSession) return config
+
   const { token } = useSessionStore.getState()
   // Cerrar sesión envía el token de la sesión que termina.
   if (token && !config.headers.Authorization) config.headers.Authorization = `Bearer ${token}`

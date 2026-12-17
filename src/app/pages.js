@@ -9,6 +9,7 @@ export const LoginPage = lazy(loadLoginPage)
 export const NotFoundPage = lazy(() => import('@/app/NotFoundPage'))
 export const PanelPlaceholderPage = lazy(() => import('@/app/PanelPlaceholderPage'))
 export const SelectAffiliatePage = lazy(() => import('@/features/auth/pages/SelectAffiliatePage'))
+export const SharedViewPage = lazy(() => import('@/features/shared-view/pages/SharedViewPage'))
 
 /** Descarga el login por adelantado, para poder mostrarlo al cerrar sesión sin conexión (FR-042). */
 export function preloadLoginPage() {

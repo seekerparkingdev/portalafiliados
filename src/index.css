@@ -20,10 +20,12 @@
   --color-ink: #1a1a1a;
   --color-ink-label: #4d4d4d;
   --color-ink-muted: #6b6b6b;
+  --color-ink-note: #495564;
   --color-placeholder: #757575;
   --color-line: #e5e5e5;
   --color-line-field: #d1d5db;
   --color-step-idle: #dce2ec;
+  --color-track: #f0f2f6;
   --color-secondary: #2a7f9b;
   --color-secondary-line: #61b4ce;
   --color-dropzone: #f7f8fc;

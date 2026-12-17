@@ -1,7 +1,7 @@
 import { ApiError } from '@/lib/api-error'
+import { simulateLatency } from '@/mocks/simulate-latency'
 import { recoveryGrantSchema } from '../schemas/password-recovery.schema'
 import { clearLoginLock, findActiveAccount } from './auth.mock'
-import { simulateLatency } from './mock-state'
 
 const DEMO_CODE = '482913'
 const MAX_FAILED_ATTEMPTS = 5

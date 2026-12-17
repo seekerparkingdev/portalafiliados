@@ -2,19 +2,45 @@ import { useId, useRef } from 'react'
 
 const BLANK = ' '
 
+const VARIANTS = {
+  default: {
+    label: 'text-xs font-semibold text-ink-muted',
+    boxes: 'gap-1.5 sm:gap-3.25',
+    box: 'h-13.75 max-w-12.5 rounded-field text-22',
+    error: '',
+  },
+  centered: {
+    label: 'sr-only',
+    boxes: 'justify-center gap-2',
+    box: 'h-14.5 max-w-12 rounded-button text-2xl',
+    error: 'text-center',
+  },
+}
+
 /**
  * Código numérico con una casilla por dígito. `value` usa un espacio por cada casilla vacía, para
  * poder corregir un dígito del medio sin mover los demás.
  * @param {{
  *   label: string,
+ *   variant?: 'default' | 'centered',
  *   value: string,
  *   onChange: (value: string) => void,
  *   length?: number,
  *   error?: string,
  *   inputRef?: (element: HTMLInputElement | null) => void,
- * }} props `inputRef` recibe la primera casilla.
+ * }} props `inputRef` recibe la primera casilla. En `centered`, la etiqueta es solo para lectores de
+ * pantalla.
  */
-export function CodeField({ label, value, onChange, length = 6, error, inputRef }) {
+export function CodeField({
+  label,
+  variant = 'default',
+  value,
+  onChange,
+  length = 6,
+  error,
+  inputRef,
+}) {
+  const styles = VARIANTS[variant]
   const id = useId()
   const labelId = `${id}-label`
   const errorId = `${id}-error`
@@ -66,14 +92,14 @@ export function CodeField({ label, value, onChange, length = 6, error, inputRef 
 
   return (
     <div className="flex flex-col gap-1.5">
-      <span id={labelId} className="text-xs font-semibold text-ink-muted">
+      <span id={labelId} className={styles.label}>
         {label}
       </span>
       <div
         role="group"
         aria-labelledby={labelId}
         aria-describedby={error ? errorId : undefined}
-        className="flex gap-1.5 sm:gap-3.25"
+        className={`flex ${styles.boxes}`}
       >
         {digits.map((digit, index) => (
           <input
@@ -96,12 +122,12 @@ export function CodeField({ label, value, onChange, length = 6, error, inputRef 
               fill(index, event.clipboardData.getData('text'))
             }}
             onFocus={(event) => event.target.select()}
-            className={`h-13.75 w-full max-w-12.5 min-w-0 rounded-field border bg-white text-center text-22 font-bold text-ink focus-visible:border-action focus-visible:outline-1 focus-visible:outline-action ${error ? 'border-danger-field' : 'border-line-field'}`}
+            className={`w-full min-w-0 border bg-white text-center font-bold text-ink focus-visible:border-action focus-visible:outline-1 focus-visible:outline-action ${styles.box} ${error ? 'border-danger-field' : 'border-line-field'}`}
           />
         ))}
       </div>
       {error && (
-        <p id={errorId} role="alert" className="text-xs text-danger-field">
+        <p id={errorId} role="alert" className={`text-xs text-danger-field ${styles.error}`}>
           {error}
         </p>
       )}

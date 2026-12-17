@@ -1,6 +1,7 @@
 import { ApiError } from '@/lib/api-error'
 import { useSessionStore } from '@/lib/session-store'
-import { readMockState, simulateLatency, updateMockState } from './mock-state'
+import { simulateLatency } from '@/mocks/simulate-latency'
+import { readMockState, updateMockState } from './mock-state'
 import { userSchema } from '../schemas/auth.schema'
 
 const DEMO_PASSWORD = 'Seeker2026demo'

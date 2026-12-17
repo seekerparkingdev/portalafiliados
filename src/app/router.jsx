@@ -7,6 +7,7 @@ import {
   NotFoundPage,
   PanelPlaceholderPage,
   SelectAffiliatePage,
+  SharedViewPage,
 } from "@/app/pages";
 import { CurrentAccountMenu } from "@/app/CurrentAccountMenu";
 import { ProtectedRoute } from "@/app/ProtectedRoute";
@@ -27,6 +28,7 @@ export const router = createBrowserRouter([
       { path: "/ingresar", element: <LoginPage /> },
       { path: "/activar/:token", element: <ActivationPage /> },
       { path: "/recuperar-contrasena", element: <ForgotPasswordPage /> },
+      { path: "/r/:token", element: <SharedViewPage /> },
 
       // Privadas
       {

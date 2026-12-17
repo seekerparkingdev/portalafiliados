@@ -1,6 +1,7 @@
 import { ApiError } from '@/lib/api-error'
+import { simulateLatency } from '@/mocks/simulate-latency'
 import { createMockToken } from './auth.mock'
-import { readMockState, simulateLatency, updateMockState } from './mock-state'
+import { readMockState, updateMockState } from './mock-state'
 import { invitationSchema } from '../schemas/invitation.schema'
 
 const OCESA = { affiliateId: 'ocesa', affiliateName: 'Ocesa' }

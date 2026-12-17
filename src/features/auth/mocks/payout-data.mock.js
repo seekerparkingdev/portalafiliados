@@ -1,8 +1,8 @@
 import { env } from '@/config/env'
 import { ApiError } from '@/lib/api-error'
 import { useSessionStore } from '@/lib/session-store'
+import { simulateLatency } from '@/mocks/simulate-latency'
 import { createMockToken } from './auth.mock'
-import { simulateLatency } from './mock-state'
 import {
   argentinaPayoutDataSummarySchema,
   payoutDataSummarySchema,

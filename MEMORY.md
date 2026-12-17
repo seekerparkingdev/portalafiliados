@@ -12,7 +12,9 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
   encabezado para cambiar de afiliado y cerrar sesión, 2026-12-17). Recuperar contraseña: ya está en la
   spec (historia 6, FR-029 a FR-035) y terminada (fases 9 a 11). La regla de contraseña
   (8 + mayúsculas) ya es la misma en la activación. Activación de Argentina (FR-036 a FR-039; país por variable de
-  entorno `mx`/`ar`, un despliegue por país): terminada (fases 12 y 13); se prueba con `VITE_COUNTRY=ar`. Lo que cambia por país está en `payout-country.js`. Variantes por rol de la activación (FR-018, FR-019, FR-044 a FR-046; Figma 8185:56091): terminadas (fases 17 y 18, 2026-12-17); se prueban con `demo-lectura`, `demo-datos-cargados` y `demo-datos-simultaneos`. La vista compartida con PIN (5.x) va en spec aparte.
+  entorno `mx`/`ar`, un despliegue por país): terminada (fases 12 y 13); se prueba con `VITE_COUNTRY=ar`. Lo que cambia por país está en `payout-country.js`. Variantes por rol de la activación (FR-018, FR-019, FR-044 a FR-046; Figma 8185:56091): terminadas (fases 17 y 18, 2026-12-17); se prueban con `demo-lectura`, `demo-datos-cargados` y `demo-datos-simultaneos`.
+- Feature 002 (`specs/002-shared-results-view`), vista compartida con PIN (5.x): las 34 tareas están hechas
+  (2026-12-17): resultados, PIN, bloqueo y link no disponible; se prueban en `/r/demo-publico` y `/r/demo-pin` (PIN `482913`). La velocidad (SC-001) se mide con 4G normal: 2,5 s. Antes de publicar: API real, `X-Robots-Tag` y compresión en el servidor. Es la feature activa. El stash "Vista compartida (spec 002)" es una versión anterior: no usar `git stash pop`.
 - Repo con remoto en GitHub (`origin`, rama `master`).
 
 ## Decisiones (y por qué)
@@ -45,6 +47,8 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - `VITE_USE_MOCKS=true` en `.env` o `.env.local` mete los mocks en `npm run build`: usar
   `.env.development.local`, que solo aplica a `npm run dev`.
 - TanStack Query pausa los pedidos sin conexión: `networkMode: 'always'` en `query-client.js`.
+- Las funciones que no son componentes no van en `components/`: si sirven a varias features, en `src/utils/`
+  (p. ej. `results-format.js`). `payout-country.js` y `profile-name.js` de `auth` siguen ahí, sin decidir.
 - React Hook Form: `setFocus` no funciona después de `reset()`; usar `setValue`.
 - La constitución la define el usuario; no proponer principios por cuenta propia.
 - No suponer el alcance a partir de una sola pantalla: al principio se asumió "solo lectura"
@@ -53,5 +57,5 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 ## Próximos pasos
 
 - `/speckit-specify` por feature (4.2 panel, 4.3 links, 4.7
-  eventos, 4.4 ventas, 4.5 pagos, 4.6 cuenta, 5.x vista compartida).
+  eventos, 4.4 ventas, 4.5 pagos, 4.6 cuenta).
 - Elegir test runner (probablemente Vitest + Testing Library).

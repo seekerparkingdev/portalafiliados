@@ -1,5 +1,4 @@
 const STORAGE_KEY = 'seeker-partners:mocks'
-const LATENCY_MS = 600
 
 /**
  * Estado que debe sobrevivir a una recarga. Nunca guarda contraseñas, enlaces, RFC ni CLABE.
@@ -24,9 +23,4 @@ export function readMockState() {
 /** @param {Partial<MockState>} changes */
 export function updateMockState(changes) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...readMockState(), ...changes }))
-}
-
-/** Simula la demora de la red. */
-export function simulateLatency() {
-  return new Promise((resolve) => setTimeout(resolve, LATENCY_MS))
 }
