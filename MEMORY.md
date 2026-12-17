@@ -14,7 +14,9 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
   (8 + mayúsculas) ya es la misma en la activación. Activación de Argentina (FR-036 a FR-039; país por variable de
   entorno `mx`/`ar`, un despliegue por país): terminada (fases 12 y 13); se prueba con `VITE_COUNTRY=ar`. Lo que cambia por país está en `payout-country.js`. Variantes por rol de la activación (FR-018, FR-019, FR-044 a FR-046; Figma 8185:56091): terminadas (fases 17 y 18, 2026-12-17); se prueban con `demo-lectura`, `demo-datos-cargados` y `demo-datos-simultaneos`.
 - Feature 002 (`specs/002-shared-results-view`), vista compartida con PIN (5.x): las 34 tareas están hechas
-  (2026-12-17): resultados, PIN, bloqueo y link no disponible; se prueban en `/r/demo-publico` y `/r/demo-pin` (PIN `482913`). La velocidad (SC-001) se mide con 4G normal: 2,5 s. Antes de publicar: API real, `X-Robots-Tag` y compresión en el servidor. Es la feature activa. El stash "Vista compartida (spec 002)" es una versión anterior: no usar `git stash pop`.
+  (2026-12-17): resultados, PIN, bloqueo y link no disponible; se prueban en `/r/demo-publico` y `/r/demo-pin` (PIN `482913`). La velocidad (SC-001) se mide con 4G normal: 2,5 s. Antes de publicar: API real, `X-Robots-Tag` y compresión en el servidor. El stash "Vista compartida (spec 002)" es una versión anterior: no usar `git stash pop`.
+- Feature 003 (`specs/003-affiliate-dashboard`), Mi panel (4.2 y 4.6) con la navegación del portal: spec escrita
+  (2026-12-17), sin aclaraciones pendientes, plan con agregados aprobados y 22 de 49 tareas hechas (fases 1 a 3: resultados de la semana). Sigue la fase 4. Se prueba con `panel@seeker.test` (un afiliado por caso). Primera carga con 4G: 2,5 s de 3 s. Es la feature activa.
 - Repo con remoto en GitHub (`origin`, rama `master`).
 
 ## Decisiones (y por qué)

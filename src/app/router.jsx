@@ -2,13 +2,14 @@ import { Suspense } from "react";
 import { createBrowserRouter, Navigate, Outlet } from "react-router";
 import {
   ActivationPage,
+  DashboardPage,
   ForgotPasswordPage,
   LoginPage,
   NotFoundPage,
-  PanelPlaceholderPage,
   SelectAffiliatePage,
   SharedViewPage,
 } from "@/app/pages";
+import { AffiliateAccessGate } from "@/app/AffiliateAccessGate";
 import { CurrentAccountMenu } from "@/app/CurrentAccountMenu";
 import { ProtectedRoute } from "@/app/ProtectedRoute";
 import { Spinner } from "@/components/Spinner";
@@ -38,7 +39,10 @@ export const router = createBrowserRouter([
             element: <DashboardLayout accountMenu={<CurrentAccountMenu />} />,
             children: [
               { path: "/elegir-afiliado", element: <SelectAffiliatePage /> },
-              { path: "/panel", element: <PanelPlaceholderPage /> },
+              {
+                element: <AffiliateAccessGate />,
+                children: [{ path: "/panel", element: <DashboardPage /> }],
+              },
             ],
           },
         ],

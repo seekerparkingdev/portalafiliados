@@ -1,5 +1,5 @@
+import { useNow } from '@/hooks/useNow'
 import { formatPeriod, formatUpdatedAt, getCountryName } from '@/utils/results-format'
-import { useNow } from '../hooks/useNow'
 import { ResultsBreakdown } from './ResultsBreakdown'
 import { ResultsKpis } from './ResultsKpis'
 

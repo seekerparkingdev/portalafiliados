@@ -1,6 +1,8 @@
 import { ApiError } from '@/lib/api-error'
 import { useSessionStore } from '@/lib/session-store'
+import { createMockMembership, PANEL_AFFILIATE_IDS } from '@/mocks/affiliates'
 import { simulateLatency } from '@/mocks/simulate-latency'
+import { hasLostAccess } from './affiliate-access.mock'
 import { readMockState, updateMockState } from './mock-state'
 import { userSchema } from '../schemas/auth.schema'
 
@@ -9,9 +11,6 @@ const TOKEN_PREFIX = 'mock-session:'
 const MAX_FAILED_ATTEMPTS = 5
 const LOCK_MS = 15 * 60 * 1000
 
-const OCESA = { affiliateId: 'ocesa', affiliateName: 'Ocesa' }
-const LIVERPOOL = { affiliateId: 'liverpool', affiliateName: 'Liverpool' }
-
 // `failsWith` fuerza un error; `isLocked` simula una cuenta siempre bloqueada; `invitation` impide ingresar hasta activar la cuenta.
 const ACCOUNTS = [
   {
@@ -19,7 +18,7 @@ const ACCOUNTS = [
       id: 'ana',
       name: 'Ana Torres',
       email: 'ana.torres@ocesa.com.mx',
-      memberships: [{ ...OCESA, role: 'admin' }],
+      memberships: [createMockMembership('ocesa', 'admin')],
     },
   },
   {
@@ -28,9 +27,18 @@ const ACCOUNTS = [
       name: 'Vera Ríos',
       email: 'varios@seeker.test',
       memberships: [
-        { ...OCESA, role: 'admin' },
-        { ...LIVERPOOL, role: 'viewer' },
+        createMockMembership('ocesa', 'admin'),
+        createMockMembership('liverpool', 'viewer'),
       ],
+    },
+  },
+  {
+    // Un afiliado por caso del panel: specs/003-affiliate-dashboard/quickstart.md.
+    user: {
+      id: 'panel',
+      name: 'Ana Torres',
+      email: 'panel@seeker.test',
+      memberships: PANEL_AFFILIATE_IDS.map((id) => createMockMembership(id, 'admin')),
     },
   },
   {
@@ -41,7 +49,7 @@ const ACCOUNTS = [
       id: 'bloqueado',
       name: 'Beto Luna',
       email: 'bloqueado@seeker.test',
-      memberships: [{ ...OCESA, role: 'viewer' }],
+      memberships: [createMockMembership('ocesa', 'viewer')],
     },
     isLocked: true,
   },
@@ -50,7 +58,7 @@ const ACCOUNTS = [
       id: 'sinconexion',
       name: 'Sol Cano',
       email: 'sinconexion@seeker.test',
-      memberships: [{ ...OCESA, role: 'viewer' }],
+      memberships: [createMockMembership('ocesa', 'viewer')],
     },
     failsWith: { code: 'NETWORK_ERROR' },
   },
@@ -59,7 +67,7 @@ const ACCOUNTS = [
       id: 'cuenta',
       name: 'Carla Paz',
       email: 'cuenta@seeker.test',
-      memberships: [{ ...OCESA, role: 'finance' }],
+      memberships: [createMockMembership('ocesa', 'finance')],
     },
   },
   {
@@ -67,7 +75,7 @@ const ACCOUNTS = [
       id: 'nueva',
       name: 'Noelia Vega',
       email: 'nueva@ocesa.test',
-      memberships: [{ ...OCESA, role: 'admin' }],
+      memberships: [createMockMembership('ocesa', 'admin')],
     },
     invitation: 'vigente',
   },
@@ -76,7 +84,7 @@ const ACCOUNTS = [
       id: 'lectura',
       name: 'Leo Sosa',
       email: 'lectura@ocesa.test',
-      memberships: [{ ...OCESA, role: 'viewer' }],
+      memberships: [createMockMembership('ocesa', 'viewer')],
     },
     invitation: 'lectura',
   },
@@ -85,7 +93,7 @@ const ACCOUNTS = [
       id: 'finanzas',
       name: 'Fabián Ríos',
       email: 'finanzas@ocesa.test',
-      memberships: [{ ...OCESA, role: 'finance' }],
+      memberships: [createMockMembership('ocesa', 'finance')],
     },
     invitation: 'datos-cargados',
   },
@@ -94,7 +102,7 @@ const ACCOUNTS = [
       id: 'simultanea',
       name: 'Sara Díaz',
       email: 'simultanea@ocesa.test',
-      memberships: [{ ...OCESA, role: 'admin' }],
+      memberships: [createMockMembership('ocesa', 'admin')],
     },
     invitation: 'datos-simultaneos',
   },
@@ -196,5 +204,8 @@ export async function getMe() {
     throw new ApiError({ code: 'UNAUTHENTICATED', status: 401 })
   }
 
-  return userSchema.parse(account.user)
+  return userSchema.parse({
+    ...account.user,
+    memberships: account.user.memberships.filter(({ affiliateId }) => !hasLostAccess(affiliateId)),
+  })
 }

@@ -54,6 +54,30 @@ function getDateParts(date, { locale, month }) {
   }
 }
 
+/**
+ * @param {number} value 0.09 es 9 %.
+ * @param {Country} country
+ */
+export const formatPercent = (value, country) =>
+  new Intl.NumberFormat(COUNTRIES[country].locale, {
+    style: 'percent',
+    maximumFractionDigits: 1,
+  }).format(value)
+
+/**
+ * Variación con signo: "+12%", "−3%".
+ * @param {number} value 0.12 es +12 %.
+ * @param {Country} country
+ */
+export const formatChange = (value, country) =>
+  new Intl.NumberFormat(COUNTRIES[country].locale, {
+    style: 'percent',
+    maximumFractionDigits: 1,
+    signDisplay: 'exceptZero',
+  })
+    .format(value)
+    .replace('-', '−')
+
 /** @param {string} text */
 const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1)
 
@@ -89,4 +113,80 @@ export function formatUpdatedAt(updatedAt, now) {
 
   const days = Math.floor(elapsed / DAY_MS)
   return `actualizado hace ${days} ${days === 1 ? 'día' : 'días'}`
+}
+
+/**
+ * "17 ago".
+ * @param {string} date
+ * @param {Country} country
+ */
+export function formatDay(date, country) {
+  const { day, month } = getDateParts(date, { locale: COUNTRIES[country].locale, month: 'short' })
+  return `${day} ${month}`
+}
+
+/**
+ * Número de semana ISO: "S34".
+ * @param {string} date
+ */
+export function formatWeekNumber(date) {
+  const thursday = new Date(`${date}T00:00:00Z`)
+  // La semana pertenece al año de su jueves.
+  thursday.setUTCDate(thursday.getUTCDate() + 4 - (thursday.getUTCDay() || 7))
+  const yearStart = Date.UTC(thursday.getUTCFullYear(), 0, 1)
+  return `S${Math.ceil(((thursday.getTime() - yearStart) / DAY_MS + 1) / 7)}`
+}
+
+/**
+ * "Ago".
+ * @param {string} date
+ * @param {Country} country
+ */
+export const formatShortMonth = (date, country) =>
+  capitalize(getDateParts(date, { locale: COUNTRIES[country].locale, month: 'short' }).month)
+
+/**
+ * "Agosto 2026".
+ * @param {string} date
+ * @param {Country} country
+ */
+export function formatMonthAndYear(date, country) {
+  const { month, year } = getDateParts(date, { locale: COUNTRIES[country].locale, month: 'long' })
+  return `${capitalize(month)} ${year}`
+}
+
+/**
+ * "noviembre".
+ * @param {string} yearMonth AAAA-MM
+ * @param {Country} country
+ */
+export const formatMonthName = (yearMonth, country) =>
+  getDateParts(`${yearMonth}-01`, { locale: COUNTRIES[country].locale, month: 'long' }).month
+
+/**
+ * "8 nov", "24–26 oct" o "30 oct – 2 nov".
+ * @param {{ from: string, to: string }} dates
+ * @param {Country} country
+ */
+export function formatEventDates({ from, to }, country) {
+  if (from === to) return formatDay(from, country)
+  // Mismo año y mes: AAAA-MM.
+  if (from.slice(0, 7) === to.slice(0, 7)) {
+    return `${Number(from.slice(8))}–${formatDay(to, country)}`
+  }
+  return `${formatDay(from, country)} – ${formatDay(to, country)}`
+}
+
+/**
+ * "17 dic 2026", "14 – 17 dic 2026" o "30 nov – 17 dic 2026".
+ * @param {{ from: string, to: string }} dates
+ * @param {Country} country
+ */
+export function formatDateRange({ from, to }, country) {
+  const end = `${formatDay(to, country)} ${to.slice(0, 4)}`
+  if (from === to) return end
+  if (from.slice(0, 7) === to.slice(0, 7)) return `${Number(from.slice(8))} – ${end}`
+
+  const startYear = from.slice(0, 4) === to.slice(0, 4) ? '' : ` ${from.slice(0, 4)}`
+  return `${formatDay(from, country)}${startYear} – ${end}`
 }

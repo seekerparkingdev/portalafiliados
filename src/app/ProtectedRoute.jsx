@@ -1,9 +1,10 @@
 import { useEffect } from 'react'
 import { Navigate, Outlet, useMatch } from 'react-router'
-import { preloadLoginPage } from '@/app/pages'
+import { preloadDashboardPage, preloadLoginPage } from '@/app/pages'
 import { Button } from '@/components/Button'
 import { Spinner } from '@/components/Spinner'
 import { StatusCard } from '@/components/StatusCard'
+import { useAffiliateAccess } from '@/features/auth/hooks/useAffiliateAccess'
 import { useMe } from '@/features/auth/hooks/useMe'
 import { CenteredLayout } from '@/layouts/CenteredLayout'
 import { useSessionStore } from '@/lib/session-store'
@@ -28,6 +29,8 @@ export function ProtectedRoute() {
   const selectedAffiliateId = useSessionStore((state) => state.selectedAffiliateId)
   const selectAffiliate = useSessionStore((state) => state.selectAffiliate)
   const me = useMe()
+  // Se pide a la vez que la persona; la usa AffiliateAccessGate.
+  useAffiliateAccess()
   const isOnSelector = Boolean(useMatch(SELECTOR_PATH))
 
   const affiliateId = resolveAffiliateId(me.data?.memberships ?? [], selectedAffiliateId)
@@ -39,7 +42,9 @@ export function ProtectedRoute() {
   }, [mustUpdateAffiliate, affiliateId, selectAffiliate])
 
   useEffect(() => {
-    if (hasSession) preloadLoginPage()
+    if (!hasSession) return
+    preloadDashboardPage()
+    preloadLoginPage()
   }, [hasSession])
 
   if (!hasSession) return <Navigate to="/ingresar" replace />
