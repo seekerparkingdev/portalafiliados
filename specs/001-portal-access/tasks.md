@@ -4,7 +4,7 @@
 
 **Requisitos previos**: [plan.md](./plan.md), [spec.md](./spec.md), [research.md](./research.md), [data-model.md](./data-model.md), [contracts/](./contracts/), [quickstart.md](./quickstart.md)
 
-**Pruebas**: no hay tareas de pruebas automáticas, porque la spec no las pide y el proyecto no tiene test runner. Cada fase se valida a mano con los escenarios (E1 a E51) de `quickstart.md`.
+**Pruebas**: no hay tareas de pruebas automáticas, porque la spec no las pide y el proyecto no tiene test runner. Cada fase se valida a mano con los escenarios (E1 a E57) de `quickstart.md`.
 
 ## Formato: `[ID] [P?] [Historia?] Descripción`
 
@@ -263,7 +263,7 @@ Fase 1 ─► Fase 2 ─► US1 ─┬─► US2 ─► US5
 
 Fase 9 ─► US6 ─► Cierre de la historia 6
 
-US2 ─► Fase 12 (Argentina) ─► Fase 13
+US2 ─► Fase 12 (Argentina) ─► Fase 13 ─► Fase 17 (variantes por rol) ─► Fase 18
 ```
 
 - **US1**: solo necesita la base.
@@ -272,6 +272,7 @@ US2 ─► Fase 12 (Argentina) ─► Fase 13
 - **US5**: completa la página de activación de US2.
 - **Fase 9 y US6**: dependen de US1 y US2, ya hechas, y no de la fase 5.
 - **Fase 12**: amplía US2, ya hecha, y tampoco depende de la fase 5.
+- **Fase 17**: amplía US2 en los dos países, así que va después de la fase 12.
 
 `router.jsx`, `LoginForm.jsx` y `ActivationPage.jsx` se tocan en más de una historia: si trabajan varias personas, conviene coordinar esos archivos.
 
@@ -285,6 +286,7 @@ US2 ─► Fase 12 (Argentina) ─► Fase 13
 - **Fase 9**: T068, T071, T073 y T074.
 - **US6**: T076, T081, T082, T083 y T087; T084 después de T076.
 - **Fase 12**: T094 junto con T095; después de T097, T098, T099 y T100.
+- **Fase 17**: T111 a T115; después T116 y T117.
 
 ## Estrategia
 
@@ -295,14 +297,7 @@ US2 ─► Fase 12 (Argentina) ─► Fase 13
 5. **Quinta entrega**: fases 9 a 11, ya hechas.
 6. **Sexta entrega**: fases 12 y 13, ya hechas.
 7. **Séptima entrega**: fases 5 y 14, ya hechas.
-
-## Fuera de estas tareas: esperan diseño
-
-| Pantalla | Se reemplaza |
-|----------|--------------|
-| Activación sin paso 2 | El aviso en `ActivationPage.jsx` |
-
-Cuando llegue un diseño: actualizar la spec y agregar las tareas con `/speckit-converge`.
+8. **Octava entrega**: fases 17 y 18, ya hechas. Con ella, todas las personas invitadas pueden activar su cuenta.
 
 ## Fase 15: Convergencia
 
@@ -311,3 +306,30 @@ Cuando llegue un diseño: actualizar la spec y agregar las tareas con `/speckit-
 ## Fase 16: Convergencia
 
 - [x] T110 Avanzar a la casilla siguiente en `src/components/CodeField.jsx` también cuando se escribe el mismo dígito que ya tenía la casilla, para que reescribir un código sobre otro (p. ej. `482999` sobre `482913`) deje el código escrito, y sumar el caso a E24 en `specs/001-portal-access/quickstart.md`, según FR-031 (partial)
+
+## Fase 17: Historia 2, variantes por rol de la activación (Prioridad: P1)
+
+**Objetivo**: que Lectura, y Admin o Finanzas de un afiliado con datos ya cargados, activen su cuenta en dos pasos; y que "Listo" explique qué pasó con los datos para cobrar.
+
+**Prueba independiente**: E12, E21 y E52 a E57.
+
+- [x] T111 [P] [US2] Actualizar las cuentas de `src/features/auth/mocks/auth.mock.js`: `lectura@ocesa.test` pasa a la invitación `lectura`; agregar `finanzas@ocesa.test` (Ocesa, `finance`, invitación `datos-cargados`) y `simultanea@ocesa.test` (Ocesa, `admin`, invitación `datos-simultaneos`, id `simultanea`). Las tres ingresan solo después de activarse (FR-026)
+- [x] T112 [P] [US2] Actualizar los enlaces de `src/features/auth/mocks/invitations.mock.js`, con los mismos identificadores que T111: `demo-sin-paso-2` pasa a llamarse `demo-lectura`; agregar `demo-datos-cargados` (`requiresPayoutData: false`) y `demo-datos-simultaneos` (`requiresPayoutData: true`) (FR-026)
+- [x] T113 [P] [US2] Simular en `src/features/auth/mocks/payout-data.mock.js` el rechazo `PAYOUT_DATA_EXISTS` (409), sin devolver datos, cuando la sesión es la de `simultanea`, y `NETWORK_ERROR` cuando el navegador no tiene conexión (FR-046, FR-026, D24)
+- [x] T114 [P] [US2] Agregar en `src/features/auth/components/ActivationLayout.jsx` la bienvenida de Lectura: "Desde tu panel vas a ver las ventas de estacionamiento de tus eventos y tu comisión." y la lista sin "Facturación y pagos en un solo lugar". La habitual no cambia (FR-044)
+- [x] T115 [P] [US2] Reemplazar en `src/features/auth/components/DoneStep.jsx` la tarjeta de pendientes por los casos de la tabla «Qué muestra "Listo"» de `data-model.md` (D23). Guardados: sin cambios. Pendientes: aviso con la primera frase en negrita, "Ir a mi panel" y "Cargar datos ahora", apilados por debajo de 640 px, iguales en los dos países. Ya cargados por otra persona: su aviso y solo "Ir a mi panel". Sin paso 2: solo el texto y el botón, con "Tenés acceso de solo lectura." para Lectura. Separaciones de los nodos `8185:56092` y `8216:1188` (FR-018, FR-019, FR-044 a FR-046)
+- [x] T116 [US2] Conectar las variantes en `src/features/auth/pages/ActivationPage.jsx` (FR-011, FR-019, FR-045, FR-046; depende de T113, T114 y T115):
+  - Tres pasos solo si `requiresPayoutData` es `true` y el rol es Admin o Finanzas; si no, "1. Contraseña" y "2. Listo", y del paso 1 se pasa directo a "Listo". Quitar el aviso provisional (FR-011, FR-019, D22)
+  - Con `PAYOUT_DATA_EXISTS`, pasar a "Listo" con su aviso, sin mostrar un error en el formulario (FR-046)
+  - "Cargar datos ahora" vuelve al paso 2 con el formulario vacío, sin el error de un intento anterior y con el foco en el título (FR-045, FR-024)
+- [x] T117 [US2] Borrar `src/components/PendingDesignNotice.jsx`, que queda sin uso (aprobado el 2026-12-17; FR-019; depende de T116)
+
+**Punto de control**: ningún enlace vigente muestra un aviso provisional, y las cuatro formas de terminar la activación llegan al panel.
+
+---
+
+## Fase 18: Cierre de las variantes por rol
+
+- [x] T118 Recorrer E8 a E21 y E52 a E57 de `specs/001-portal-access/quickstart.md` en México, y E21, E35 a E38, E52 y E55 con `VITE_COUNTRY=ar`. Comprobar además que Lectura no ve el paso 2 aunque la invitación llegue con `requiresPayoutData: true`
+- [x] T119 [P] Revisar las variantes de `src/features/auth/pages/ActivationPage.jsx` en 320, 390, 768, 1024 y 1440 px, solo con teclado, y compararlas con los nodos `8185:56092` y `8216:1188` de Figma (FR-022 a FR-024)
+- [x] T120 Ejecutar `npm run lint` y `npm run build` con cada país, revisar las "Puertas de calidad" de `.specify/memory/constitution.md` y actualizar el estado en `specs/001-portal-access/spec.md`, `specs/001-portal-access/plan.md` y `MEMORY.md` (depende de T118 y T119)

@@ -18,39 +18,80 @@ function PayoutSummary({ summary }) {
   )
 }
 
+/** @param {{ className?: string }} props */
+function PanelLink({ className }) {
+  return (
+    <Button as={Link} to="/panel" size="lg" className={className}>
+      Ir a mi panel
+    </Button>
+  )
+}
+
 /**
- * Paso 3: cuenta lista. Sin `summary`, los datos para cobrar quedaron pendientes.
- * @param {{
- *   summary: import('../schemas/payout-data.schema').AnyPayoutDataSummary | null,
- *   headingRef?: import('react').Ref<HTMLHeadingElement>,
- * }} props
+ * Qué pasó con los datos para cobrar. `notRequired`: a esta persona no se le pidieron.
+ * @typedef {'saved' | 'pending' | 'alreadyLoaded' | 'notRequired'} PayoutStatus
  */
-export function DoneStep({ summary, headingRef }) {
+
+/**
+ * Último paso: cuenta lista.
+ * @param {{
+ *   payoutStatus: PayoutStatus,
+ *   summary?: import('../schemas/payout-data.schema').AnyPayoutDataSummary | null,
+ *   isReadOnly?: boolean,
+ *   onLoadPayoutData: () => void,
+ *   headingRef?: import('react').Ref<HTMLHeadingElement>,
+ * }} props `summary` llega solo con `saved`.
+ */
+export function DoneStep({ payoutStatus, summary, isReadOnly = false, onLoadPayoutData, headingRef }) {
+  const details = {
+    saved: ' Esto es lo que quedó guardado.',
+    notRequired: isReadOnly ? ' Tenés acceso de solo lectura.' : '',
+  }
+
   return (
     <>
       <StepHeading
         ref={headingRef}
         title="Tu cuenta está lista"
-        description={
-          summary
-            ? 'Ya podés entrar a tu panel. Esto es lo que quedó guardado.'
-            : 'Ya podés entrar a tu panel.'
-        }
+        description={`Ya podés entrar a tu panel.${details[payoutStatus] ?? ''}`}
       />
-      <section className="flex flex-col gap-4 lg:mt-4 rounded-card border border-line bg-white p-5">
-        <h3 className="text-base leading-tight font-bold">Datos para cobrar</h3>
-        {summary ? (
-          <PayoutSummary summary={summary} />
-        ) : (
-          <p className="text-sm text-ink-muted">
-            Están pendientes. Podés completarlos cuando quieras desde Pagos.
-          </p>
-        )}
-      </section>
-      {summary && <Alert variant="warning">{payoutCountry.reviewNotice}</Alert>}
-      <Button as={Link} to="/panel" size="lg" className={payoutCountry.doneActionClass}>
-        Ir a mi panel
-      </Button>
+      {payoutStatus === 'saved' && (
+        <>
+          <section className="flex flex-col gap-4 lg:mt-4 rounded-card border border-line bg-white p-5">
+            <h3 className="text-base leading-tight font-bold">Datos para cobrar</h3>
+            <PayoutSummary summary={summary} />
+          </section>
+          <Alert variant="warning">{payoutCountry.reviewNotice}</Alert>
+          <PanelLink className={payoutCountry.doneActionClass} />
+        </>
+      )}
+      {payoutStatus === 'pending' && (
+        <>
+          <div className="lg:mt-5">
+            <Alert variant="warning">
+              <strong>Los datos para cobrar quedan pendientes de carga.</strong> Podés cargarlos más
+              adelante, pero hasta entonces no vas a poder subir facturas ni cobrar.
+            </Alert>
+          </div>
+          <div className="flex flex-col gap-2.5 sm:flex-row lg:mt-3.5">
+            <PanelLink className="sm:flex-1" />
+            <Button size="lg" variant="secondary" onClick={onLoadPayoutData}>
+              Cargar datos ahora
+            </Button>
+          </div>
+        </>
+      )}
+      {payoutStatus === 'alreadyLoaded' && (
+        <>
+          <div className="lg:mt-5">
+            <Alert variant="warning">
+              Tu afiliado ya tenía cargados los datos para cobrar. No guardamos los que escribiste.
+            </Alert>
+          </div>
+          <PanelLink className="lg:mt-3.5" />
+        </>
+      )}
+      {payoutStatus === 'notRequired' && <PanelLink className="lg:mt-6" />}
     </>
   )
 }

@@ -25,7 +25,7 @@ La interfaz decide el texto según `code`, no muestra `message`.
 | Pedir código de recuperación, o reenviarlo | `POST /auth/password-recovery` | `email` | vacío, exista o no la cuenta | |
 | Verificar código | `POST /auth/password-recovery/verify` | `email`, `code` | `resetToken` | `RECOVERY_CODE_INVALID` (400), `RECOVERY_CODE_EXPIRED` (410) |
 | Cambiar contraseña | `POST /auth/password-recovery/reset` | `resetToken`, `password` | vacío | `RECOVERY_CODE_EXPIRED` (410), `VALIDATION_ERROR` (422) |
-| Guardar datos para cobrar | `POST /affiliates/:affiliateId/payout-data` | formulario con archivo | `PayoutDataSummary` | `VALIDATION_ERROR` (422) |
+| Guardar datos para cobrar | `POST /affiliates/:affiliateId/payout-data` | formulario con archivo | `PayoutDataSummary` | `VALIDATION_ERROR` (422), `PAYOUT_DATA_EXISTS` (409) |
 
 Los campos del formulario y de `PayoutDataSummary` dependen del país: ver "Paso 2" en [data-model.md](../data-model.md). La operación es la misma.
 
@@ -41,6 +41,7 @@ Cualquier operación puede fallar con `NETWORK_ERROR`, que muestra la opción de
 | `RECOVERY_CODE_EXPIRED` | "El código venció. Pedí uno nuevo." |
 | `NETWORK_ERROR` y desconocidos | "No pudimos conectarnos. Probá de nuevo." |
 | `VALIDATION_ERROR` | "Revisá los datos e intentá de nuevo." |
+| `PAYOUT_DATA_EXISTS` | No es un error para la persona: pasa a "Listo" con "Tu afiliado ya tenía cargados los datos para cobrar. No guardamos los que escribiste." |
 
 ## Preguntas para el backend
 
@@ -60,3 +61,5 @@ Cualquier operación puede fallar con `NETWORK_ERROR`, que muestra la opción de
 14. Para Argentina, ¿los datos se llaman `vatCondition` y `cbu`, y qué códigos usa la condición frente al IVA?
 15. ¿El backend comprueba los dígitos verificadores de CUIT, CBU / CVU, RFC y CLABE, y con qué error responde?
 16. ¿Cuánto dura una sesión en el servidor? Si el aviso de cierre no llega, sigue siendo válida hasta que venza.
+17. Si otra persona del afiliado ya cargó los datos para cobrar, ¿el segundo guardado se rechaza con `PAYOUT_DATA_EXISTS`, sin devolver los datos existentes? ¿Y si los dos se envían a la vez?
+18. ¿El servidor rechaza que una persona con rol Lectura guarde datos para cobrar, aunque el portal no se lo ofrezca?

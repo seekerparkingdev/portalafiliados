@@ -31,8 +31,8 @@ const INVITATIONS = {
       requiresPayoutData: false,
     },
   },
-  'demo-sin-paso-2': {
-    scenario: 'sin-paso-2',
+  'demo-lectura': {
+    scenario: 'lectura',
     userId: 'lectura',
     invitation: {
       status: 'valid',
@@ -41,6 +41,31 @@ const INVITATIONS = {
       role: 'viewer',
       hasSeekerAccount: false,
       requiresPayoutData: false,
+    },
+  },
+  'demo-datos-cargados': {
+    scenario: 'datos-cargados',
+    userId: 'finanzas',
+    invitation: {
+      status: 'valid',
+      ...OCESA,
+      email: 'finanzas@ocesa.test',
+      role: 'finance',
+      hasSeekerAccount: false,
+      requiresPayoutData: false,
+    },
+  },
+  // Al guardar los datos para cobrar, otra persona ya los cargó: ver payout-data.mock.js.
+  'demo-datos-simultaneos': {
+    scenario: 'datos-simultaneos',
+    userId: 'simultanea',
+    invitation: {
+      status: 'valid',
+      ...OCESA,
+      email: 'simultanea@ocesa.test',
+      role: 'admin',
+      hasSeekerAccount: false,
+      requiresPayoutData: true,
     },
   },
   'demo-vencido': { scenario: 'vencido', invitation: { status: 'expired' } },

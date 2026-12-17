@@ -32,4 +32,4 @@
 ## Notas
 
 - Los ítems sin marcar requieren actualizar la spec antes de `/speckit-clarify` o `/speckit-plan`
-- Diseño pendiente de entrega: activación sin paso 2. El de recuperar contraseña llegó el 2026-12-16 y el del selector, el 2026-12-17. No bloquea `/speckit-plan`.
+- No quedan diseños pendientes de entrega: el de recuperar contraseña llegó el 2026-12-16; el del selector y el de las variantes por rol de la activación, el 2026-12-17.

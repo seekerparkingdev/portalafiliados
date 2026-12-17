@@ -1,16 +1,34 @@
 import { Logo } from '@/components/Logo'
 
-const BENEFITS = [
+const READ_ONLY_BENEFITS = [
   'Ventas en tiempo real por venue y evento',
   'Links listos para compartir',
-  'Facturación y pagos en un solo lugar',
 ]
+
+const WELCOME = {
+  full: {
+    description:
+      'Desde tu panel vas a ver las ventas de estacionamiento de tus eventos, tu comisión y tus pagos.',
+    benefits: [...READ_ONLY_BENEFITS, 'Facturación y pagos en un solo lugar'],
+  },
+  readOnly: {
+    description:
+      'Desde tu panel vas a ver las ventas de estacionamiento de tus eventos y tu comisión.',
+    benefits: READ_ONLY_BENEFITS,
+  },
+}
 
 /**
  * Bienvenida y formulario: dos paneles desde 1024 px y encabezado compacto por debajo.
- * @param {{ affiliateName: string, children: import('react').ReactNode }} props
+ * @param {{
+ *   affiliateName: string,
+ *   isReadOnly?: boolean,
+ *   children: import('react').ReactNode,
+ * }} props `isReadOnly`: rol Lectura, que no ve facturación ni pagos.
  */
-export function ActivationLayout({ affiliateName, children }) {
+export function ActivationLayout({ affiliateName, isReadOnly = false, children }) {
+  const { description, benefits } = isReadOnly ? WELCOME.readOnly : WELCOME.full
+
   return (
     <div className="flex min-h-svh flex-col lg:flex-row">
       <header className="flex flex-col gap-4 bg-brand px-4 py-6 text-white sm:px-8 lg:w-11/25 lg:p-12">
@@ -20,11 +38,10 @@ export function ActivationLayout({ affiliateName, children }) {
             Te damos la bienvenida, {affiliateName}
           </h1>
           <p className="text-15 text-brand-soft lg:text-17 lg:leading-6">
-            Desde tu panel vas a ver las ventas de estacionamiento de tus eventos, tu comisión y tus
-            pagos.
+            {description}
           </p>
           <ul className="hidden flex-col gap-3 pt-2 text-15 leading-tight text-brand-soft lg:flex">
-            {BENEFITS.map((benefit) => (
+            {benefits.map((benefit) => (
               <li key={benefit}>{benefit}</li>
             ))}
           </ul>

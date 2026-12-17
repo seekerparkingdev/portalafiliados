@@ -77,7 +77,25 @@ const ACCOUNTS = [
       email: 'lectura@ocesa.test',
       memberships: [{ ...OCESA, role: 'viewer' }],
     },
-    invitation: 'sin-paso-2',
+    invitation: 'lectura',
+  },
+  {
+    user: {
+      id: 'finanzas',
+      name: 'Fabián Ríos',
+      email: 'finanzas@ocesa.test',
+      memberships: [{ ...OCESA, role: 'finance' }],
+    },
+    invitation: 'datos-cargados',
+  },
+  {
+    user: {
+      id: 'simultanea',
+      name: 'Sara Díaz',
+      email: 'simultanea@ocesa.test',
+      memberships: [{ ...OCESA, role: 'admin' }],
+    },
+    invitation: 'datos-simultaneos',
   },
 ]
 

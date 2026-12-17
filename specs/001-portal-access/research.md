@@ -159,3 +159,23 @@ Tomados de Figma y definidos como tokens en `src/index.css`.
 - **Motivo**: esperar al servidor dejaba la sesión abierta si la red se colgaba, y una pestaña desactualizada podía volver a guardar una sesión ya cerrada (FR-042, FR-043).
 - **Un 401 atrasado**: solo cierra la sesión si el pedido llevaba el token actual.
 - **Límite**: si el aviso no llega, el token sigue siendo válido en el servidor hasta que venza.
+
+## D22. Pasos según la invitación
+
+- **Decisión**: hay tres pasos solo si `requiresPayoutData` es `true` y el rol es Admin o Finanzas; en los demás casos, dos. El rol define además los textos: Admin y Finanzas con dos pasos no ven los de Lectura.
+- **Motivo**: el backend es quien sabe si el afiliado ya tiene datos para cobrar. Deducirlo solo del rol mostraría el paso 2 a quien no le corresponde. Comprobar también el rol evita pedir datos bancarios a Lectura si el backend se equivoca (decidido por el usuario, 2026-12-17).
+- **Alternativas**: una página por variante, que duplicaría el paso 1 y los estados del enlace.
+
+## D23. Los cuatro casos de "Listo"
+
+- **Decisión**: la página guarda el resultado del paso 2 y `DoneStep` muestra uno de cuatro casos: guardados (resumen), pendientes, ya cargados por otra persona o sin paso 2.
+- **Motivo**: hoy "sin resumen" equivale a "pendientes". Con las variantes, también puede significar que no correspondía pedirlos o que ya estaban, y cada caso lleva otro texto y otros botones.
+- **"Cargar datos ahora"**: vuelve al paso 2, que se monta de nuevo y por eso aparece vacío (FR-045). También se descarta el error del intento anterior.
+
+## D24. Datos para cobrar ya cargados por otra persona
+
+- **Decisión**: guardar responde `PAYOUT_DATA_EXISTS` (409) y la página pasa a "Listo" con el aviso, en lugar de mostrar un error en el formulario.
+- **Motivo**: reintentar no sirve, y la cuenta ya está activa. La respuesta no incluye los datos existentes (FR-046).
+- **Simulación**: lo provoca la cuenta de `demo-datos-simultaneos`, reconocida por la sesión iniciada. Guardar sin conexión en el navegador falla con `NETWORK_ERROR`, como en la recuperación (D17), para probar el reintento.
+
+**Diseño de las variantes** (`8185:56092` y `8216:1188`): usa los colores y tamaños existentes. Separaciones propias a 1440 px: 48 px entre el texto y el botón en dos pasos; con datos pendientes, unos 44 px antes del aviso y 38 px después. La capa "Pagos de tu equipo, solo para consultar" de la bienvenida de Lectura está oculta en el archivo y no se incluye.

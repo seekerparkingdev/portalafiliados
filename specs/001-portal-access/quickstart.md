@@ -28,13 +28,17 @@ Contraseña para todos los usuarios: `Seeker2026demo`
 | `sinconexion@seeker.test` | Error de conexión |
 | `cuenta@seeker.test` | Un afiliado (Ocesa, Finanzas); es el email de `demo-con-cuenta` |
 | `nueva@ocesa.test` | Email de `demo-vigente`; ingresa solo después de activarse |
-| `lectura@ocesa.test` | Email de `demo-sin-paso-2`; no puede ingresar hasta que esa activación tenga diseño |
+| `lectura@ocesa.test` | Email de `demo-lectura`; ingresa solo después de activarse |
+| `finanzas@ocesa.test` | Email de `demo-datos-cargados`; ingresa solo después de activarse |
+| `simultanea@ocesa.test` | Email de `demo-datos-simultaneos`; ingresa solo después de activarse |
 
 | Enlace | Caso |
 |--------|------|
 | `/activar/demo-vigente` | Vigente, tres pasos |
 | `/activar/demo-con-cuenta` | El correo ya tiene cuenta de Seeker |
-| `/activar/demo-sin-paso-2` | Activación sin datos para cobrar |
+| `/activar/demo-lectura` | Lectura, dos pasos (antes `demo-sin-paso-2`) |
+| `/activar/demo-datos-cargados` | Finanzas, con los datos para cobrar del afiliado ya cargados: dos pasos |
+| `/activar/demo-datos-simultaneos` | Admin, tres pasos; al guardar, otra persona ya cargó los datos |
 | `/activar/demo-vencido` | Vencido |
 | `/activar/demo-usado` | Ya usado |
 | `/activar/demo-vence-al-continuar` | Se abre vigente y vence al pulsar "Continuar" |
@@ -60,7 +64,7 @@ Los mocks no guardan la contraseña creada en la activación ni en la recuperaci
 | 9 | Completar los tres pasos con un PDF | Resumen enmascarado y aviso de Finanzas; "Ir a mi panel" funciona | FR-014, FR-016, FR-017 |
 | 10 | Pegar la CLABE con espacios y el RFC en minúsculas | Se aceptan | Casos límite |
 | 11 | Adjuntar una imagen y un PDF de más de 10 MB | Error que explica el motivo | FR-014 |
-| 12 | De cero, usar "Completar después" | "Listo" indica datos pendientes, sin aviso de revisión | FR-015, FR-018 |
+| 12 | De cero, usar "Completar después" | "Listo" con el aviso de datos pendientes, "Ir a mi panel" y "Cargar datos ahora"; sin resumen ni aviso de revisión; el paso 2 se sigue llamando "Datos para cobrar" | FR-015, FR-018, FR-045 |
 | 13 | De cero, terminar el paso 1 y recargar | Enlace ya usado; tras borrar `seeker-partners:session` del almacenamiento, puede ingresar con `nueva@ocesa.test` | FR-010 |
 | 14 | `demo-con-cuenta` | Login con `cuenta@seeker.test` cargado y aviso de Ocesa; al ingresar llega a su panel | FR-020 |
 | 15 | `demo-vencido` y pedir una nueva | Confirmación; el botón no se puede repetir | FR-021 |
@@ -69,7 +73,7 @@ Los mocks no guardan la contraseña creada en la activación ni en la recuperaci
 | 18 | Con la sesión de Ana, abrir `demo-vigente` y, por separado, `demo-con-cuenta` | Se cierra la sesión de Ana y sigue la persona invitada | Casos límite |
 | 19 | Con la sesión de Ana, abrir `demo-vencido` | Ve el mensaje; la sesión de Ana sigue | Casos límite |
 | 20 | Fallar 5 veces con un email que no existe | Mismo mensaje de bloqueo | FR-003, FR-004 |
-| 21 | `demo-sin-paso-2` | Aviso provisional con salida | FR-019 |
+| 21 | `demo-lectura`: revisar los dos pasos y entrar al panel | Indicador "1. Contraseña" y "2. Listo"; bienvenida sin pagos ni facturación en los dos; "Tenés acceso de solo lectura."; nada sobre los datos para cobrar | FR-019, FR-044 |
 | 22 | "¿Olvidaste tu contraseña?": enviar vacío y mal escrito; "Volver a ingresar" | Error en el campo, sin envío; vuelve al login | FR-006, FR-029 |
 | 23 | Recuperar con Ana, pegar `482913`, crear la contraseña e ir a ingresar | Cada paso avanza; termina en "Cambiaste tu contraseña" y en el login, sin sesión | FR-030 a FR-035 |
 | 24 | Escribir menos de 6 dígitos; completar `482913` y, desde la primera casilla, escribir `482999` encima; verificarlo | Botón inactivo; las casillas quedan con `482999`; "El código no es correcto." y casillas vacías | FR-031, FR-032 |
@@ -86,7 +90,7 @@ Los mocks no guardan la contraseña creada en la activación ni en la recuperaci
 | 35 | Con `VITE_COUNTRY=ar`, abrir `demo-vigente` y crear la contraseña | El paso 2 pide razón social, CUIT, condición frente al IVA, CBU / CVU y constancia de ARCA; nada de México | FR-036, FR-037 |
 | 36 | Argentina: guardar vacío; después, CUIT de 10 dígitos y CBU de 21 | Un error por campo; no avanza | FR-037 |
 | 37 | Argentina: pegar `30-12345678-7` y un CBU con espacios, elegir una condición, adjuntar un PDF y guardar | Resumen con `30-••••••••-7`, la condición, los últimos 4 dígitos del CBU y el aviso de la constancia de ARCA | FR-037, FR-038, Casos límite |
-| 38 | Argentina, de cero: "Completar después" | "Listo" indica datos pendientes, sin aviso de revisión | FR-015, FR-018 |
+| 38 | Argentina, de cero: "Completar después" | El mismo aviso de datos pendientes y los mismos botones que en México | FR-015, FR-018, FR-045 |
 | 39 | Sin `VITE_COUNTRY`, y con `mx`: repetir los escenarios 9 y 10 | Igual que antes, sin la nota sobre Argentina | FR-036, FR-039 |
 | 40 | Arrancar y compilar con `VITE_COUNTRY=xx` | Los dos se detienen con un mensaje que nombra los valores válidos | FR-036 |
 | 41 | Ingresar con `varios@`; antes de elegir, abrir `/panel`; elegir Liverpool y recargar | Ve el selector, vuelve a él, llega al panel de Liverpool y sigue ahí al recargar | FR-007 a FR-009 |
@@ -100,6 +104,12 @@ Los mocks no guardan la contraseña creada en la activación ni en la recuperaci
 | 49 | Con las dos pestañas de E48, cerrar sesión en la primera | La segunda va al login sin recargar | FR-043 |
 | 50 | Abrir `/elegir-afiliado/` y `/Elegir-Afiliado` con un afiliado elegido | Van al panel | FR-007 |
 | 51 | Abrir el menú, hacer clic en el nombre del perfil y pulsar Escape | El menú se cierra y el foco vuelve a su botón | FR-024, FR-041 |
+| 52 | `demo-datos-cargados`: completar el paso 1 | Dos pasos, bienvenida habitual y "Ya podés entrar a tu panel.", sin mencionar solo lectura ni los datos para cobrar | FR-019, FR-044 |
+| 53 | Desde "Listo" con pendientes, "Cargar datos ahora"; después, guardar. Repetir y volver a saltearlo | El paso 2 aparece vacío, aunque antes se haya escrito algo; al guardar se ve el resumen; al saltearlo, de nuevo los pendientes | FR-045 |
+| 54 | En el paso 2, guardar sin conexión, "Completar después" y "Cargar datos ahora" | El formulario vuelve vacío y sin el error anterior | FR-045 |
+| 55 | `demo-datos-simultaneos`: completar el paso 2 y guardar | "Listo" con el aviso de que ya estaban cargados; sin resumen ni "Cargar datos ahora" | FR-046 |
+| 56 | Activar `demo-lectura` y recargar en "Listo"; cerrar sesión e ingresar con `lectura@` | Enlace ya usado; después entra a su panel | FR-010, FR-019 |
+| 57 | Recorrer E21, E52 y E55 con `VITE_COUNTRY=ar` | Igual que en México | FR-018, FR-019, FR-046 |
 
 ## Revisión visual y de accesibilidad
 

@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, Navigate, useParams } from 'react-router'
+import { Navigate, useParams } from 'react-router'
 import { Button } from '@/components/Button'
-import { PendingDesignNotice } from '@/components/PendingDesignNotice'
 import { Spinner } from '@/components/Spinner'
 import { StatusCard } from '@/components/StatusCard'
 import { CenteredLayout } from '@/layouts/CenteredLayout'
@@ -17,11 +16,9 @@ import { useInvitation } from '../hooks/useInvitation'
 import { useRenewInvitation } from '../hooks/useRenewInvitation'
 import { useSavePayoutData } from '../hooks/useSavePayoutData'
 
-const STEPS = [
-  { id: 'password', label: 'Contraseña' },
-  { id: 'payout', label: 'Datos para cobrar' },
-  { id: 'done', label: 'Listo' },
-]
+const PASSWORD_STEP = { id: 'password', label: 'Contraseña' }
+const PAYOUT_STEP = { id: 'payout', label: 'Datos para cobrar' }
+const DONE_STEP = { id: 'done', label: 'Listo' }
 
 // El enlace puede dejar de servir mientras la persona completa el paso 1.
 const STATUS_BY_ERROR = {
@@ -37,23 +34,18 @@ const DEFAULT_ERROR_MESSAGE = 'No pudimos conectarnos. Probá de nuevo.'
 const getErrorMessage = (error) =>
   error ? (ERROR_MESSAGES[error.code] ?? DEFAULT_ERROR_MESSAGE) : undefined
 
-function BackToLogin() {
-  return (
-    <Button as={Link} to="/ingresar">
-      Ir al ingreso
-    </Button>
-  )
-}
-
 export default function ActivationPage() {
   const { token } = useParams()
   const [step, setStep] = useState('password')
-  const [summary, setSummary] = useState(null)
+  const [payoutResult, setPayoutResult] = useState({ status: 'notRequired' })
   const headingRef = useRef(null)
 
   const invitation = useInvitation(token)
   const isValid = invitation.data?.status === 'valid'
-  const { affiliateId, affiliateName, email } = isValid ? invitation.data : {}
+  const { affiliateId, affiliateName, email, role } = isValid ? invitation.data : {}
+  const isReadOnly = role === 'viewer'
+  // A Lectura no se le piden nunca, aunque la API lo indique por error.
+  const needsPayoutData = isValid && invitation.data.requiresPayoutData && !isReadOnly
 
   const activation = useActivateAccount({ token, affiliateId })
   const payoutData = useSavePayoutData(affiliateId)
@@ -105,39 +97,36 @@ export default function ActivationPage() {
     return <Navigate to="/ingresar" replace state={{ email, affiliateName }} />
   }
 
-  if (!invitation.data.requiresPayoutData) {
-    return (
-      <CenteredLayout>
-        <PendingDesignNotice
-          title="Activá tu cuenta"
-          description="Estamos preparando esta pantalla. Todavía no está disponible."
-        >
-          <BackToLogin />
-        </PendingDesignNotice>
-      </CenteredLayout>
-    )
-  }
+  const steps = needsPayoutData
+    ? [PASSWORD_STEP, PAYOUT_STEP, DONE_STEP]
+    : [PASSWORD_STEP, DONE_STEP]
 
   const handleActivate = (form) =>
     activation.mutate(form, {
       onSuccess: () => {
-        setStep('payout')
+        setStep(needsPayoutData ? 'payout' : 'done')
         activation.reset()
       },
     })
 
+  const finishPayoutStep = (result) => {
+    setPayoutResult(result)
+    setStep('done')
+    // También descarta el error de un intento anterior, por si vuelve a este paso.
+    payoutData.reset()
+  }
+
   const handleSavePayoutData = (form) =>
     payoutData.mutate(form, {
-      onSuccess: (savedSummary) => {
-        setSummary(savedSummary)
-        setStep('done')
-        payoutData.reset()
+      onSuccess: (summary) => finishPayoutStep({ status: 'saved', summary }),
+      onError: (error) => {
+        if (error.code === 'PAYOUT_DATA_EXISTS') finishPayoutStep({ status: 'alreadyLoaded' })
       },
     })
 
   return (
-    <ActivationLayout affiliateName={affiliateName}>
-      <ActivationSteps steps={STEPS} currentId={step} />
+    <ActivationLayout affiliateName={affiliateName} isReadOnly={isReadOnly}>
+      <ActivationSteps steps={steps} currentId={step} />
       {step === 'password' && (
         <PasswordStep
           email={email}
@@ -151,12 +140,20 @@ export default function ActivationPage() {
         <PayoutDataStep
           headingRef={headingRef}
           onSubmit={handleSavePayoutData}
-          onSkip={() => setStep('done')}
+          onSkip={() => finishPayoutStep({ status: 'pending' })}
           isSubmitting={payoutData.isPending}
           errorMessage={getErrorMessage(payoutData.error)}
         />
       )}
-      {step === 'done' && <DoneStep headingRef={headingRef} summary={summary} />}
+      {step === 'done' && (
+        <DoneStep
+          headingRef={headingRef}
+          payoutStatus={payoutResult.status}
+          summary={payoutResult.summary}
+          isReadOnly={isReadOnly}
+          onLoadPayoutData={() => setStep('payout')}
+        />
+      )}
     </ActivationLayout>
   )
 }

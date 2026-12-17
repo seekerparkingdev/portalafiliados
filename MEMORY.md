@@ -8,11 +8,11 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - Spec Kit instalado con integración Claude (`.specify/`, `.claude/skills/speckit-*`).
 - Constitución v1.0.1 (2026-12-16) en `.specify/memory/constitution.md`.
 - Feature 001 (`specs/001-portal-access`): spec de ingreso 4.0 + activación 4.1, solo maquetación
-  con mocks. Las 110 tareas están hechas, incluida la fase 5 (selector de afiliado y menú del
+  con mocks. Las 120 tareas están hechas, incluida la fase 5 (selector de afiliado y menú del
   encabezado para cambiar de afiliado y cerrar sesión, 2026-12-17). Recuperar contraseña: ya está en la
   spec (historia 6, FR-029 a FR-035) y terminada (fases 9 a 11). La regla de contraseña
   (8 + mayúsculas) ya es la misma en la activación. Activación de Argentina (FR-036 a FR-039; país por variable de
-  entorno `mx`/`ar`, un despliegue por país): terminada (fases 12 y 13); se prueba con `VITE_COUNTRY=ar`. Lo que cambia por país está en `payout-country.js`. Diseño debe entregar: activación sin datos de cobro (Lectura o datos ya cargados). La vista compartida con PIN (5.x) va en spec aparte.
+  entorno `mx`/`ar`, un despliegue por país): terminada (fases 12 y 13); se prueba con `VITE_COUNTRY=ar`. Lo que cambia por país está en `payout-country.js`. Variantes por rol de la activación (FR-018, FR-019, FR-044 a FR-046; Figma 8185:56091): terminadas (fases 17 y 18, 2026-12-17); se prueban con `demo-lectura`, `demo-datos-cargados` y `demo-datos-simultaneos`. La vista compartida con PIN (5.x) va en spec aparte.
 - Repo con remoto en GitHub (`origin`, rama `master`).
 
 ## Decisiones (y por qué)

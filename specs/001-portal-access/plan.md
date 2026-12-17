@@ -2,7 +2,7 @@
 
 **Rama**: `001-portal-access` | **Fecha**: 2026-12-16 | **Spec**: [spec.md](./spec.md)
 
-**Entrada**: `specs/001-portal-access/spec.md` e indicación del usuario: "Solo maquetación con mocks. No maquetar todavía las pantallas pendientes de diseño." Actualizado el mismo día: "Actualizar el plan con la historia 6, solo maquetación con mocks" y "Agregar los datos para cobrar de Argentina (FR-036 a FR-039), solo maquetación con mocks".
+**Entrada**: `specs/001-portal-access/spec.md` e indicación del usuario: "Solo maquetación con mocks. No maquetar todavía las pantallas pendientes de diseño." Actualizado el mismo día: "Actualizar el plan con la historia 6, solo maquetación con mocks" y "Agregar los datos para cobrar de Argentina (FR-036 a FR-039), solo maquetación con mocks". El 2026-12-17: "Actualizar con las variantes por rol de la activación (FR-018, FR-019 y FR-044 a FR-046), solo maquetación con mocks, conservando el plan actual".
 
 ## Resumen
 
@@ -12,12 +12,16 @@ Maquetar el login (4.0) y la activación de cuenta (4.1) con datos simulados, m�
 
 **Actualización (Argentina)**: los pasos 2 y 3 de la activación se adaptan al país de la publicación, definido con `VITE_COUNTRY` (`mx` o `ar`). Es un solo formulario y un solo resumen que cambian campos, textos y validaciones según el país (D18 y D19). No hacen falta dependencias ni carpetas nuevas.
 
+**Actualización (variantes por rol)**: la activación pasa a tener dos o tres pasos según la invitación, y "Listo" cambia según lo que pasó con los datos para cobrar (D22 a D24). Reemplaza el aviso provisional, que impedía activar la cuenta a Lectura y a los afiliados con datos ya cargados. No hacen falta dependencias ni carpetas nuevas.
+
 ### Qué se maqueta y qué no
 
 | Parte | En este plan |
 |-------|--------------|
 | Login, errores y bloqueo | Sí |
-| Activación de 3 pasos, con "Completar después" | Sí |
+| Activación de 3 pasos, con "Completar después" y "Cargar datos ahora" | Sí |
+| Activación de 2 pasos: Lectura, y Admin o Finanzas con datos ya cargados (FR-019, FR-044) | Sí |
+| Datos para cobrar que otra persona cargó mientras tanto (FR-046) | Sí, simulado; lo detecta el backend |
 | Datos para cobrar y resumen de Argentina | Sí |
 | Elegir el país en pantalla, o dos países en una misma publicación | **No**: lo define la configuración |
 | Enlace vencido, usado o inválido | Sí, con el estilo de la tarjeta "Invitación vencida" |
@@ -27,10 +31,9 @@ Maquetar el login (4.0) y la activación de cuenta (4.1) con datos simulados, m�
 | Menú del encabezado: cambiar de afiliado y cerrar sesión | Sí, sin los enlaces de navegación |
 | Recuperar contraseña: email, código, contraseña nueva y confirmación | Sí |
 | Emails del código y del aviso de cambio | **No**: los envía el backend |
-| Activación sin paso 2 (FR-019) | **No**: aviso provisional |
 | Panel (4.2) | Solo un destino provisional con el nombre del afiliado |
 
-El aviso provisional es un único componente con un texto breve y una salida (volver al ingreso o cerrar sesión). La lógica que decide cuándo mostrar cada pantalla sí queda hecha: al llegar un diseño se reemplaza el aviso.
+Ya no quedan pantallas con aviso provisional.
 
 ## Contexto técnico
 
@@ -52,7 +55,7 @@ El aviso provisional es un único componente con un texto breve y una salida (vo
 
 **Configuración**: `VITE_USE_MOCKS`, `VITE_API_URL` y `VITE_COUNTRY`; quedan fijas al compilar, así que hay un build por país
 
-**Alcance**: 4 pantallas con diseño (login, selector de afiliado, activación en sus dos países y recuperar contraseña, con sus estados), el menú de la cuenta, 1 aviso provisional y 1 panel provisional
+**Alcance**: 4 pantallas con diseño (login, selector de afiliado, activación en sus dos países y recuperar contraseña, con sus estados), el menú de la cuenta y 1 panel provisional
 
 ## Verificación de la constitución
 
@@ -112,8 +115,7 @@ src/
 │   ├── CheckboxField.jsx  FileField.jsx
 │   ├── CodeField.jsx             # casillas para un código numérico
 │   ├── Alert.jsx  Logo.jsx  Spinner.jsx
-│   ├── StatusCard.jsx            # título, texto y acción
-│   └── PendingDesignNotice.jsx   # aviso provisional
+│   └── StatusCard.jsx            # título, texto y acción
 ├── config/
 │   ├── env.js
 │   ├── roles.js                  # nombre visible de cada rol
@@ -162,6 +164,8 @@ src/
 | 640 a 1023 px | Tarjeta de 440 px centrada | Encabezado azul compacto; formulario de hasta 560 px; RFC y régimen (o CUIT y condición frente al IVA) en dos columnas |
 | Desde 1024 px | Como el diseño | Dos paneles: azul 44 % y formulario 56 %, como el diseño |
 
+En "Listo" con datos pendientes, los dos botones se apilan por debajo de 640 px, igual que en el paso 2. La activación de dos pasos usa los mismos anchos.
+
 Recuperar contraseña usa la misma tarjeta que el login. A 320 px las seis casillas del código se reparten el ancho disponible.
 
 Los campos usan texto de 16 px por debajo de 640 px para que iOS no amplíe la pantalla al tocarlos.
@@ -180,8 +184,9 @@ La primera entrega son los pasos 1 y 2.
 8. **Ajustes por el diseño nuevo**: regla de contraseña compartida, textos de la activación, error del login y color de error de los campos.
 9. **Historia 6**: recuperar contraseña, y después la misma revisión del cierre sobre lo que cambió.
 10. **Argentina**: país en la configuración, datos para cobrar y resumen, y revisión de los dos países.
+11. **Variantes por rol**: simulación, pasos según la invitación, bienvenida de Lectura, los cuatro casos de "Listo" y revisión en los dos países.
 
-Hechos los 10 pasos. La activación sin paso 2 (FR-019) espera el diseño.
+Hechos los 11 pasos.
 
 ## Cambios en lo ya construido
 
@@ -208,6 +213,20 @@ Hechos los 10 pasos. La activación sin paso 2 (FR-019) espera el diseño.
 
 Los datos que México envía y recibe no cambian.
 
+### Por las variantes por rol
+
+| Qué | Dónde |
+|-----|-------|
+| Tres pasos solo con `requiresPayoutData` y rol Admin o Finanzas; si no, dos (FR-019). Sin aviso provisional | `ActivationPage.jsx` |
+| Bienvenida de Lectura, sin facturación ni pagos, en los dos pasos | `ActivationLayout.jsx` |
+| "Listo": resumen, pendientes, ya cargados por otra persona o sin paso 2 | `DoneStep.jsx` |
+| "Cargar datos ahora" vuelve al paso 2 vacío, sin el error de un intento anterior (FR-045) | `ActivationPage.jsx` |
+| Invitaciones y cuentas para probar cada caso | `invitations.mock.js`, `auth.mock.js` |
+| Rechazo cuando el afiliado ya tiene datos para cobrar, y error sin conexión al guardar | `payout-data.mock.js` |
+| Se borra el aviso provisional, que queda sin uso | `PendingDesignNotice.jsx` |
+
+No cambian los esquemas: `role` y `requiresPayoutData` ya vienen en la invitación. Con datos guardados, "Listo" se ve igual que hoy.
+
 ## Agregados: aprobados por el usuario (2026-12-16)
 
 No están en la spec ni en el diseño, y hacen falta para completar la historia 6.
@@ -231,6 +250,13 @@ El diseño de Argentina no incluye los mensajes de error. Siguen el mismo criter
 - Instalar las 7 dependencias listadas.
 - Borrar `src/App.css` y `src/App.jsx`.
 - Los agregados A1, A2 y A3 de la historia 6, y A4 de Argentina.
+
+## Aprobado por el usuario (2026-12-17)
+
+- Borrar `src/components/PendingDesignNotice.jsx`, que queda sin uso.
+- Lectura nunca ve el paso 2, aunque el backend lo pida por error (D22).
+
+Las variantes por rol no suman agregados: el texto de FR-046, que no está en el diseño, ya quedó en la spec.
 
 ## Complejidad
 

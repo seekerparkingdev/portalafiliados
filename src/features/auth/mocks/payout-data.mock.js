@@ -1,9 +1,15 @@
 import { env } from '@/config/env'
+import { ApiError } from '@/lib/api-error'
+import { useSessionStore } from '@/lib/session-store'
+import { createMockToken } from './auth.mock'
 import { simulateLatency } from './mock-state'
 import {
   argentinaPayoutDataSummarySchema,
   payoutDataSummarySchema,
 } from '../schemas/payout-data.schema'
+
+// Con esta cuenta, otra persona del afiliado cargó los datos mientras tanto.
+const ALREADY_LOADED_USER_ID = 'simultanea'
 
 /** @param {string} rfc */
 const maskRfc = (rfc) => `${rfc.slice(0, 3)}${'•'.repeat(rfc.length - 4)}${rfc.slice(-1)}`
@@ -44,6 +50,11 @@ const summarizeArgentina = ({ legalName, taxId, vatCondition, cbu, taxCertificat
  */
 export async function savePayoutData(form) {
   await simulateLatency()
+
+  if (!navigator.onLine) throw new ApiError({ code: 'NETWORK_ERROR' })
+  if (useSessionStore.getState().token === createMockToken(ALREADY_LOADED_USER_ID)) {
+    throw new ApiError({ code: 'PAYOUT_DATA_EXISTS', status: 409 })
+  }
 
   return env.country === 'ar' ? summarizeArgentina(form) : summarizeMexico(form)
 }

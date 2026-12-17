@@ -42,7 +42,7 @@ Se guarda en el navegador.
 | `affiliateId`, `affiliateName` | texto | Solo si es `valid` |
 | `role` | igual que en `Membership` | Solo si es `valid` |
 | `hasSeekerAccount` | booleano | `true`: va al login (FR-020) |
-| `requiresPayoutData` | booleano | `false`: activación sin paso 2 (FR-019) |
+| `requiresPayoutData` | booleano | `true`: tres pasos. `false`: dos pasos, sin datos para cobrar (FR-019). Con `role: viewer` debería ser `false`; si no lo es, se ignora |
 
 Con cualquier estado distinto de `valid` no se reciben datos del afiliado ni del correo.
 
@@ -156,11 +156,23 @@ valid ──(pasan 7 días)────────► expired ──(pide una n
 enlace
  ├─ expired / used / invalid ──► mensaje con su acción
  ├─ valid + hasSeekerAccount ──► login con aviso
- ├─ valid + !requiresPayoutData ──► aviso provisional (pendiente de diseño)
- └─ valid ──► paso 1 ──(cuenta activa, sesión iniciada)──► paso 2
-                                   ├─ guardar ──► paso 3 con resumen
-                                   └─ después ──► paso 3 con pendiente ──► panel
+ ├─ valid + (!requiresPayoutData o Lectura) ──► contraseña ──(cuenta activa, sesión iniciada)──► listo ──► panel
+ └─ valid + requiresPayoutData, Admin o Finanzas ──► contraseña ──(cuenta activa, sesión iniciada)──► datos para cobrar
+        datos para cobrar ├─ guardar ──► listo con resumen ──► panel
+                          ├─ guardar, pero ya los cargó otra persona ──► listo con aviso ──► panel
+                          └─ después ──► listo con pendientes ├─► panel
+                                                              └─ cargar datos ahora ──► datos para cobrar (vacío)
 ```
+
+Qué muestra "Listo", además de "Tu cuenta está lista" e "Ir a mi panel":
+
+| Caso | Texto | Contenido |
+|------|-------|-----------|
+| Guardados | "Ya podés entrar a tu panel. Esto es lo que quedó guardado." | Resumen y aviso de revisión |
+| Pendientes | "Ya podés entrar a tu panel." | Aviso de pendientes y "Cargar datos ahora" |
+| Ya cargados por otra persona | "Ya podés entrar a tu panel." | "Tu afiliado ya tenía cargados los datos para cobrar. No guardamos los que escribiste." |
+| Sin paso 2, Admin o Finanzas | "Ya podés entrar a tu panel." | Nada más |
+| Sin paso 2, Lectura | "Ya podés entrar a tu panel. Tenés acceso de solo lectura." | Nada más |
 
 ### Recuperar contraseña
 
