@@ -15,13 +15,16 @@ export async function login(credentials) {
   return data
 }
 
-/** @returns {Promise<void>} */
-export async function logout() {
+/**
+ * @param {string} token Sesión que se cierra; en el navegador ya no está guardada.
+ * @returns {Promise<void>}
+ */
+export async function logout(token) {
   if (import.meta.env.VITE_USE_MOCKS === 'true') {
     const mock = await import('../mocks/auth.mock')
     return mock.logout()
   }
-  await apiClient.post('/auth/logout')
+  await apiClient.post('/auth/logout', null, { headers: { Authorization: `Bearer ${token}` } })
 }
 
 /** @returns {Promise<import('../schemas/auth.schema').User>} */

@@ -8,11 +8,11 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - Spec Kit instalado con integración Claude (`.specify/`, `.claude/skills/speckit-*`).
 - Constitución v1.0.1 (2026-12-16) en `.specify/memory/constitution.md`.
 - Feature 001 (`specs/001-portal-access`): spec de ingreso 4.0 + activación 4.1, solo maquetación
-  con mocks. Plan y tareas (104) listos; hechas todas menos la fase 5
-  (selector), en pausa hasta tener su diseño. Al hacerla, probar `varios@` y `ninguno@` de E21. Recuperar contraseña: ya está en la
+  con mocks. Las 106 tareas están hechas, incluida la fase 5 (selector de afiliado y menú del
+  encabezado para cambiar de afiliado y cerrar sesión, 2026-12-17). Recuperar contraseña: ya está en la
   spec (historia 6, FR-029 a FR-035) y terminada (fases 9 a 11). La regla de contraseña
   (8 + mayúsculas) ya es la misma en la activación. Activación de Argentina (FR-036 a FR-039; país por variable de
-  entorno `mx`/`ar`, un despliegue por país): terminada (fases 12 y 13); se prueba con `VITE_COUNTRY=ar`. Lo que cambia por país está en `payout-country.js`. Diseño debe entregar: selector de afiliado y activación sin datos de cobro (Lectura o datos ya cargados). La vista compartida con PIN (5.x) va en spec aparte.
+  entorno `mx`/`ar`, un despliegue por país): terminada (fases 12 y 13); se prueba con `VITE_COUNTRY=ar`. Lo que cambia por país está en `payout-country.js`. Diseño debe entregar: activación sin datos de cobro (Lectura o datos ya cargados). La vista compartida con PIN (5.x) va en spec aparte.
 - Repo con remoto en GitHub (`origin`, rama `master`).
 
 ## Decisiones (y por qué)
@@ -30,13 +30,15 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - Documentos de Spec Kit siempre en español, con títulos incluidos (regla en `AGENTS.md`).
 - Sesión en `src/lib/session-store.js` (la usan todas las features); login y activación en una
   sola feature, `auth`. Lo pendiente de diseño muestra un aviso provisional.
+- Cerrar sesión es inmediato en el navegador y no espera al servidor; con "Recordarme", las demás
+  pestañas siguen el cierre o el cambio de persona (cada una conserva su afiliado).
 
 ## Aprendizajes y errores a evitar
 
 - `specify init` sin TTY falla al pedir confirmación: usar `--force --non-interactive`.
 - React Router 8 eliminó `react-router-dom`: se instala e importa `react-router`.
 - Figma: el MCP oficial agota su cuota (plan Starter); usar `figma-mcp-rs` (`npx figma-mcp-rs`)
-  con su plugin abierto en Figma Desktop. Estados y errores: sección 6 de la página de Afiliados.
+  con su plugin abierto en Figma Desktop; si no está registrado en la sesión, se le habla por stdio. Estados y errores: sección 6 de la página de Afiliados.
 - No agregar UI fuera de la spec o del diseño sin preguntar (pasó con "Cerrar sesión").
 - Vite no permite dos `npm run dev` a la vez en este proyecto: para probar aparte, compilar con
   mocks en otra carpeta y servirla.
@@ -52,6 +54,4 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 
 - `/speckit-specify` por feature (4.2 panel, 4.3 links, 4.7
   eventos, 4.4 ventas, 4.5 pagos, 4.6 cuenta, 5.x vista compartida).
-- Feature 001: sin la fase 5, quien tiene varios afiliados o ninguno entra al panel sin elegir;
-  resolverlo antes de publicar.
 - Elegir test runner (probablemente Vitest + Testing Library).

@@ -4,7 +4,7 @@
 
 **Requisitos previos**: [plan.md](./plan.md), [spec.md](./spec.md), [research.md](./research.md), [data-model.md](./data-model.md), [contracts/](./contracts/), [quickstart.md](./quickstart.md)
 
-**Pruebas**: no hay tareas de pruebas automáticas, porque la spec no las pide y el proyecto no tiene test runner. Cada fase se valida a mano con los escenarios (E1 a E40) de `quickstart.md`.
+**Pruebas**: no hay tareas de pruebas automáticas, porque la spec no las pide y el proyecto no tiene test runner. Cada fase se valida a mano con los escenarios (E1 a E46) de `quickstart.md`.
 
 ## Formato: `[ID] [P?] [Historia?] Descripción`
 
@@ -108,15 +108,17 @@
 
 ## Fase 5: Historia 3, elegir afiliado (Prioridad: P2)
 
-**Objetivo**: dejar lista la lógica de varios afiliados. **La pantalla del selector no se maqueta hasta recibir el diseño.** Por decisión del usuario (2026-12-16), toda la fase espera ese diseño; no publicar el portal antes de terminarla.
+**Objetivo**: que quien tiene varios afiliados elija con cuál trabajar y pueda cambiarlo desde el encabezado. El diseño llegó el 2026-12-17; las tareas reemplazan al aviso provisional previsto antes.
 
-**Prueba independiente**: `varios@` y `ninguno@` de E21; ninguno puede abrir `/panel`.
+**Prueba independiente**: E41 a E46.
 
-- [ ] T052 [US3] Crear `src/features/auth/pages/SelectAffiliatePage.jsx` con `PendingDesignNotice`, un texto para quien tiene varios afiliados, otro para quien no tiene ninguno y la acción "Cerrar sesión"
-- [ ] T053 [US3] Completar `src/app/ProtectedRoute.jsx` con las reglas 4, 6 y 7 de `contracts/routes.md`: descartar un afiliado al que ya no pertenece, ir a `/elegir-afiliado` si tiene varios o ninguno, e ir a `/panel` desde ahí si ya hay uno elegido (depende de T031)
-- [ ] T054 [US3] Declarar `/elegir-afiliado` en `src/app/router.jsx`, dentro de `ProtectedRoute` y del diseño privado, junto a `/panel` (depende de T052, T053)
+- [x] T052 [US3] Crear `src/features/auth/pages/SelectAffiliatePage.jsx` con `AffiliateList.jsx` (Figma 8194:59777) y el mensaje para quien no tiene afiliados; nombres de rol en `src/config/roles.js` y nombre de perfil en `profile-name.js` (FR-007, FR-008, FR-040)
+- [x] T053 [US3] Completar `src/app/ProtectedRoute.jsx` con las reglas 4, 6 y 7 de `contracts/routes.md`: descartar un afiliado al que ya no pertenece, ir a `/elegir-afiliado` si tiene varios o ninguno, e ir a `/panel` desde ahí si ya hay uno elegido (FR-007, FR-009; depende de T031)
+- [x] T054 [US3] Declarar `/elegir-afiliado` en `src/app/router.jsx`, dentro de `ProtectedRoute` y `DashboardLayout`, junto a `/panel`; sin afiliado elegido, `DashboardLayout` no muestra el encabezado (FR-007, FR-009; depende de T052, T053)
+- [x] T105 [US3] Crear `src/features/auth/components/AccountMenu.jsx` (Figma 8194:59990), conectarlo en `src/app/CurrentAccountMenu.jsx` y mostrarlo en el encabezado de `DashboardLayout` (FR-041; depende de T054)
+- [x] T106 [US3] Recorrer E41 a E46, comparar con Figma a 1440 px, revisar 320, 390, 768 y 1024 px y el teclado, y ejecutar `npm run lint` y `npm run build` (FR-022 a FR-024; depende de T105)
 
-**Punto de control**: con el diseño del selector, solo se reemplaza `SelectAffiliatePage.jsx`.
+**Punto de control**: FR-009 se cumple por completo; nadie llega al panel sin afiliado.
 
 ---
 
@@ -155,7 +157,7 @@
 - [x] T063 Comparar las pantallas a 1440 px con las capturas de Figma enlazadas en `specs/001-portal-access/spec.md` y corregir diferencias sin justificar en `src/features/auth/components/`
 - [x] T064 Completar login y activación solo con teclado y revisar foco, errores anunciados y etiquetas; corregir en `src/components/` y `src/features/auth/components/`
 - [x] T065 Comprobar que el almacenamiento y la consola del navegador no tengan contraseñas, enlaces, RFC ni CLABE (FR-025), y que `dist/` no incluya los datos de `src/features/auth/mocks/` cuando los mocks están apagados
-- [x] T066 Recorrer los 21 escenarios de `specs/001-portal-access/quickstart.md`, ejecutar `npm run lint` y `npm run build`, y revisar las "Puertas de calidad" de `.specify/memory/constitution.md` **Pendiente**: `varios@` y `ninguno@` de E21, que dependen de la fase 5
+- [x] T066 Recorrer los 21 escenarios de `specs/001-portal-access/quickstart.md`, ejecutar `npm run lint` y `npm run build`, y revisar las "Puertas de calidad" de `.specify/memory/constitution.md` (`varios@` y `ninguno@` se validaron en la fase 5, E41 a E46)
 - [x] T067 [P] Actualizar `AGENTS.md` (stack ya instalado) y `MEMORY.md` (estado de la feature y próximos pasos)
 
 ---
@@ -275,18 +277,18 @@ US2 ─► Fase 12 (Argentina) ─► Fase 13
 
 ## Estrategia
 
-1. **MVP (elegido por el usuario)**: fases 1 a 3. El login queda funcionando para personas con un solo afiliado. **Límite conocido**: hasta la fase 5, quien tiene varios o ninguno entra al panel provisional sin afiliado, así que FR-009 se cumple por completo recién ahí.
+1. **MVP (elegido por el usuario)**: fases 1 a 3. El login queda funcionando para personas con un solo afiliado.
 2. **Segunda entrega**: US2, con la activación completa.
 3. **Tercera entrega**: US3, US4 y US5.
 4. **Cierre**: revisión visual, accesibilidad y validación completa.
 5. **Quinta entrega**: fases 9 a 11, ya hechas.
 6. **Sexta entrega**: fases 12 y 13, ya hechas.
+7. **Séptima entrega**: fase 5, ya hecha.
 
 ## Fuera de estas tareas: esperan diseño
 
 | Pantalla | Se reemplaza |
 |----------|--------------|
-| Selector de afiliado y caso sin afiliados | `SelectAffiliatePage.jsx` |
 | Activación sin paso 2 | El aviso en `ActivationPage.jsx` |
 
 Cuando llegue un diseño: actualizar la spec y agregar las tareas con `/speckit-converge`.

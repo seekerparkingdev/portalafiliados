@@ -19,8 +19,9 @@ const EMPTY_SESSION = {
 /** @returns {Session} */
 function readSession() {
   try {
+    // La de esta pestaña va primero: puede haber otra recordada, de otra persona.
     const saved =
-      localStorage.getItem(STORAGE_KEY) ?? sessionStorage.getItem(STORAGE_KEY);
+      sessionStorage.getItem(STORAGE_KEY) ?? localStorage.getItem(STORAGE_KEY);
     return saved ? { ...EMPTY_SESSION, ...JSON.parse(saved) } : EMPTY_SESSION;
   } catch {
     return EMPTY_SESSION;
@@ -30,13 +31,19 @@ function readSession() {
 /** @param {Session} session */
 function writeSession(session) {
   try {
-    localStorage.removeItem(STORAGE_KEY);
-    sessionStorage.removeItem(STORAGE_KEY);
-    if (!session.token) return;
     const storage = session.remember ? localStorage : sessionStorage;
     storage.setItem(STORAGE_KEY, JSON.stringify(session));
   } catch {
     // Sin almacenamiento disponible, la sesión dura lo que dure la página.
+  }
+}
+
+function clearStoredSession() {
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+    sessionStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // Sin almacenamiento disponible no hay nada que borrar.
   }
 }
 
@@ -51,13 +58,40 @@ export const useSessionStore = create((set, get) => {
   return {
     ...readSession(),
     /** @param {{ token: string, remember?: boolean, selectedAffiliateId?: string | null }} session */
-    startSession: ({ token, remember = false, selectedAffiliateId = null }) =>
-      save({ token, remember, selectedAffiliateId }),
+    startSession: ({ token, remember = false, selectedAffiliateId = null }) => {
+      clearStoredSession();
+      save({ token, remember, selectedAffiliateId });
+    },
     /** @param {string | null} selectedAffiliateId */
     selectAffiliate: (selectedAffiliateId) => {
       const { token, remember } = get();
       save({ token, remember, selectedAffiliateId });
     },
-    endSession: () => save(EMPTY_SESSION),
+    endSession: () => {
+      clearStoredSession();
+      set(EMPTY_SESSION);
+    },
   };
 });
+
+/**
+ * Sigue los cambios de la sesión recordada hechos en otra pestaña, para no volver a guardar una
+ * sesión cerrada. Las sesiones sin "Recordarme" son de una sola pestaña y no cambian.
+ * @param {() => void} onSessionChange Se llama después de cambiar de persona o cerrar la sesión.
+ */
+export function followSessionFromOtherTabs(onSessionChange) {
+  window.addEventListener("storage", ({ key, storageArea }) => {
+    // `key` es nulo cuando se borra todo el almacenamiento.
+    if (storageArea !== localStorage || (key && key !== STORAGE_KEY)) return;
+
+    const { token, remember } = useSessionStore.getState();
+    if (!token || !remember) return;
+
+    const session = readSession();
+    // Con la misma sesión, cada pestaña conserva su afiliado.
+    if (session.token === token) return;
+
+    useSessionStore.setState(session);
+    onSessionChange();
+  });
+}

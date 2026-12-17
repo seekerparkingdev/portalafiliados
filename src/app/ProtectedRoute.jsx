@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Navigate, Outlet } from 'react-router'
+import { Navigate, Outlet, useMatch } from 'react-router'
 import { Button } from '@/components/Button'
 import { Spinner } from '@/components/Spinner'
 import { StatusCard } from '@/components/StatusCard'
@@ -7,23 +7,35 @@ import { useMe } from '@/features/auth/hooks/useMe'
 import { CenteredLayout } from '@/layouts/CenteredLayout'
 import { useSessionStore } from '@/lib/session-store'
 
+const SELECTOR_PATH = '/elegir-afiliado'
+
 /**
- * Protege las secciones privadas. Reglas en specs/001-portal-access/contracts/routes.md.
- * Faltan las de varios afiliados (4, 6 y 7), que llegan con la historia 3.
+ * Afiliado que corresponde usar: el elegido, si la persona todavía pertenece a él, o el único que tiene.
+ * @param {import('@/features/auth/schemas/auth.schema').Membership[]} memberships
+ * @param {string | null} selectedAffiliateId
  */
+function resolveAffiliateId(memberships, selectedAffiliateId) {
+  if (memberships.some(({ affiliateId }) => affiliateId === selectedAffiliateId)) {
+    return selectedAffiliateId
+  }
+  return memberships.length === 1 ? memberships[0].affiliateId : null
+}
+
+/** Protege las secciones privadas. Reglas en specs/001-portal-access/contracts/routes.md. */
 export function ProtectedRoute() {
   const hasSession = useSessionStore((state) => Boolean(state.token))
   const selectedAffiliateId = useSessionStore((state) => state.selectedAffiliateId)
   const selectAffiliate = useSessionStore((state) => state.selectAffiliate)
   const me = useMe()
+  const isOnSelector = Boolean(useMatch(SELECTOR_PATH))
 
-  const memberships = me.data?.memberships ?? []
-  const onlyAffiliateId = memberships.length === 1 ? memberships[0].affiliateId : null
-  const mustSelectOnlyAffiliate = hasSession && !selectedAffiliateId && Boolean(onlyAffiliateId)
+  const affiliateId = resolveAffiliateId(me.data?.memberships ?? [], selectedAffiliateId)
+  const mustUpdateAffiliate =
+    hasSession && Boolean(me.data) && affiliateId !== selectedAffiliateId
 
   useEffect(() => {
-    if (mustSelectOnlyAffiliate) selectAffiliate(onlyAffiliateId)
-  }, [mustSelectOnlyAffiliate, onlyAffiliateId, selectAffiliate])
+    if (mustUpdateAffiliate) selectAffiliate(affiliateId)
+  }, [mustUpdateAffiliate, affiliateId, selectAffiliate])
 
   if (!hasSession) return <Navigate to="/ingresar" replace />
 
@@ -42,7 +54,9 @@ export function ProtectedRoute() {
     )
   }
 
-  if (me.isPending || mustSelectOnlyAffiliate) return <Spinner className="min-h-svh" />
+  if (me.isPending || mustUpdateAffiliate) return <Spinner className="min-h-svh" />
+  if (!affiliateId && !isOnSelector) return <Navigate to={SELECTOR_PATH} replace />
+  if (affiliateId && isOnSelector) return <Navigate to="/panel" replace />
 
   return <Outlet />
 }

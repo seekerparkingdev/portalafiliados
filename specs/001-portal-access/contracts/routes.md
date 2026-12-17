@@ -6,7 +6,7 @@
 | `/ingresar` | Login (4.0) | Pública; con sesión redirige a `/panel` | Se maqueta |
 | `/activar/:token` | Activación (4.1) y estados del enlace | Pública | Se maqueta |
 | `/recuperar-contrasena` | Recuperar contraseña | Pública; con sesión redirige a `/panel` | Se maqueta |
-| `/elegir-afiliado` | Selector de afiliado | Privada; con afiliado elegido redirige a `/panel` | Aviso provisional |
+| `/elegir-afiliado` | Selector de afiliado | Privada; con afiliado elegido redirige a `/panel` | Se maqueta |
 | `/panel` | Panel (4.2) | Privada | Destino provisional |
 | Otra | No encontrada | Pública | Mensaje con enlace al inicio |
 
@@ -23,7 +23,7 @@ Se evalúan en este orden:
 7. En `/elegir-afiliado` con un afiliado elegido: va a `/panel`.
 8. En otro caso, muestra la sección dentro de `DashboardLayout`.
 
-`/elegir-afiliado` y `/panel` están dentro de `ProtectedRoute` y `DashboardLayout`, como exige el principio VII de la constitución.
+`/elegir-afiliado` y `/panel` están dentro de `ProtectedRoute` y `DashboardLayout`, como exige el principio VII de la constitución. Sin afiliado elegido, `DashboardLayout` no muestra el encabezado y centra el contenido.
 
 ## Invitación con otra sesión iniciada
 

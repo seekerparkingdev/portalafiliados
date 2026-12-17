@@ -1,0 +1,31 @@
+import { useNavigate } from 'react-router'
+import { AccountMenu } from '@/features/auth/components/AccountMenu'
+import { useLogout } from '@/features/auth/hooks/useLogout'
+import { useMe } from '@/features/auth/hooks/useMe'
+import { useSessionStore } from '@/lib/session-store'
+
+/** Conecta el menú de la cuenta con la sesión. Vive en `app` porque los layouts no importan features. */
+export function CurrentAccountMenu() {
+  const navigate = useNavigate()
+  const { data: user } = useMe()
+  const selectedAffiliateId = useSessionStore((state) => state.selectedAffiliateId)
+  const selectAffiliate = useSessionStore((state) => state.selectAffiliate)
+  const logout = useLogout()
+
+  if (!user || !selectedAffiliateId) return null
+
+  const handleSelectAffiliate = (affiliateId) => {
+    selectAffiliate(affiliateId)
+    // La sección abierta puede no existir para el otro afiliado.
+    navigate('/panel')
+  }
+
+  return (
+    <AccountMenu
+      user={user}
+      selectedAffiliateId={selectedAffiliateId}
+      onSelectAffiliate={handleSelectAffiliate}
+      onLogout={() => logout.mutate()}
+    />
+  )
+}

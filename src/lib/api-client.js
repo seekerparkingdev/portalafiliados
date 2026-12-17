@@ -8,7 +8,8 @@ export const apiClient = axios.create({ baseURL: env.apiUrl })
 
 apiClient.interceptors.request.use((config) => {
   const { token } = useSessionStore.getState()
-  if (token) config.headers.Authorization = `Bearer ${token}`
+  // Cerrar sesión envía el token de la sesión que termina.
+  if (token && !config.headers.Authorization) config.headers.Authorization = `Bearer ${token}`
   return config
 })
 
@@ -17,8 +18,9 @@ apiClient.interceptors.response.use(
   (error) => {
     const apiError = toApiError(error)
     const { token, endSession } = useSessionStore.getState()
-    // Un login incorrecto también responde 401, pero ahí no hay sesión que cerrar.
-    if (apiError.status === 401 && token) endSession()
+    // Solo si el rechazo es de la sesión actual: ni un login incorrecto ni una sesión anterior la cierran.
+    const isCurrentSession = token && error.config?.headers?.Authorization === `Bearer ${token}`
+    if (apiError.status === 401 && isCurrentSession) endSession()
     return Promise.reject(apiError)
   },
 )

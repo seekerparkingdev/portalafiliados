@@ -6,7 +6,9 @@ import {
   LoginPage,
   NotFoundPage,
   PanelPlaceholderPage,
+  SelectAffiliatePage,
 } from "@/app/pages";
+import { CurrentAccountMenu } from "@/app/CurrentAccountMenu";
 import { ProtectedRoute } from "@/app/ProtectedRoute";
 import { Spinner } from "@/components/Spinner";
 import { DashboardLayout } from "@/layouts/DashboardLayout";
@@ -31,8 +33,11 @@ export const router = createBrowserRouter([
         element: <ProtectedRoute />,
         children: [
           {
-            element: <DashboardLayout />,
-            children: [{ path: "/panel", element: <PanelPlaceholderPage /> }],
+            element: <DashboardLayout accountMenu={<CurrentAccountMenu />} />,
+            children: [
+              { path: "/elegir-afiliado", element: <SelectAffiliatePage /> },
+              { path: "/panel", element: <PanelPlaceholderPage /> },
+            ],
           },
         ],
       },

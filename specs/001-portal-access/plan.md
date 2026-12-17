@@ -23,7 +23,8 @@ Maquetar el login (4.0) y la activación de cuenta (4.1) con datos simulados, m�
 | Enlace vencido, usado o inválido | Sí, con el estilo de la tarjeta "Invitación vencida" |
 | Aviso en el login para invitado con cuenta de Seeker | Sí, resuelto con el estilo actual |
 | Responsivo | Sí |
-| Selector de afiliado (incluido el caso sin afiliados) | **No**: aviso provisional |
+| Selector de afiliado y mensaje para quien no tiene ninguno | Sí |
+| Menú del encabezado: cambiar de afiliado y cerrar sesión | Sí, sin los enlaces de navegación |
 | Recuperar contraseña: email, código, contraseña nueva y confirmación | Sí |
 | Emails del código y del aviso de cambio | **No**: los envía el backend |
 | Activación sin paso 2 (FR-019) | **No**: aviso provisional |
@@ -51,7 +52,7 @@ El aviso provisional es un único componente con un texto breve y una salida (vo
 
 **Configuración**: `VITE_USE_MOCKS`, `VITE_API_URL` y `VITE_COUNTRY`; quedan fijas al compilar, así que hay un build por país
 
-**Alcance**: 3 pantallas con diseño (login, activación en sus dos países y recuperar contraseña, con sus estados), 1 aviso provisional y 1 panel provisional
+**Alcance**: 4 pantallas con diseño (login, selector de afiliado, activación en sus dos países y recuperar contraseña, con sus estados), el menú de la cuenta, 1 aviso provisional y 1 panel provisional
 
 ## Verificación de la constitución
 
@@ -103,6 +104,7 @@ src/
 │   ├── pages.js                  # páginas con carga diferida
 │   ├── NotFoundPage.jsx
 │   ├── ProtectedRoute.jsx
+│   ├── CurrentAccountMenu.jsx    # conecta el menú de la cuenta con la sesión
 │   └── PanelPlaceholderPage.jsx  # provisional hasta 4.2
 ├── assets/fonts/                 # Inter variable (woff2) y su licencia
 ├── components/
@@ -114,12 +116,13 @@ src/
 │   └── PendingDesignNotice.jsx   # aviso provisional
 ├── config/
 │   ├── env.js
+│   ├── roles.js                  # nombre visible de cada rol
 │   ├── legal-links.js            # términos y privacidad, sin dirección todavía
 │   ├── tax-regimes.js            # catálogo del SAT
 │   └── vat-conditions.js         # condición frente al IVA (Argentina)
 ├── layouts/
 │   ├── CenteredLayout.jsx        # pantallas públicas centradas
-│   └── DashboardLayout.jsx       # mínimo: logo y contenido
+│   └── DashboardLayout.jsx       # logo, menú de la cuenta y contenido
 ├── lib/
 │   ├── api-client.js  api-error.js  query-client.js
 │   └── session-store.js
@@ -133,6 +136,8 @@ src/
     │                 RecoveryEmailStep.jsx  RecoveryCodeStep.jsx
     │                 RecoveryPasswordStep.jsx  RecoveryDoneStep.jsx
     │                 TextAction.jsx          # acción con aspecto de enlace
+    │                 AffiliateList.jsx  AccountMenu.jsx
+    │                 profile-name.js         # "Ana · Ocesa" e iniciales
     │                 payout-country.js       # textos y campos del paso 2 y 3 por país
     ├── hooks/        useLogin.js  useLogout.js  useMe.js  useInvitation.js
     │                 useActivateAccount.js  useSavePayoutData.js  useRenewInvitation.js
@@ -142,7 +147,7 @@ src/
     │                 password-recovery.mock.js
     ├── pages/        LoginPage.jsx  ActivationPage.jsx
     │                 ForgotPasswordPage.jsx  # recuperar contraseña: un paso por vez
-    │                 SelectAffiliatePage.jsx # provisional
+    │                 SelectAffiliatePage.jsx # selector y caso sin afiliados
     └── schemas/      auth.schema.js  invitation.schema.js  payout-data.schema.js
                       password.schema.js  password-recovery.schema.js
 ```
@@ -168,7 +173,7 @@ La primera entrega son los pasos 1 y 2.
 1. **Base**: dependencias, alias, tokens, fuente, cliente HTTP, sesión, rutas y componentes de formulario.
 2. **Historia 1**: login y entrada al panel provisional.
 3. **Historia 2**: activación completa.
-4. **Historia 3**: solo la lógica y el aviso provisional; la pantalla espera el diseño.
+4. **Historia 3**: selector de afiliado, mensaje para quien no tiene ninguno y menú del encabezado.
 5. **Historia 4**: bloqueo por intentos.
 6. **Historia 5**: enlaces vencidos, usados e inválidos.
 7. **Cierre**: accesibilidad, revisión en los 5 anchos y comparación con Figma.
@@ -176,7 +181,7 @@ La primera entrega son los pasos 1 y 2.
 9. **Historia 6**: recuperar contraseña, y después la misma revisión del cierre sobre lo que cambió.
 10. **Argentina**: país en la configuración, datos para cobrar y resumen, y revisión de los dos países.
 
-Hechos los pasos 1 a 3 y 5 a 10; el 4 espera el diseño.
+Hechos los 10 pasos. La activación sin paso 2 (FR-019) espera el diseño.
 
 ## Cambios en lo ya construido
 

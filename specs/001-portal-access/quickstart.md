@@ -69,7 +69,7 @@ Los mocks no guardan la contraseña creada en la activación ni en la recuperaci
 | 18 | Con la sesión de Ana, abrir `demo-vigente` y, por separado, `demo-con-cuenta` | Se cierra la sesión de Ana y sigue la persona invitada | Casos límite |
 | 19 | Con la sesión de Ana, abrir `demo-vencido` | Ve el mensaje; la sesión de Ana sigue | Casos límite |
 | 20 | Fallar 5 veces con un email que no existe | Mismo mensaje de bloqueo | FR-003, FR-004 |
-| 21 | `varios@`, `ninguno@` y `demo-sin-paso-2` | Aviso provisional con salida | FR-007, FR-019 |
+| 21 | `demo-sin-paso-2` | Aviso provisional con salida | FR-019 |
 | 22 | "¿Olvidaste tu contraseña?": enviar vacío y mal escrito; "Volver a ingresar" | Error en el campo, sin envío; vuelve al login | FR-006, FR-029 |
 | 23 | Recuperar con Ana, pegar `482913`, crear la contraseña e ir a ingresar | Cada paso avanza; termina en "Cambiaste tu contraseña" y en el login, sin sesión | FR-030 a FR-035 |
 | 24 | Escribir menos de 6 dígitos; después, un código incorrecto | Botón inactivo; "El código no es correcto." y casillas vacías | FR-031, FR-032 |
@@ -89,6 +89,12 @@ Los mocks no guardan la contraseña creada en la activación ni en la recuperaci
 | 38 | Argentina, de cero: "Completar después" | "Listo" indica datos pendientes, sin aviso de revisión | FR-015, FR-018 |
 | 39 | Sin `VITE_COUNTRY`, y con `mx`: repetir los escenarios 9 y 10 | Igual que antes, sin la nota sobre Argentina | FR-036, FR-039 |
 | 40 | Arrancar y compilar con `VITE_COUNTRY=xx` | Los dos se detienen con un mensaje que nombra los valores válidos | FR-036 |
+| 41 | Ingresar con `varios@`; antes de elegir, abrir `/panel`; elegir Liverpool y recargar | Ve el selector, vuelve a él, llega al panel de Liverpool y sigue ahí al recargar | FR-007 a FR-009 |
+| 42 | Con `varios@` en el panel, abrir el menú y elegir Ocesa; abrirlo de nuevo y cerrarlo con Escape y con un clic afuera | Pasa al panel de Ocesa, marcado en el menú; el menú se cierra | FR-041 |
+| 43 | "Cerrar sesión" desde el menú e ingresar otra vez con `varios@` | Vuelve al login; al ingresar pregunta de nuevo | FR-007, FR-041 |
+| 44 | Ingresar con `ninguno@` y pulsar "Volver a ingresar" | Mensaje sin acceso; vuelve al login sin sesión | FR-040 |
+| 45 | Abrir el menú con Ana | Perfil y "Cerrar sesión", sin lista de afiliados | FR-041 |
+| 46 | Con `varios@`, cambiar `selectedAffiliateId` en el almacenamiento por otro valor y recargar | Se descarta y vuelve al selector | Casos límite |
 
 ## Revisión visual y de accesibilidad
 

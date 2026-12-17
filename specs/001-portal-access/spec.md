@@ -19,7 +19,9 @@ Archivo de Figma "Seeker Side Proyects + Ajustes", página "Seeker Parking V.2 -
 | 4.1 Activar cuenta: Datos para cobrar (paso 2) | [8121:9005](https://www.figma.com/design/yHBd8VwAzFVinlMqxZG8Kj/Seeker-Side-Proyects---Ajustes?node-id=8121-9005) | Escritorio |
 | 4.1.3 Activar cuenta: Listo (paso 3) | [8121:8941](https://www.figma.com/design/yHBd8VwAzFVinlMqxZG8Kj/Seeker-Side-Proyects---Ajustes?node-id=8121-8941) | Escritorio |
 | Invitación vencida (dentro de 6.1) | [5357:26636](https://www.figma.com/design/yHBd8VwAzFVinlMqxZG8Kj/Seeker-Side-Proyects---Ajustes?node-id=5357-26636) | Tarjeta con textos |
-| Selector de afiliado, incluido el caso sin ningún afiliado | (no existe) | **Pendiente: lo entrega diseño** |
+| 4.0 Elegir afiliado | [8194:59777](https://www.figma.com/design/yHBd8VwAzFVinlMqxZG8Kj/Seeker-Side-Proyects---Ajustes?node-id=8194-59777) | Escritorio |
+| Menú para cambiar de afiliado (dentro de 4.2) | [8194:59990](https://www.figma.com/design/yHBd8VwAzFVinlMqxZG8Kj/Seeker-Side-Proyects---Ajustes?node-id=8194-59990) | Escritorio |
+| Cuenta sin ningún afiliado | (no existe) | Se define en esta feature, con la tarjeta del ingreso |
 | Recuperar contraseña: pedir código, verificarlo, contraseña nueva y confirmación, con sus errores | [8175:55962](https://www.figma.com/design/yHBd8VwAzFVinlMqxZG8Kj/Seeker-Side-Proyects---Ajustes?node-id=8175-55962) | Escritorio; incluye los dos emails, que envía el backend |
 | 4.1 Activar cuenta, Argentina: Datos para cobrar (paso 2) | [8185:55965](https://www.figma.com/design/yHBd8VwAzFVinlMqxZG8Kj/Seeker-Side-Proyects---Ajustes?node-id=8185-55965) | Escritorio |
 | 4.1.3 Activar cuenta, Argentina: Listo (paso 3) | [8185:56024](https://www.figma.com/design/yHBd8VwAzFVinlMqxZG8Kj/Seeker-Side-Proyects---Ajustes?node-id=8185-56024) | Escritorio |
@@ -44,6 +46,13 @@ Archivo de Figma "Seeker Side Proyects + Ajustes", página "Seeker Parking V.2 -
 - P: ¿Cómo sabe el portal si pide los datos para cobrar de México o los de Argentina? → R: Por una variable de entorno con valor `mx` o `ar`. Cada publicación del portal atiende a un solo país.
 - P: ¿Qué se hace con la nota "En Argentina se piden CUIT…" de la pantalla de México? → R: Se quita, porque Argentina tiene su propia pantalla.
 - P: ¿Qué se valida del CUIT y del CBU/CVU? → R: Solo la cantidad de dígitos, igual que con RFC y CLABE.
+
+### Sesión 2026-12-17
+
+- P: El diseño del selector trae también el menú del encabezado para cambiar de afiliado y cerrar sesión, que estaba fuera de alcance. ¿Se hace ahora? → R: Sí, sin los enlaces de navegación ni el panel (4.2).
+- P: FR-008 pedía poder cerrar sesión desde el selector y el diseño no lo muestra. ¿Qué vale? → R: El diseño. Se cierra sesión desde el menú, después de elegir.
+- P: ¿Qué ve quien no pertenece a ningún afiliado, si no hay diseño? → R: Un mensaje con la misma tarjeta y "Volver a ingresar", que cierra la sesión.
+- P: ¿Cómo se nombra cada opción? → R: Como en el diseño: primer nombre y afiliado ("Ana · Ocesa"), y el rol como "Admin", "Finanzas" o "Solo lectura".
 
 ## Escenarios de usuario y pruebas *(obligatorio)*
 
@@ -103,6 +112,8 @@ Una persona que pertenece a varios afiliados elige con cuál trabajar después d
 3. **Dado** que aún no eligió, **Cuando** intenta abrir una sección privada, **Entonces** vuelve al selector.
 4. **Dado** una sesión iniciada con un afiliado ya elegido, **Cuando** vuelve a abrir el portal, **Entonces** entra directo al panel de ese afiliado, sin ver el selector.
 5. **Dado** una cuenta sin ningún afiliado, **Cuando** ingresa, **Entonces** ve un mensaje que explica que no tiene acceso y puede volver al ingreso.
+6. **Dado** el panel de un afiliado y una persona con varios, **Cuando** abre el menú del encabezado y elige otro, **Entonces** pasa al panel de ese afiliado y el menú muestra su nombre y rol.
+7. **Dado** el menú del encabezado, **Cuando** pulsa "Cerrar sesión", **Entonces** termina la sesión y vuelve al ingreso.
 
 ---
 
@@ -194,8 +205,10 @@ Quien olvidó su contraseña pide un código por email, lo escribe y crea una co
 
 **Selector de afiliado**
 
-- **FR-007**: El sistema DEBE llevar directo al panel a quien tiene un solo afiliado, y mostrar el selector, como pantalla intermedia entre el ingreso y el panel, a quien tiene más de uno cada vez que ingresa con email y contraseña. Mientras la sesión siga iniciada, DEBE recordar el último afiliado elegido y no volver a preguntar. La pantalla está pendiente de diseño; hasta recibirla, quien tiene varios afiliados o ninguno DEBE ver un aviso provisional con la opción de cerrar sesión.
-- **FR-008**: El selector DEBE mostrar el nombre de cada afiliado y el rol de la persona en él, y permitir cerrar sesión. Se implementa cuando llegue su diseño.
+- **FR-007**: El sistema DEBE llevar directo al panel a quien tiene un solo afiliado, y mostrar el selector, como pantalla intermedia entre el ingreso y el panel, a quien tiene más de uno cada vez que ingresa con email y contraseña. Mientras la sesión siga iniciada, DEBE recordar el último afiliado elegido y no volver a preguntar.
+- **FR-008**: El selector DEBE mostrar "¿Con cuál querés trabajar?", una opción por afiliado con el primer nombre de la persona, el afiliado y el rol ("Admin", "Finanzas" o "Solo lectura"), y el texto que indica que se puede cambiar después desde el menú. No incluye "Cerrar sesión", como en el diseño.
+- **FR-040**: Quien no pertenece a ningún afiliado DEBE ver "Tu cuenta no tiene acceso a ningún afiliado", la indicación de pedir acceso y "Volver a ingresar", que cierra la sesión.
+- **FR-041**: Con un afiliado elegido, el encabezado DEBE mostrar las iniciales, el primer nombre y el afiliado, y abrir un menú con el perfil actual y su rol, la lista de afiliados con el actual marcado y "Cerrar sesión". Elegir otro afiliado DEBE llevar a su panel. Con un solo afiliado no se muestra la lista.
 - **FR-009**: Las secciones privadas DEBEN ser inaccesibles sin sesión iniciada y afiliado elegido.
 
 **Activación (4.1)**
@@ -264,7 +277,7 @@ Quien olvidó su contraseña pide un código por email, lo escribe y crea una co
 - **Idioma**: se usan los textos exactos del diseño, con voseo ("Ingresá", "Probá"), aunque la convención del repo sea español de México/LatAm. Los textos nuevos siguen el mismo tono.
 - **País**: se maquetan los datos para cobrar de México y Argentina. Lo demás del acceso (login, contraseña, enlaces y recuperación) es igual en los dos. Como cada publicación atiende a un solo país, hace falta una para México y otra para Argentina, y los enlaces de invitación deben apuntar a la que corresponde; lo resuelven el backend y el despliegue.
 - **"Recordarme"**: el diseño muestra solo el texto; se agrega una casilla.
-- **Diseños pendientes**: selector de afiliado y activación sin paso 2 se maquetan cuando diseño los entregue; mientras tanto muestran un aviso provisional, y los escenarios que dependen de ellos se validan recién entonces. Si cambian el comportamiento descrito aquí, se actualiza la spec. El resto no depende de ellos.
+- **Diseños pendientes**: la activación sin paso 2 se maqueta cuando diseño la entregue; mientras tanto muestra un aviso provisional, y los escenarios que dependen de ella se validan recién entonces. Si cambia el comportamiento descrito aquí, se actualiza la spec. El resto no depende de ella.
 - **Bloqueo y errores**: se diseñan con el estilo de la tarjeta de ingreso. El bloqueo muestra el mensaje fijo, sin cuenta regresiva.
 - **Recuperar contraseña**: los dos emails (código y aviso del cambio) y el cierre de las otras sesiones corresponden al backend. Cambiar la contraseña levanta el bloqueo por intentos (FR-004), porque la persona demostró que controla el correo; el backend lo confirma.
 - **Texto informativo del login**: el diseño de la recuperación lo sigue mostrando, pero no se muestra (FR-001).
@@ -274,4 +287,4 @@ Quien olvidó su contraseña pide un código por email, lo escribe y crea una co
 - **Términos y aviso de privacidad**: faltan las direcciones de los documentos; los enlaces quedan provisionales.
 - **Invitado con cuenta de Seeker**: completa los datos para cobrar después, desde Pagos. El backend vincula la cuenta con el afiliado.
 - **Pendiente con negocio/legal**: ese invitado no pasa por la casilla de términos del programa de afiliados; falta definir dónde los acepta. No bloquea la maquetación.
-- **Fuera de alcance**: vista compartida `/r/<token>` y su PIN (5.x, spec aparte), cambio de afiliado desde dentro del portal y cierre de sesión desde el panel (llegan con el diseño del panel 4.2; hasta entonces, para salir hay que borrar los datos del sitio), edición posterior de datos de cobro (4.5 y 4.6) y pantallas del backoffice.
+- **Fuera de alcance**: vista compartida `/r/<token>` y su PIN (5.x, spec aparte), enlaces de navegación del encabezado (llegan con el panel 4.2), edición posterior de datos de cobro (4.5 y 4.6) y pantallas del backoffice.

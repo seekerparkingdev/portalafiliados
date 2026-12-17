@@ -3,16 +3,17 @@ import { useSessionStore } from '@/lib/session-store'
 import { logout } from '../api/auth.api'
 import { clearSessionQueries } from './useInvitation'
 
-/** Cierra la sesión. Si el servidor falla, igual se cierra en este navegador. */
+/** Cierra la sesión en este navegador al instante y avisa al servidor sin esperar su respuesta. */
 export function useLogout() {
   const queryClient = useQueryClient()
-  const endSession = useSessionStore((state) => state.endSession)
 
   return useMutation({
-    mutationFn: logout,
-    onSettled: () => {
+    mutationFn: async () => {
+      const { token, endSession } = useSessionStore.getState()
+      if (!token) return
       endSession()
       clearSessionQueries(queryClient)
+      await logout(token)
     },
   })
 }

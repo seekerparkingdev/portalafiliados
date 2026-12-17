@@ -179,8 +179,8 @@ contraseña nueva ├─ guardar ──► confirmación ──► login
 
 ```text
 correcto ──► 1 afiliado ──► panel
-         ├─► 2 o más ────► aviso provisional (selector pendiente de diseño)
-         └─► ninguno ────► aviso provisional
+         ├─► 2 o más ────► selector ──► panel del afiliado elegido
+         └─► ninguno ────► mensaje sin acceso ──► login
 incorrecto (1 a 4) ──► mensaje genérico
 incorrecto (5) ──► bloqueo de 15 min ──► contador en cero
 ```
