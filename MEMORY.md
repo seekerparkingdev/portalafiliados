@@ -4,15 +4,12 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 
 ## Estado actual
 
-- Base técnica lista (rutas, sesión, cliente HTTP, tokens, componentes) login (4.0) y activación (4.1) con mocks.
-- Spec Kit instalado con integración Claude (`.specify/`, `.claude/skills/speckit-*`).
-- Constitución v1.0.1 (2026-12-16) en `.specify/memory/constitution.md`.
+- Spec Kit con integración Claude (`.specify/`, `.claude/skills/speckit-*`); constitución v1.0.1.
 - Feature 001 (`specs/001-portal-access`, ingreso 4.0 y activación 4.1): 120 tareas hechas, con
   recuperar contraseña, Argentina (`VITE_COUNTRY=ar`; lo que cambia por país, en `payout-country.js`)
   y variantes por rol (`demo-lectura`, `demo-datos-cargados`, `demo-datos-simultaneos`).
-- Feature 002 (`specs/002-shared-results-view`, vista compartida con PIN 5.x): 34 tareas hechas; se
-  prueba en `/r/demo-publico` y `/r/demo-pin` (PIN `482913`). El stash "Vista compartida (spec 002)"
-  es una versión anterior: no usar `git stash pop`.
+- Feature 002 (vista compartida 5.x): 34 tareas; `/r/demo-publico` y `/r/demo-pin` (PIN `482913`).
+  El stash "Vista compartida (spec 002)" es una versión anterior: no usar `git stash pop`.
 - Feature 003 (`specs/003-affiliate-dashboard`, Mi panel 4.2/4.6 y navegación): 53 tareas hechas, con
   convergencia. Se prueba con `panel@seeker.test` (un afiliado por caso). Primera carga con 4G
   normal (8,1 Mb/s, 165 ms, sin caché): 2,9 s de 3 s, sin margen; filtros 0,7 s de 2 s.
@@ -20,6 +17,9 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
   convergencia. Mismos afiliados + "Sin links asignados"; QR e historias de los mocks son de
   prueba (no QR reales). Carga 2,9 s de 3 s; búsqueda ~30 ms. Copiar/compartir y aviso de pausa
   pasaron a `src/`; venues y eventos simulados, a `src/mocks/scopes.js`.
+- Feature 005 (`specs/005-events-summary`, Eventos 4.7): 33 tareas hechas (2026-12-18). Suma
+  `sections.events` a la configuración; Eventos no va en la barra inferior (`isInBottomNav: false`) y se
+  llega desde "Ver todos los eventos" de Mi panel. Carga 2,9 s de 3 s; filtros 0,7 s.
 - Antes de publicar: API real (contratos en espera), `X-Robots-Tag` y compresión en el servidor.
 - Repo con remoto en GitHub (`origin`, rama `master`).
 
@@ -65,5 +65,5 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 
 ## Próximos pasos
 
-- `/speckit-specify` por feature: 4.4 Ventas, 4.5 Pagos, 4.7 Eventos y Cuenta.
+- `/speckit-specify` por feature: 4.4 Ventas, 4.5 Pagos y Cuenta.
 - Elegir test runner (probablemente Vitest + Testing Library).

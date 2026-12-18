@@ -210,6 +210,10 @@ export default function DashboardPage() {
                 onCopy={copy}
                 isCopyDisabled={isPaused}
                 notice={failure?.key.startsWith('event-') && <CopyFailedAlert url={failure.url} />}
+                // Única forma de llegar a Eventos en el celular (spec 005 FR-004).
+                footerLink={
+                  access.sections.events ? { to: '/eventos', label: 'Ver todos los eventos' } : undefined
+                }
                 className="md:col-start-2"
               />
               <LinkList

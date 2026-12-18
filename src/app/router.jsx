@@ -3,6 +3,7 @@ import { createBrowserRouter, Navigate, Outlet } from "react-router";
 import {
   ActivationPage,
   DashboardPage,
+  EventsPage,
   LinksPage,
   ForgotPasswordPage,
   LoginPage,
@@ -53,6 +54,7 @@ export const router = createBrowserRouter([
                 children: [
                   { path: "/panel", element: <DashboardPage /> },
                   { path: "/mis-links", element: <LinksPage /> },
+                  { path: "/eventos", element: <EventsPage /> },
                   // Provisionales hasta que cada sección tenga su spec (FR-025).
                   { path: "/ventas", element: <SectionPlaceholderPage title="Ventas" /> },
                   { path: "/pagos", element: <SectionPlaceholderPage title="Pagos" /> },

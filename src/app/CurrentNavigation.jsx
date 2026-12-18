@@ -11,7 +11,9 @@ export function CurrentNavigation({ variant }) {
   const { data: access } = useAffiliateAccess()
   if (!access) return null
 
-  const sections = PORTAL_SECTIONS.filter((section) => section.isEnabled(access)).map(
+  const sections = PORTAL_SECTIONS.filter(
+    (section) => section.isEnabled(access) && (variant !== 'bottom' || section.isInBottomNav !== false),
+  ).map(
     ({ path, label, mobileLabel }) => ({ path, label: variant === 'bottom' ? mobileLabel : label }),
   )
 

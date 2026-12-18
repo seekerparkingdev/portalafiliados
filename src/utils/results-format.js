@@ -33,6 +33,27 @@ export const formatMoney = (amount, { country, currency }) =>
     maximumFractionDigits: 2,
   }).format(amount)
 
+const MILLION = 1_000_000
+
+/**
+ * Monto abreviado desde un millón ("$1.68M"), como el diseño de Resumen de eventos (spec 005 D10);
+ * debajo, completo. Quien lo use debe dar el monto completo a lectores de pantalla y en `title`.
+ * @param {number} amount
+ * @param {{ country: Country, currency: string }} options
+ */
+export function formatMoneyShort(amount, { country, currency }) {
+  if (Math.abs(amount) < MILLION) return formatMoney(amount, { country, currency })
+  const compact = new Intl.NumberFormat(COUNTRIES[country].locale, {
+    style: 'currency',
+    currency,
+    notation: 'compact',
+    compactDisplay: 'short',
+    maximumFractionDigits: 2,
+  }).format(amount)
+  // `Intl` separa el sufijo con un espacio ("$1.68 M"); el diseño lo muestra junto ("$1.68M").
+  return compact.replace(/\s/g, '')
+}
+
 /**
  * @param {number} reservations
  * @param {Country} country

@@ -26,9 +26,11 @@ const MAX_ROWS = 3
  *   onCopy: (key: string, url: string) => void,
  *   isCopyDisabled?: boolean,
  *   notice?: import('react').ReactNode,
+ *   footerLink?: { to: string, label: string },
  *   className?: string,
  * }} props `showsAllLinks`: Mis links está habilitada; se ven 3 filas y "Todos los links". `notice`
- * va al pie, para el aviso de copia fallida.
+ * va al pie, para el aviso de copia fallida. `footerLink`: enlace al pie de la lista, como "Ver todos
+ * los eventos" (spec 005 FR-004).
  */
 export function LinkList({
   title,
@@ -39,6 +41,7 @@ export function LinkList({
   onCopy,
   isCopyDisabled = false,
   notice,
+  footerLink,
   className = '',
 }) {
   const titleId = useId()
@@ -98,6 +101,16 @@ export function LinkList({
         </ul>
       )}
       {notice}
+      {footerLink && (
+        <div className="border-t border-track pt-3">
+          <Link
+            to={footerLink.to}
+            className="text-sm font-bold text-action underline underline-offset-2 hover:text-action-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action max-md:inline-flex max-md:min-h-11 max-md:items-center"
+          >
+            {footerLink.label}
+          </Link>
+        </div>
+      )}
     </section>
   )
 }

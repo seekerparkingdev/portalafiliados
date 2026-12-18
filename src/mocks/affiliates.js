@@ -1,5 +1,5 @@
 // Afiliados simulados. Solo lo importan archivos de mocks: los de `auth` (configuración), `dashboard`
-// (cifras) y `links` deben coincidir. Casos en el quickstart.md de las specs 003 y 004.
+// (cifras), `links` y `events` deben coincidir. Casos en el quickstart.md de las specs 003, 004 y 005.
 
 /**
  * @typedef {Object} MockAffiliate
@@ -15,6 +15,9 @@
  * @property {boolean} [losesAccess] La persona deja de pertenecer en la segunda consulta.
  * @property {boolean} [dashboardFails] Falla el panel.
  * @property {boolean} [linksFail] Falla la lista de Mis links.
+ * @property {boolean} [eventsFail] Falla Resumen de eventos.
+ * @property {boolean} [includesServiceCharge] Sus montos incluyen service charge.
+ * @property {boolean} [onlyFinishedEvents] Todos sus eventos ya terminaron.
  * @property {boolean} [noLinks] Comparte links pero Seeker todavía no le asignó ninguno.
  * @property {boolean} [failsAfterFirst] El panel falla después de la primera consulta.
  * @property {boolean} [neverSold]
@@ -27,14 +30,14 @@ const FULL_ACCESS = {
   currency: 'MXN',
   sharesLinks: true,
   isPaused: false,
-  sections: { links: true, payments: true },
+  sections: { links: true, payments: true, events: true },
   commissionMode: 'amount_and_value',
   canChooseOrigin: true,
 }
 
 const NO_LINKS = {
   sharesLinks: false,
-  sections: { links: false, payments: true },
+  sections: { links: false, payments: true, events: true },
   canChooseOrigin: false,
 }
 
@@ -71,7 +74,7 @@ const PANEL_AFFILIATES = [
   createAffiliate(
     'secciones-apagadas',
     'Secciones apagadas',
-    { sections: { links: false, payments: false } },
+    { sections: { links: false, payments: false, events: false } },
     { scope: 'long' },
   ),
   createAffiliate('listas-largas', 'Listas largas', {}, { scope: 'long' }),
@@ -87,7 +90,19 @@ const PANEL_AFFILIATES = [
     neverSold: true,
     noLinks: true,
   }),
-  createAffiliate('sin-conexion', 'Sin conexión', {}, { dashboardFails: true, linksFail: true }),
+  createAffiliate('sin-conexion', 'Sin conexión', {}, {
+    dashboardFails: true,
+    linksFail: true,
+    eventsFail: true,
+  }),
+  createAffiliate('con-service-charge', 'Con service charge', {}, { includesServiceCharge: true }),
+  createAffiliate('sin-eventos-proximos', 'Sin eventos próximos', {}, {
+    scope: 'long',
+    onlyFinishedEvents: true,
+  }),
+  createAffiliate('eventos-apagados', 'Eventos apagados', {
+    sections: { links: true, payments: true, events: false },
+  }),
   createAffiliate('falla-al-filtrar', 'Falla al filtrar', {}, { failsAfterFirst: true }),
   createAffiliate('configuracion-con-error', 'Configuración con error', {}, { accessFails: true }),
   createAffiliate('acceso-quitado', 'Acceso quitado', {}, { losesAccess: true }),

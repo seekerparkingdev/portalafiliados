@@ -1,0 +1,19 @@
+import { formatMoney, formatMoneyShort } from '@/utils/results-format'
+
+/**
+ * Monto abreviado desde un millón ("$1.68M"), con el completo al pasar el mouse y para lectores de
+ * pantalla (D10, FR-019).
+ * @param {{ amount: number, country: 'mx' | 'ar', currency: string }} props
+ */
+export function ShortMoney({ amount, country, currency }) {
+  const full = formatMoney(amount, { country, currency })
+  const short = formatMoneyShort(amount, { country, currency })
+  if (short === full) return full
+
+  return (
+    <span title={full}>
+      <span aria-hidden="true">{short}</span>
+      <span className="sr-only">{full}</span>
+    </span>
+  )
+}

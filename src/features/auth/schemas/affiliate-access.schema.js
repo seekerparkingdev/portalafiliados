@@ -8,7 +8,7 @@ export const affiliateAccessSchema = z.object({
   currency: z.enum(['MXN', 'ARS']),
   sharesLinks: z.boolean(),
   isPaused: z.boolean(),
-  sections: z.object({ links: z.boolean(), payments: z.boolean() }),
+  sections: z.object({ links: z.boolean(), payments: z.boolean(), events: z.boolean() }),
   commissionMode: z.enum(['amount', 'amount_and_value', 'none']),
   canChooseOrigin: z.boolean(),
 })
@@ -22,7 +22,8 @@ export const affiliateAccessSchema = z.object({
  * @property {'MXN' | 'ARS'} currency
  * @property {boolean} sharesLinks
  * @property {boolean} isPaused
- * @property {{ links: boolean, payments: boolean }} sections
+ * @property {{ links: boolean, payments: boolean, events: boolean }} sections `events`: si Seeker habilitó
+ *   "Resumen de eventos" (spec 005).
  * @property {'amount' | 'amount_and_value' | 'none'} commissionMode Qué montos ve.
  * @property {boolean} canChooseOrigin Si puede elegir entre todas las ventas y las de sus links.
  */

@@ -3,6 +3,7 @@
  * @property {string} path
  * @property {string} label Nombre en el encabezado.
  * @property {string} mobileLabel Nombre en la barra inferior del celular.
+ * @property {boolean} [isInBottomNav] `false`: solo en el encabezado, no en la barra inferior.
  * @property {(access: import('@/features/auth/schemas/affiliate-access.schema').AffiliateAccess) => boolean} isEnabled
  */
 
@@ -19,6 +20,14 @@ export const PORTAL_SECTIONS = [
     label: 'Mis links',
     mobileLabel: 'Links',
     isEnabled: (access) => access.sharesLinks && access.sections.links,
+  },
+  // Solo en el encabezado: en el celular se llega desde "Ver todos los eventos" de Mi panel (spec 005 FR-004).
+  {
+    path: '/eventos',
+    label: 'Eventos',
+    mobileLabel: 'Eventos',
+    isInBottomNav: false,
+    isEnabled: (access) => access.sections.events,
   },
   { path: '/ventas', label: 'Ventas', mobileLabel: 'Ventas', isEnabled: () => true },
   { path: '/pagos', label: 'Pagos', mobileLabel: 'Pagos', isEnabled: (access) => access.sections.payments },
