@@ -21,9 +21,10 @@ const VARIANTS = {
 
 /**
  * Navegación principal del portal (FR-023, FR-024). `NavLink` marca la sección actual con
- * `aria-current="page"`.
+ * `aria-current="page"`. Una sección con `attentionLabel` lleva un punto de aviso, que se anuncia con ese
+ * texto (spec 007 A16, FR-033).
  * @param {{
- *   sections: { path: string, label: string }[],
+ *   sections: { path: string, label: string, attentionLabel?: string }[],
  *   variant: 'header' | 'bottom',
  * }} props
  */
@@ -33,10 +34,18 @@ export function MainNavigation({ sections, variant }) {
   return (
     <nav aria-label="Secciones">
       <ul className={styles.list}>
-        {sections.map(({ path, label }) => (
+        {sections.map(({ path, label, attentionLabel }) => (
           <li key={path}>
             <NavLink to={path} className={({ isActive }) => `${styles.link(isActive)} ${FOCUS_RING}`}>
-              {label}
+              {attentionLabel ? (
+                <span className="inline-flex items-center gap-1.5">
+                  <span aria-hidden="true">{label}</span>
+                  <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-danger-field" />
+                  <span className="sr-only">{attentionLabel}</span>
+                </span>
+              ) : (
+                label
+              )}
             </NavLink>
           </li>
         ))}

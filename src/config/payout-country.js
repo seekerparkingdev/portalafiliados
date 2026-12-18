@@ -4,10 +4,11 @@ import { VAT_CONDITIONS } from '@/config/vat-conditions'
 import {
   argentinaPayoutDataFormSchema,
   payoutDataFormSchema,
-} from '../schemas/payout-data.schema'
+} from '@/utils/payout-data.schema'
 
 /**
- * Lo que cambia entre países en los pasos 2 y 3 de la activación.
+ * Lo que cambia entre países en los datos para cobrar: pasos 2 y 3 de la activación (spec 001) y
+ * "Completar datos para cobrar" de Pagos (spec 007).
  * @typedef {Object} PayoutCountry
  * @property {import('zod').ZodType} schema
  * @property {string} legalNamePlaceholder
@@ -35,7 +36,7 @@ const PAYOUT_COUNTRIES = {
     },
     bankAccount: { name: 'clabe', label: 'CLABE interbancaria', placeholder: '18 dígitos' },
     certificateLabel: 'Constancia de situación fiscal (PDF)',
-    /** @param {import('../schemas/payout-data.schema').PayoutDataSummary} summary */
+    /** @param {import('@/utils/payout-data.schema').PayoutDataSummary} summary */
     getSummaryRows: (summary) => [
       { label: 'Razón social', value: summary.legalName },
       { label: 'RFC', value: summary.taxIdMasked },
@@ -59,7 +60,7 @@ const PAYOUT_COUNTRIES = {
     bankAccount: { name: 'cbu', label: 'CBU / CVU', placeholder: '22 dígitos' },
     certificateLabel: 'Constancia de inscripción en ARCA (PDF)',
     note: 'Condición frente al IVA: Responsable inscripto, Monotributo o Exento.',
-    /** @param {import('../schemas/payout-data.schema').ArgentinaPayoutDataSummary} summary */
+    /** @param {import('@/utils/payout-data.schema').ArgentinaPayoutDataSummary} summary */
     getSummaryRows: (summary) => [
       { label: 'Razón social', value: summary.legalName },
       { label: 'CUIT', value: summary.taxIdMasked },
@@ -79,3 +80,12 @@ const PAYOUT_COUNTRIES = {
 
 /** Configuración del país de esta publicación. */
 export const payoutCountry = PAYOUT_COUNTRIES[env.country]
+
+/** Valores iniciales del formulario de datos para cobrar del país de esta publicación. */
+export const PAYOUT_DATA_DEFAULTS = {
+  legalName: '',
+  taxId: '',
+  [payoutCountry.taxStatus.name]: '',
+  [payoutCountry.bankAccount.name]: '',
+  taxCertificate: null,
+}

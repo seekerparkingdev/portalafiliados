@@ -46,7 +46,11 @@ export function AffiliateAccessGate() {
   if (!access) return <Spinner className="flex-1" />
 
   // Una sección que el afiliado no tiene habilitada lleva al panel, también escribiendo la dirección.
-  const section = PORTAL_SECTIONS.find(({ path }) => path === pathname.replace(/\/$/, ''))
+  // Por el comienzo de la dirección: `/pagos/datos-para-cobrar` es parte de Pagos (spec 007 D8).
+  const currentPath = pathname.replace(/\/$/, '')
+  const section = PORTAL_SECTIONS.find(
+    ({ path }) => currentPath === path || currentPath.startsWith(`${path}/`),
+  )
   if (section && !section.isEnabled(access)) return <Navigate to="/panel" replace />
 
   return (

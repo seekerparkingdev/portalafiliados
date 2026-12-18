@@ -1,3 +1,4 @@
+// Datos para cobrar: los usan la activación (spec 001) y Pagos (spec 007, research D7).
 import { z } from 'zod'
 import { TAX_REGIMES } from '@/config/tax-regimes'
 import { VAT_CONDITIONS } from '@/config/vat-conditions'
@@ -23,6 +24,12 @@ const digits = (length, message) =>
     .transform((value) => value.replace(/[\s-]/g, ''))
     .pipe(z.string().regex(new RegExp(`^\\d{${length}}$`), message))
 
+/** CLABE de México: se puede pegar con espacios o guiones. También la usa Pagos (spec 007). */
+export const clabeSchema = digits(18, 'La CLABE tiene 18 dígitos')
+
+/** CBU o CVU de Argentina. También lo usa Pagos (spec 007). */
+export const cbuSchema = digits(22, 'El CBU o CVU tiene 22 dígitos')
+
 /** México */
 export const payoutDataFormSchema = z.object({
   legalName,
@@ -34,7 +41,7 @@ export const payoutDataFormSchema = z.object({
     TAX_REGIMES.map(({ code }) => code),
     { error: 'Elegí un régimen fiscal' },
   ),
-  clabe: digits(18, 'La CLABE tiene 18 dígitos'),
+  clabe: clabeSchema,
   taxCertificate,
 })
 
@@ -47,7 +54,7 @@ export const argentinaPayoutDataFormSchema = z.object({
   legalName,
   taxId: digits(11, 'El CUIT tiene 11 dígitos'),
   vatCondition,
-  cbu: digits(22, 'El CBU o CVU tiene 22 dígitos'),
+  cbu: cbuSchema,
   taxCertificate,
 })
 

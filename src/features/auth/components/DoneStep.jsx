@@ -1,10 +1,10 @@
 import { Link } from 'react-router'
 import { Alert } from '@/components/Alert'
 import { Button } from '@/components/Button'
-import { payoutCountry } from './payout-country'
+import { payoutCountry } from '@/config/payout-country'
 import { StepHeading } from './StepHeading'
 
-/** @param {{ summary: import('../schemas/payout-data.schema').AnyPayoutDataSummary }} props */
+/** @param {{ summary: import('@/utils/payout-data.schema').AnyPayoutDataSummary }} props */
 function PayoutSummary({ summary }) {
   return (
     <dl className="flex flex-col gap-3 text-sm">
@@ -36,7 +36,7 @@ function PanelLink({ className }) {
  * Último paso: cuenta lista.
  * @param {{
  *   payoutStatus: PayoutStatus,
- *   summary?: import('../schemas/payout-data.schema').AnyPayoutDataSummary | null,
+ *   summary?: import('@/utils/payout-data.schema').AnyPayoutDataSummary | null,
  *   isReadOnly?: boolean,
  *   onLoadPayoutData: () => void,
  *   headingRef?: import('react').Ref<HTMLHeadingElement>,

@@ -1,5 +1,6 @@
 // Afiliados simulados. Solo lo importan archivos de mocks: los de `auth` (configuración), `dashboard`
-// (cifras), `links`, `events` y `sales` deben coincidir. Casos en el quickstart.md de las specs 003 a 006.
+// (cifras), `links`, `events`, `sales` y `payments` deben coincidir. Casos en el quickstart.md de las specs
+// 003 a 007.
 
 /**
  * @typedef {Object} MockAffiliate
@@ -26,6 +27,17 @@
  * @property {boolean} [neverSold]
  * @property {'short' | 'long' | 'empty'} [scope] Cantidad de venues y eventos.
  * @property {number} [collectedThisYear]
+ * @property {'awaiting_invoice' | 'in_review' | 'rejected' | 'ready' | 'paid' | 'accumulated' | 'none'} [settlement]
+ *   Estado de la liquidación de la tarjeta de Pagos (spec 007). Sin él: `awaiting_invoice`, o `none` si nunca vendió.
+ * @property {'month' | 'fortnight' | 'event'} [settlementFrequency] Frecuencia de liquidación. Sin ella: `month`.
+ * @property {boolean} [requiresInvoice] `false`: sin factura obligatoria. Sin él: `true`.
+ * @property {boolean} [addsVat] `false`: no factura con IVA. Sin él: `true`.
+ * @property {number} [extraOpenSettlements] Liquidaciones abiertas además de la de la tarjeta.
+ * @property {boolean} [payoutDataPending] Saltó los datos para cobrar al activar la cuenta.
+ * @property {boolean} [accountOnHold] Cambió la cuenta hace poco: pagos en espera 24 h.
+ * @property {'amount' | 'tax_id'} [invoiceMismatch] La factura que suba no coincide.
+ * @property {boolean} [paymentsFail] Falla Pagos.
+ * @property {boolean} [receiptFails] Falla la descarga del comprobante de pago.
  */
 
 const FULL_ACCESS = {
@@ -98,6 +110,7 @@ const PANEL_AFFILIATES = [
     linksFail: true,
     eventsFail: true,
     salesFail: true,
+    paymentsFail: true,
   }),
   createAffiliate('con-service-charge', 'Con service charge', {}, { includesServiceCharge: true }),
   createAffiliate('sin-eventos-proximos', 'Sin eventos próximos', {}, {
@@ -111,10 +124,35 @@ const PANEL_AFFILIATES = [
     sections: { links: true, payments: true, events: true, sales: false },
   }),
   createAffiliate('comision-solo-propias', 'Comisión solo por sus ventas', {}, { commissionOnlyOwn: true }),
-  createAffiliate('falla-la-descarga', 'Falla la descarga', {}, { salesExportFails: true }),
+  createAffiliate('falla-la-descarga', 'Falla la descarga', {}, {
+    salesExportFails: true,
+    settlement: 'paid',
+    receiptFails: true,
+  }),
   createAffiliate('falla-al-filtrar', 'Falla al filtrar', {}, { failsAfterFirst: true }),
   createAffiliate('configuracion-con-error', 'Configuración con error', {}, { accessFails: true }),
   createAffiliate('acceso-quitado', 'Acceso quitado', {}, { losesAccess: true }),
+  // Pagos y facturas (spec 007): un afiliado por estado o caso.
+  createAffiliate('factura-en-revision', 'Factura en revisión', {}, { settlement: 'in_review' }),
+  createAffiliate('factura-rechazada', 'Factura rechazada', {}, { settlement: 'rejected' }),
+  createAffiliate('lista-para-pagar', 'Lista para pagar', {}, { settlement: 'ready' }),
+  createAffiliate('pago-nuevo', 'Pago nuevo', {}, { settlement: 'paid' }),
+  createAffiliate('acumulada', 'Acumulada', {}, { settlement: 'accumulated' }),
+  createAffiliate('sin-factura-obligatoria', 'Sin factura obligatoria', {}, {
+    settlement: 'ready',
+    requiresInvoice: false,
+  }),
+  createAffiliate('sin-iva', 'Sin IVA', {}, { addsVat: false }),
+  createAffiliate('quincenal', 'Quincenal', {}, { settlementFrequency: 'fortnight' }),
+  createAffiliate('por-evento', 'Por evento', {}, {
+    settlementFrequency: 'event',
+    extraOpenSettlements: 2,
+  }),
+  createAffiliate('datos-para-cobrar-pendientes', 'Datos para cobrar pendientes', {}, {
+    payoutDataPending: true,
+  }),
+  createAffiliate('cuenta-en-espera', 'Cuenta en espera', {}, { accountOnHold: true }),
+  createAffiliate('factura-que-no-coincide', 'Factura que no coincide', {}, { invoiceMismatch: 'amount' }),
 ]
 
 const AFFILIATES = [OCESA, ...PANEL_AFFILIATES]

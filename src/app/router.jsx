@@ -8,8 +8,9 @@ import {
   ForgotPasswordPage,
   LoginPage,
   NotFoundPage,
+  PaymentsPage,
+  PayoutDataPage,
   SalesPage,
-  SectionPlaceholderPage,
   SelectAffiliatePage,
   SharedViewPage,
 } from "@/app/pages";
@@ -57,8 +58,8 @@ export const router = createBrowserRouter([
                   { path: "/mis-links", element: <LinksPage /> },
                   { path: "/eventos", element: <EventsPage /> },
                   { path: "/ventas", element: <SalesPage /> },
-                  // Provisional hasta que la sección tenga su spec (FR-025).
-                  { path: "/pagos", element: <SectionPlaceholderPage title="Pagos" /> },
+                  { path: "/pagos", element: <PaymentsPage /> },
+                  { path: "/pagos/datos-para-cobrar", element: <PayoutDataPage /> },
                 ],
               },
             ],

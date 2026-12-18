@@ -23,6 +23,9 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - Feature 006 (`specs/006-affiliate-sales`, Ventas 4.4): 37 tareas hechas (2026-12-18). Ventas aparece solo con
   «Detalle por reserva» (sin ella, Eventos no enlaza a Ventas). `CustomRangeForm` y `ShortMoney` pasaron a
   `src/components`; el esquema del rango, a `src/utils/period.js`. Carga 2,9 s de 3 s; filtros 0,7 s.
+- Feature 007 (`specs/007-affiliate-payments`, Pagos 4.5): 41 tareas hechas (2026-12-18); carga 2,9 s de 3 s. Datos para cobrar
+  compartidos: `payout-country.js` en `src/config`, esquema en `src/utils`, campos en `src/components`; cuentas
+  simuladas en `src/mocks/accounts.js` (el mock de Pagos necesita el rol). Probar con `panel@seeker.test`.
 - Antes de publicar: API real (contratos en espera), `X-Robots-Tag` y compresión en el servidor.
 - Repo con remoto en GitHub (`origin`, rama `master`).
 
@@ -52,13 +55,15 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
   stdio si no está en la sesión) con su plugin abierto en Figma Desktop ("plugin not connected" si
   no). Estados y errores: sección 6 de la página de Afiliados.
 - No agregar UI fuera de la spec o del diseño sin preguntar (pasó con "Cerrar sesión").
+- Los mocks se importan dentro de `if (import.meta.env.VITE_USE_MOCKS === 'true')`: en una función aparte
+  quedan en el build de producción.
 - Vite no permite dos `npm run dev` a la vez en este proyecto: para probar aparte, compilar con
   mocks en otra carpeta y servirla.
 - `VITE_USE_MOCKS=true` en `.env` o `.env.local` mete los mocks en `npm run build`: usar
   `.env.development.local`, que solo aplica a `npm run dev`.
 - TanStack Query pausa los pedidos sin conexión: `networkMode: 'always'` en `query-client.js`.
 - Las funciones que no son componentes no van en `components/`: si sirven a varias features, en `src/utils/`
-  (p. ej. `results-format.js`). `payout-country.js` y `profile-name.js` de `auth` siguen ahí, sin decidir.
+  (p. ej. `results-format.js`). `profile-name.js` de `auth` sigue ahí, sin decidir.
 - Playwright: el navegador en caché (`chromium-1259`) se usa con `executablePath`; instalar `playwright`
   en el scratchpad, no en el repo.
 - React Hook Form: `setFocus` no funciona después de `reset()`; usar `setValue`.
@@ -68,5 +73,5 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 
 ## Próximos pasos
 
-- Ventas: `/speckit-converge`. Después `/speckit-specify` de 4.5 Pagos y Cuenta.
+- Pagos 007 listo; sigue `/speckit-converge`. Después Cuenta y equipo (4.8).
 - Elegir test runner (probablemente Vitest + Testing Library).

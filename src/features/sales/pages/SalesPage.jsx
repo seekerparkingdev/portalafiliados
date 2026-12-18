@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { useOutletContext } from 'react-router'
 import { Button } from '@/components/Button'
+import { Pagination } from '@/components/Pagination'
 import { Spinner } from '@/components/Spinner'
 import { StatusCard } from '@/components/StatusCard'
 import { useNow } from '@/hooks/useNow'
@@ -10,7 +11,6 @@ import { DownloadSalesButton, DownloadSalesError } from '../components/DownloadS
 import { NoSales } from '../components/NoSales'
 import { SalesCards } from '../components/SalesCards'
 import { SalesFilters } from '../components/SalesFilters'
-import { SalesPagination } from '../components/SalesPagination'
 import { SalesTable } from '../components/SalesTable'
 import { SalesTotals } from '../components/SalesTotals'
 import { useAffiliateSales } from '../hooks/useAffiliateSales'
@@ -202,7 +202,8 @@ function SalesDetail() {
                     </>
                   )}
                 </div>
-                <SalesPagination
+                <Pagination
+                  label="Páginas de reservas"
                   page={data.page}
                   pageSize={data.pageSize}
                   totalRows={data.totalRows}

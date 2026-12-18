@@ -6,7 +6,7 @@ import { createMockToken } from './auth.mock'
 import {
   argentinaPayoutDataSummarySchema,
   payoutDataSummarySchema,
-} from '../schemas/payout-data.schema'
+} from '@/utils/payout-data.schema'
 
 // Con esta cuenta, otra persona del afiliado cargó los datos mientras tanto.
 const ALREADY_LOADED_USER_ID = 'simultanea'
@@ -23,7 +23,7 @@ const maskCuit = (cuit) => `${cuit.slice(0, 2)}-${'•'.repeat(8)}-${cuit.slice(
 /** @param {string} cbu */
 const maskCbu = (cbu) => `•••• •••• •••• •••• ••${cbu.slice(-4)}`
 
-/** @param {import('../schemas/payout-data.schema').PayoutDataForm} form */
+/** @param {import('@/utils/payout-data.schema').PayoutDataForm} form */
 const summarizeMexico = ({ legalName, taxId, clabe, taxCertificate }) =>
   payoutDataSummarySchema.parse({
     legalName,
@@ -33,7 +33,7 @@ const summarizeMexico = ({ legalName, taxId, clabe, taxCertificate }) =>
     status: 'in_review',
   })
 
-/** @param {import('../schemas/payout-data.schema').ArgentinaPayoutDataForm} form */
+/** @param {import('@/utils/payout-data.schema').ArgentinaPayoutDataForm} form */
 const summarizeArgentina = ({ legalName, taxId, vatCondition, cbu, taxCertificate }) =>
   argentinaPayoutDataSummarySchema.parse({
     legalName,
@@ -46,7 +46,7 @@ const summarizeArgentina = ({ legalName, taxId, vatCondition, cbu, taxCertificat
 
 /**
  * Devuelve el resumen enmascarado del país de la publicación, como lo haría la API. No guarda nada.
- * @param {import('../schemas/payout-data.schema').AnyPayoutDataForm} form
+ * @param {import('@/utils/payout-data.schema').AnyPayoutDataForm} form
  */
 export async function savePayoutData(form) {
   await simulateLatency()
