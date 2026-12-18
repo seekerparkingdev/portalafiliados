@@ -1,15 +1,6 @@
 import { Button } from '@/components/Button'
-import { formatMoney, formatPercent } from '@/utils/results-format'
-import { CopyLabel } from './CopyLabel'
-
-/**
- * @param {NonNullable<import('../schemas/dashboard.schema').MainLink['discount']>} discount
- * @param {{ country: 'mx' | 'ar', currency: string }} options
- */
-function formatDiscount({ type, value }, { country, currency }) {
-  const amount = type === 'percentage' ? formatPercent(value / 100, country) : formatMoney(value, { country, currency })
-  return `${amount} de descuento`
-}
+import { formatDiscount } from '@/utils/results-format'
+import { CopyLabel } from '@/components/CopyLabel'
 
 /**
  * Link principal del afiliado con copiar y compartir (FR-005 a FR-007).
@@ -62,7 +53,7 @@ export function MainLinkCard({
       <p className="text-xs text-ink-note">
         {discount && (
           <>
-            Tus clientes reciben <strong>{formatDiscount(discount, { country, currency })}</strong> ·{' '}
+            Tus clientes reciben <strong>{formatDiscount(discount, { country, currency })} de descuento</strong> ·{' '}
           </>
         )}
         Código <strong>{code}</strong>

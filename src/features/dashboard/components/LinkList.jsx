@@ -1,7 +1,7 @@
 import { useId } from 'react'
 import { Link } from 'react-router'
 import { Button } from '@/components/Button'
-import { CopyLabel } from './CopyLabel'
+import { CopyLabel } from '@/components/CopyLabel'
 
 /** Filas a la vista cuando el resto está en Mis links (FR-022). */
 const MAX_ROWS = 3

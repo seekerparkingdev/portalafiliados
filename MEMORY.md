@@ -13,9 +13,13 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - Feature 002 (`specs/002-shared-results-view`, vista compartida con PIN 5.x): 34 tareas hechas; se
   prueba en `/r/demo-publico` y `/r/demo-pin` (PIN `482913`). El stash "Vista compartida (spec 002)"
   es una versión anterior: no usar `git stash pop`.
-- Feature 003 (`specs/003-affiliate-dashboard`, Mi panel 4.2/4.6 y navegación): 53 tareas hechas, con convergencia (listas de 3 filas; pagos junto al gráfico desde 768 px)
-  (2026-12-18). Se prueba con `panel@seeker.test` (un afiliado por caso). Primera carga con 4G
+- Feature 003 (`specs/003-affiliate-dashboard`, Mi panel 4.2/4.6 y navegación): 53 tareas hechas, con
+  convergencia. Se prueba con `panel@seeker.test` (un afiliado por caso). Primera carga con 4G
   normal (8,1 Mb/s, 165 ms, sin caché): 2,9 s de 3 s, sin margen; filtros 0,7 s de 2 s.
+- Feature 004 (`specs/004-affiliate-links`, Mis links 4.3/4.3b): 40 tareas hechas (2026-12-18), con
+  convergencia. Mismos afiliados + "Sin links asignados"; QR e historias de los mocks son de
+  prueba (no QR reales). Carga 2,9 s de 3 s; búsqueda ~30 ms. Copiar/compartir y aviso de pausa
+  pasaron a `src/`; venues y eventos simulados, a `src/mocks/scopes.js`.
 - Antes de publicar: API real (contratos en espera), `X-Robots-Tag` y compresión en el servidor.
 - Repo con remoto en GitHub (`origin`, rama `master`).
 
@@ -52,7 +56,8 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - TanStack Query pausa los pedidos sin conexión: `networkMode: 'always'` en `query-client.js`.
 - Las funciones que no son componentes no van en `components/`: si sirven a varias features, en `src/utils/`
   (p. ej. `results-format.js`). `payout-country.js` y `profile-name.js` de `auth` siguen ahí, sin decidir.
-- Playwright: el navegador en caché (`chromium-1259`) se usa con `executablePath`; instalar `playwright` en el scratchpad, no en el repo.
+- Playwright: el navegador en caché (`chromium-1259`) se usa con `executablePath`; instalar `playwright`
+  en el scratchpad, no en el repo.
 - React Hook Form: `setFocus` no funciona después de `reset()`; usar `setValue`.
 - La constitución la define el usuario; no proponer principios por cuenta propia.
 - No suponer el alcance a partir de una sola pantalla: al principio se asumió "solo lectura"
@@ -60,5 +65,5 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 
 ## Próximos pasos
 
-- `/speckit-specify` por feature: 4.3 Mis links, 4.4 Ventas, 4.5 Pagos, 4.7 Eventos y Cuenta.
+- `/speckit-specify` por feature: 4.4 Ventas, 4.5 Pagos, 4.7 Eventos y Cuenta.
 - Elegir test runner (probablemente Vitest + Testing Library).

@@ -6,18 +6,18 @@ import { Spinner } from '@/components/Spinner'
 import { StatusCard } from '@/components/StatusCard'
 import { getToday } from '@/utils/period'
 import { formatCount, formatEventDates, formatMoney } from '@/utils/results-format'
-import { CopyLabel } from '../components/CopyLabel'
+import { CopyLabel } from '@/components/CopyLabel'
 import { DashboardFilters } from '../components/DashboardFilters'
 import { DashboardHeading } from '../components/DashboardHeading'
 import { DashboardKpis } from '../components/DashboardKpis'
 import { LinkList } from '../components/LinkList'
 import { MainLinkCard } from '../components/MainLinkCard'
 import { NoSalesYet } from '../components/NoSalesYet'
-import { PausedNotice } from '../components/PausedNotice'
+import { PausedNotice } from '@/components/PausedNotice'
 import { PaymentsCard } from '../components/PaymentsCard'
 import { ResultsStatus } from '../components/ResultsStatus'
 import { SalesChart } from '../components/SalesChart'
-import { useCopyLink } from '../hooks/useCopyLink'
+import { useCopyLink } from '@/hooks/useCopyLink'
 import { useAffiliateScope } from '../hooks/useAffiliateScope'
 import { useDashboard } from '../hooks/useDashboard'
 import { getInitialFilters, useDashboardFilters } from '../hooks/useDashboardFilters'
@@ -34,6 +34,14 @@ function CopyFailedAlert({ url }) {
     </Alert>
   )
 }
+
+/**
+ * Texto del aviso de pausa (FR-026).
+ * @param {{ showsPayments: boolean, showsLinkCommission: boolean }} options `showsPayments`: ve "Tus
+ * pagos". `showsLinkCommission`: comparte links y ve su comisión.
+ */
+const getPausedDescription = ({ showsPayments, showsLinkCommission }) =>
+  `Podés ver tu historial${showsPayments ? ' y cobrar lo pendiente' : ''}.${showsLinkCommission ? ' Tus links no generan comisiones nuevas.' : ''}`
 
 /**
  * @param {number} count
@@ -110,8 +118,10 @@ export default function DashboardPage() {
           />
           {isPaused && (
             <PausedNotice
-              showsPayments={access.sections.payments && commissionMode !== 'none'}
-              showsLinkCommission={sharesLinks && commissionMode !== 'none'}
+              description={getPausedDescription({
+                showsPayments: access.sections.payments && commissionMode !== 'none',
+                showsLinkCommission: sharesLinks && commissionMode !== 'none',
+              })}
             />
           )}
         </div>

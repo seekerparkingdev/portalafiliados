@@ -13,7 +13,13 @@
  */
 export const PORTAL_SECTIONS = [
   { path: '/panel', label: 'Mi panel', mobileLabel: 'Panel', isEnabled: () => true },
-  { path: '/mis-links', label: 'Mis links', mobileLabel: 'Links', isEnabled: (access) => access.sections.links },
+  // Comparte links y tiene la sección habilitada: Seeker maneja las dos cosas por separado (spec 004 FR-001).
+  {
+    path: '/mis-links',
+    label: 'Mis links',
+    mobileLabel: 'Links',
+    isEnabled: (access) => access.sharesLinks && access.sections.links,
+  },
   { path: '/ventas', label: 'Ventas', mobileLabel: 'Ventas', isEnabled: () => true },
   { path: '/pagos', label: 'Pagos', mobileLabel: 'Pagos', isEnabled: (access) => access.sections.payments },
 ]

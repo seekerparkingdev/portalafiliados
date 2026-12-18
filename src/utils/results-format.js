@@ -65,6 +65,14 @@ export const formatPercent = (value, country) =>
   }).format(value)
 
 /**
+ * Descuento para el cliente: "10%" o "$50". Nunca la comisión.
+ * @param {{ type: 'percentage' | 'amount', value: number }} discount `value` 10 es 10 %.
+ * @param {{ country: Country, currency: string }} options
+ */
+export const formatDiscount = ({ type, value }, { country, currency }) =>
+  type === 'percentage' ? formatPercent(value / 100, country) : formatMoney(value, { country, currency })
+
+/**
  * Variación con signo: "+12%", "−3%".
  * @param {number} value 0.12 es +12 %.
  * @param {Country} country

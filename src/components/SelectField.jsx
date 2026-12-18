@@ -1,12 +1,13 @@
 import { useId } from 'react'
 
 /**
- * Lista desplegable con etiqueta y error. `placeholder` es la primera opción, sin valor. El resto de las props va al <select>.
+ * Lista desplegable con etiqueta y error. `placeholder` es la primera opción, sin valor; con `null` no se
+ * muestra (siempre hay una opción elegida). El resto de las props va al <select>.
  * @param {{
  *   label: string,
  *   options: { value: string, label: string }[],
  *   error?: string,
- *   placeholder?: string,
+ *   placeholder?: string | null,
  * } & import('react').ComponentProps<'select'>} props
  */
 export function SelectField({ label, options, error, placeholder = 'Elegí una opción', ...selectProps }) {
@@ -26,7 +27,7 @@ export function SelectField({ label, options, error, placeholder = 'Elegí una o
           aria-describedby={error ? errorId : undefined}
           className={`h-12 w-full appearance-none truncate rounded-field border bg-white pr-10 pl-3.5 text-base text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-action sm:text-15 ${error ? 'border-danger-field' : 'border-line-field'}`}
         >
-          <option value="">{placeholder}</option>
+          {placeholder !== null && <option value="">{placeholder}</option>}
           {options.map((option) => (
             <option key={option.value} value={option.value}>
               {option.label}

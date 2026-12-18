@@ -1,6 +1,7 @@
 import { ApiError } from '@/lib/api-error'
 import { findMockAffiliate } from '@/mocks/affiliates'
 import { parseExact } from '@/mocks/parse-exact'
+import { getMainLinkUrl, getScopeLinkUrl, SCOPES } from '@/mocks/scopes'
 import { simulateLatency } from '@/mocks/simulate-latency'
 import { addDays, addMonths, getMonthStart, getToday } from '@/utils/period'
 import { groupSales, sumSales } from './sales-generator'
@@ -11,52 +12,6 @@ const CANCELLED_RATE = 0.03
 const CONFIRMED_RATE = 0.8
 /** Días antes de un evento en que empiezan sus ventas. */
 const SALES_WINDOW_DAYS = 90
-
-// `startsIn` y `days` son días desde hoy, para que siempre haya eventos próximos y terminados.
-const SHORT_SCOPE = {
-  venues: [
-    { id: 'auditorio', name: 'Auditorio Nacional', weight: 0.9 },
-    { id: 'plaza-toros', name: 'Plaza de Toros México', weight: 0.3 },
-    { id: 'autodromo', name: 'Autódromo H. Rodríguez', weight: 0.2 },
-  ],
-  events: [
-    { id: 'vibra', name: 'Vibra Liverpool Fest', venueId: 'auditorio', weight: 1.6, startsIn: 24, days: 1 },
-    { id: 'f1', name: 'F1 Gran Premio de México', venueId: 'autodromo', weight: 0.7, startsIn: 9, days: 3 },
-    // Sin fecha: es una temporada.
-    { id: 'temporada', name: 'Temporada Grande 2026', venueId: 'plaza-toros', weight: 0.8 },
-  ],
-}
-
-const LONG_SCOPE = {
-  venues: [
-    ...SHORT_SCOPE.venues,
-    { id: 'palacio', name: 'Palacio de los Deportes', weight: 0.5 },
-    { id: 'foro-sol', name: 'Estadio GNP Seguros', weight: 0.6 },
-    {
-      id: 'centro',
-      name: 'Centro de Convenciones y Exposiciones Internacionales de la Ciudad de México',
-      weight: 0.4,
-    },
-    { id: 'teatro', name: 'Teatro Metropólitan', weight: 0, hasLink: false },
-  ],
-  events: [
-    ...SHORT_SCOPE.events,
-    { id: 'nuevo', name: 'Festival de Primavera', venueId: 'foro-sol', weight: 0, startsIn: 80, days: 2 },
-    {
-      id: 'expo',
-      name: 'Exposición Internacional de Arte, Diseño y Arquitectura Contemporánea de América Latina',
-      venueId: 'centro',
-      weight: 0.5,
-      startsIn: -1,
-      days: 5,
-    },
-    { id: 'sin-link', name: 'Noche de Jazz', venueId: 'teatro', weight: 0.2, startsIn: 15, days: 1, hasLink: false },
-    { id: 'terminado', name: 'Gira de Otoño', venueId: 'palacio', weight: 3, startsIn: -2, days: 1 },
-    { id: 'terminado-2', name: 'Copa Universitaria', venueId: 'palacio', weight: 0.9, startsIn: -20, days: 4 },
-  ],
-}
-
-const SCOPES = { short: SHORT_SCOPE, long: LONG_SCOPE, empty: { venues: [], events: [] } }
 
 // En memoria: el caso "Falla al filtrar" vuelve a empezar al recargar.
 const loadedDashboards = new Set()
@@ -92,8 +47,7 @@ function buildCatalog({ affiliateId, behavior }, today) {
       to: dateTo,
     })),
   ]
-  const toLink = ({ id, hasLink = true }) =>
-    hasLink ? `https://skr.link/${affiliateId}-${id}` : undefined
+  const toLink = ({ id, hasLink = true }) => (hasLink ? getScopeLinkUrl(affiliateId, id) : undefined)
 
   return { venues: scope.venues, events, sources, toLink }
 }
@@ -196,9 +150,10 @@ export async function getDashboard({ affiliateId, filters }) {
   const selectedEvent = events.find(({ id }) => id === eventId)
 
   return parseExact(dashboardSchema, {
-    mainLink: access.sharesLinks
+    // "Sin links asignados": comparte links pero todavía no tiene ninguno, tampoco el principal.
+    mainLink: access.sharesLinks && !behavior.noLinks
       ? {
-          url: `https://skr.link/${affiliateId}`,
+          url: getMainLinkUrl(affiliateId),
           code: `${affiliateId.replaceAll('-', '').toUpperCase()}10`,
           discount: access.isPaused ? undefined : { type: 'percentage', value: 10 },
         }

@@ -1,5 +1,5 @@
-// Afiliados simulados. Solo lo importan archivos de mocks: los de `auth` (configuración) y los de
-// `dashboard` (cifras) deben coincidir. Casos en specs/003-affiliate-dashboard/quickstart.md.
+// Afiliados simulados. Solo lo importan archivos de mocks: los de `auth` (configuración), `dashboard`
+// (cifras) y `links` deben coincidir. Casos en el quickstart.md de las specs 003 y 004.
 
 /**
  * @typedef {Object} MockAffiliate
@@ -14,6 +14,8 @@
  * @property {boolean} [accessFails] Falla la configuración.
  * @property {boolean} [losesAccess] La persona deja de pertenecer en la segunda consulta.
  * @property {boolean} [dashboardFails] Falla el panel.
+ * @property {boolean} [linksFail] Falla la lista de Mis links.
+ * @property {boolean} [noLinks] Comparte links pero Seeker todavía no le asignó ninguno.
  * @property {boolean} [failsAfterFirst] El panel falla después de la primera consulta.
  * @property {boolean} [neverSold]
  * @property {'short' | 'long' | 'empty'} [scope] Cantidad de venues y eventos.
@@ -80,7 +82,12 @@ const PANEL_AFFILIATES = [
   }),
   createAffiliate('argentina', 'Argentina', { country: 'ar', currency: 'ARS' }),
   createAffiliate('sin-alcance', 'Sin alcance', {}, { scope: 'empty', neverSold: true }),
-  createAffiliate('sin-conexion', 'Sin conexión', {}, { dashboardFails: true }),
+  createAffiliate('sin-links-asignados', 'Sin links asignados', {}, {
+    scope: 'empty',
+    neverSold: true,
+    noLinks: true,
+  }),
+  createAffiliate('sin-conexion', 'Sin conexión', {}, { dashboardFails: true, linksFail: true }),
   createAffiliate('falla-al-filtrar', 'Falla al filtrar', {}, { failsAfterFirst: true }),
   createAffiliate('configuracion-con-error', 'Configuración con error', {}, { accessFails: true }),
   createAffiliate('acceso-quitado', 'Acceso quitado', {}, { losesAccess: true }),

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-/** Tiempo que el botón usado dice «¡Copiado!» (FR-006). */
+/** Tiempo que el botón usado dice «¡Copiado!» (spec 003 FR-006, spec 004 FR-012). */
 const COPIED_DURATION_MS = 2000
 
 /**
@@ -10,7 +10,7 @@ const COPIED_DURATION_MS = 2000
  */
 
 /**
- * Copia y comparte links (D6). Recuerda qué botón copió por última vez durante 2 segundos; otra copia
+ * Copia y comparte links (spec 003 D6). Lo usan Mi panel y Mis links. Recuerda qué botón copió por última vez durante 2 segundos; otra copia
  * reemplaza a la anterior. Cada botón se identifica con una clave propia (p. ej. `main-copy`).
  */
 export function useCopyLink() {

@@ -1,11 +1,10 @@
 import { useId } from 'react'
 
 /**
- * Aviso de cuenta en pausa (FR-026).
- * @param {{ showsPayments: boolean, showsLinkCommission: boolean }} props `showsPayments`: ve "Tus
- * pagos". `showsLinkCommission`: comparte links y ve su comisión.
+ * Aviso de cuenta en pausa (spec 003 FR-026, spec 004 FR-022). Cada sección arma su texto.
+ * @param {{ description: string }} props
  */
-export function PausedNotice({ showsPayments, showsLinkCommission }) {
+export function PausedNotice({ description }) {
   const titleId = useId()
 
   return (
@@ -16,10 +15,7 @@ export function PausedNotice({ showsPayments, showsLinkCommission }) {
       <h2 id={titleId} className="text-15 font-bold">
         Tu cuenta está en pausa
       </h2>
-      <p className="text-sm">
-        Podés ver tu historial{showsPayments && ' y cobrar lo pendiente'}.
-        {showsLinkCommission && ' Tus links no generan comisiones nuevas.'}
-      </p>
+      <p className="text-sm">{description}</p>
     </section>
   )
 }
