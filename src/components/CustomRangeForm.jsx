@@ -3,14 +3,15 @@ import { useMemo } from 'react'
 import { useForm } from 'react-hook-form'
 import { Button } from '@/components/Button'
 import { TextField } from '@/components/TextField'
-import { createCustomRangeSchema } from '../schemas/dashboard.schema'
+import { createCustomRangeSchema } from '@/utils/period'
 
 /**
- * Rango de "Personalizado" (A3, FR-010). Los resultados cambian recién al aplicar.
+ * Rango de "Personalizado" de Mi panel (spec 003 A3, FR-010) y Ventas (spec 006). Los resultados
+ * cambian recién al aplicar.
  * @param {{
  *   today: string,
- *   defaultValues: import('../schemas/dashboard.schema').CustomRange,
- *   onApply: (range: import('../schemas/dashboard.schema').CustomRange) => void,
+ *   defaultValues: import('@/utils/period').CustomRange,
+ *   onApply: (range: import('@/utils/period').CustomRange) => void,
  * }} props `today` es AAAA-MM-DD en la zona horaria del país.
  */
 export function CustomRangeForm({ today, defaultValues, onApply }) {

@@ -10,6 +10,7 @@ export const ForgotPasswordPage = lazy(() => import('@/features/auth/pages/Forgo
 export const LoginPage = lazy(loadLoginPage)
 export const EventsPage = lazy(() => import('@/features/events/pages/EventsPage'))
 export const LinksPage = lazy(() => import('@/features/links/pages/LinksPage'))
+export const SalesPage = lazy(() => import('@/features/sales/pages/SalesPage'))
 export const NotFoundPage = lazy(() => import('@/app/NotFoundPage'))
 export const SectionPlaceholderPage = lazy(() => import('@/app/SectionPlaceholderPage'))
 export const SelectAffiliatePage = lazy(() => import('@/features/auth/pages/SelectAffiliatePage'))

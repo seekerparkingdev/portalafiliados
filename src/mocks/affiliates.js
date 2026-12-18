@@ -1,5 +1,5 @@
 // Afiliados simulados. Solo lo importan archivos de mocks: los de `auth` (configuración), `dashboard`
-// (cifras), `links` y `events` deben coincidir. Casos en el quickstart.md de las specs 003, 004 y 005.
+// (cifras), `links`, `events` y `sales` deben coincidir. Casos en el quickstart.md de las specs 003 a 006.
 
 /**
  * @typedef {Object} MockAffiliate
@@ -16,6 +16,9 @@
  * @property {boolean} [dashboardFails] Falla el panel.
  * @property {boolean} [linksFail] Falla la lista de Mis links.
  * @property {boolean} [eventsFail] Falla Resumen de eventos.
+ * @property {boolean} [salesFail] Falla Ventas.
+ * @property {boolean} [salesExportFails] Falla la descarga del CSV de Ventas.
+ * @property {boolean} [commissionOnlyOwn] Ve todas las ventas del evento pero solo cobra por las suyas.
  * @property {boolean} [includesServiceCharge] Sus montos incluyen service charge.
  * @property {boolean} [onlyFinishedEvents] Todos sus eventos ya terminaron.
  * @property {boolean} [noLinks] Comparte links pero Seeker todavía no le asignó ninguno.
@@ -30,14 +33,14 @@ const FULL_ACCESS = {
   currency: 'MXN',
   sharesLinks: true,
   isPaused: false,
-  sections: { links: true, payments: true, events: true },
+  sections: { links: true, payments: true, events: true, sales: true },
   commissionMode: 'amount_and_value',
   canChooseOrigin: true,
 }
 
 const NO_LINKS = {
   sharesLinks: false,
-  sections: { links: false, payments: true, events: true },
+  sections: { links: false, payments: true, events: true, sales: true },
   canChooseOrigin: false,
 }
 
@@ -74,7 +77,7 @@ const PANEL_AFFILIATES = [
   createAffiliate(
     'secciones-apagadas',
     'Secciones apagadas',
-    { sections: { links: false, payments: false, events: false } },
+    { sections: { links: false, payments: false, events: false, sales: false } },
     { scope: 'long' },
   ),
   createAffiliate('listas-largas', 'Listas largas', {}, { scope: 'long' }),
@@ -94,6 +97,7 @@ const PANEL_AFFILIATES = [
     dashboardFails: true,
     linksFail: true,
     eventsFail: true,
+    salesFail: true,
   }),
   createAffiliate('con-service-charge', 'Con service charge', {}, { includesServiceCharge: true }),
   createAffiliate('sin-eventos-proximos', 'Sin eventos próximos', {}, {
@@ -101,8 +105,13 @@ const PANEL_AFFILIATES = [
     onlyFinishedEvents: true,
   }),
   createAffiliate('eventos-apagados', 'Eventos apagados', {
-    sections: { links: true, payments: true, events: false },
+    sections: { links: true, payments: true, events: false, sales: true },
   }),
+  createAffiliate('sin-detalle-por-reserva', 'Sin detalle por reserva', {
+    sections: { links: true, payments: true, events: true, sales: false },
+  }),
+  createAffiliate('comision-solo-propias', 'Comisión solo por sus ventas', {}, { commissionOnlyOwn: true }),
+  createAffiliate('falla-la-descarga', 'Falla la descarga', {}, { salesExportFails: true }),
   createAffiliate('falla-al-filtrar', 'Falla al filtrar', {}, { failsAfterFirst: true }),
   createAffiliate('configuracion-con-error', 'Configuración con error', {}, { accessFails: true }),
   createAffiliate('acceso-quitado', 'Acceso quitado', {}, { losesAccess: true }),

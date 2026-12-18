@@ -1,6 +1,6 @@
 import { SegmentedControl } from "@/components/SegmentedControl";
 import { SelectField } from "@/components/SelectField";
-import { CustomRangeForm } from "./CustomRangeForm";
+import { CustomRangeForm } from "@/components/CustomRangeForm";
 
 const PERIOD_OPTIONS = [
   { value: "week", label: "Esta semana" },
@@ -27,7 +27,7 @@ const GROUP_BY_OPTIONS = [
  *   canChooseOrigin: boolean,
  *   today: string,
  *   onPeriodChange: (period: 'week' | 'month' | 'custom') => void,
- *   onRangeApply: (range: import('../schemas/dashboard.schema').CustomRange) => void,
+ *   onRangeApply: (range: import('@/utils/period').CustomRange) => void,
  *   onVenueChange: (id: string) => void,
  *   onEventChange: (id: string) => void,
  *   onOriginChange: (origin: 'all' | 'links') => void,

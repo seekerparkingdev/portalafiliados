@@ -51,7 +51,7 @@ export function useDashboardFilters({ country, canChooseOrigin, scope }) {
       setSelectedPeriod(period)
       if (period !== 'custom') update({ period, ...getPeriodDates(period, country) })
     },
-    /** @param {import('../schemas/dashboard.schema').CustomRange} range */
+    /** @param {import('@/utils/period').CustomRange} range */
     applyRange(range) {
       update({ period: 'custom', ...range })
     },

@@ -20,6 +20,9 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - Feature 005 (`specs/005-events-summary`, Eventos 4.7): 33 tareas hechas (2026-12-18). Suma
   `sections.events` a la configuración; Eventos no va en la barra inferior (`isInBottomNav: false`) y se
   llega desde "Ver todos los eventos" de Mi panel. Carga 2,9 s de 3 s; filtros 0,7 s.
+- Feature 006 (`specs/006-affiliate-sales`, Ventas 4.4): 37 tareas hechas (2026-12-18). Ventas aparece solo con
+  «Detalle por reserva» (sin ella, Eventos no enlaza a Ventas). `CustomRangeForm` y `ShortMoney` pasaron a
+  `src/components`; el esquema del rango, a `src/utils/period.js`. Carga 2,9 s de 3 s; filtros 0,7 s.
 - Antes de publicar: API real (contratos en espera), `X-Robots-Tag` y compresión en el servidor.
 - Repo con remoto en GitHub (`origin`, rama `master`).
 
@@ -65,5 +68,5 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 
 ## Próximos pasos
 
-- `/speckit-specify` por feature: 4.4 Ventas, 4.5 Pagos y Cuenta.
+- Ventas: `/speckit-converge`. Después `/speckit-specify` de 4.5 Pagos y Cuenta.
 - Elegir test runner (probablemente Vitest + Testing Library).

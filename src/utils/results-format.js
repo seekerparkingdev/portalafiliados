@@ -21,15 +21,16 @@ export const formatCount = (count, country) =>
   new Intl.NumberFormat(COUNTRIES[country].locale).format(count)
 
 /**
- * Muestra los centavos solo si existen, para no redondear lo que entrega la API.
+ * Muestra los centavos solo si existen, para no redondear lo que entrega la API. Con `cents: 'always'`,
+ * siempre con 2 decimales ("$0.00"), como la comisión de cada reserva en Ventas (spec 006 FR-012).
  * @param {number} amount
- * @param {{ country: Country, currency: string }} options
+ * @param {{ country: Country, currency: string, cents?: 'always' }} options
  */
-export const formatMoney = (amount, { country, currency }) =>
+export const formatMoney = (amount, { country, currency, cents }) =>
   new Intl.NumberFormat(COUNTRIES[country].locale, {
     style: 'currency',
     currency,
-    minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
+    minimumFractionDigits: cents === 'always' || !Number.isInteger(amount) ? 2 : 0,
     maximumFractionDigits: 2,
   }).format(amount)
 

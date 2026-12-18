@@ -2,7 +2,7 @@ import { formatDateRange } from '@/utils/results-format'
 import { formatEventReservations, formatParkingLots } from '../utils/event-format'
 import { EventLink } from './EventLink'
 import { EventStatusLabel } from './EventStatusLabel'
-import { ShortMoney } from './ShortMoney'
+import { ShortMoney } from '@/components/ShortMoney'
 
 /**
  * Lista de eventos desde 768 px, como el diseño (FR-005, D8). Las columnas de valor y comisión, y las
@@ -12,9 +12,10 @@ import { ShortMoney } from './ShortMoney'
  *   totals: import('../schemas/events.schema').EventsTotals,
  *   country: 'mx' | 'ar',
  *   currency: string,
- * }} props
+ *   canOpenSales: boolean,
+ * }} props Sin `canOpenSales` («Detalle por reserva», spec 006 FR-002) el nombre no enlaza a Ventas.
  */
-export function EventsTable({ events, totals, country, currency }) {
+export function EventsTable({ events, totals, country, currency, canOpenSales }) {
   const showsValue = totals.value !== undefined
   const showsCommission = totals.commission !== undefined
   const headerClass = 'px-3.5 py-3 text-left text-13 leading-tight font-semibold text-ink-label xl:whitespace-nowrap'
@@ -39,10 +40,13 @@ export function EventsTable({ events, totals, country, currency }) {
         </thead>
         <tbody>
           {events.map((event) => (
-            <tr key={event.id} className="relative border-t border-line transition-colors hover:bg-dropzone">
+            <tr
+              key={event.id}
+              className={`border-t border-line ${canOpenSales ? 'relative transition-colors hover:bg-dropzone' : ''}`}
+            >
               {/* Ancho mínimo para que los nombres pasen de línea entre palabras, no dentro de ellas. */}
               <td className={`${cellClass} min-w-32`}>
-                <EventLink event={event} />
+                {canOpenSales ? <EventLink event={event} /> : <span className="font-bold wrap-break-word">{event.name}</span>}
               </td>
               <td className={`${cellClass} min-w-24`}>{formatDateRange({ from: event.dateFrom, to: event.dateTo }, country)}</td>
               <td className={`${cellClass} wrap-break-word`}>

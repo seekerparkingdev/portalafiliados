@@ -1,7 +1,9 @@
+import { z } from 'zod'
+
 // Las fechas son textos AAAA-MM-DD y se calculan en UTC, para que no dependan de la zona del equipo.
 
 /** Zona horaria que define el día de cada país. */
-const TIME_ZONES = {
+export const TIME_ZONES = {
   mx: 'America/Mexico_City',
   ar: 'America/Argentina/Buenos_Aires',
 }
@@ -74,3 +76,38 @@ export function getPeriodDates(period, country) {
  * @param {string} date
  */
 export const getOldestStart = (date) => addMonths(date, -MAX_MONTHS)
+
+/**
+ * Formulario de "Personalizado" de Mi panel (spec 003 A3, FR-010) y Ventas (spec 006). Cada error va en el campo que lo causa.
+ * @param {string} today AAAA-MM-DD, en la zona horaria del país.
+ */
+export const createCustomRangeSchema = (today) =>
+  z
+    .object({ dateFrom: z.string(), dateTo: z.string() })
+    .superRefine(({ dateFrom, dateTo }, context) => {
+      /** @param {'dateFrom' | 'dateTo'} path @param {string} message */
+      const fail = (path, message) => context.addIssue({ code: 'custom', path: [path], message })
+
+      if (!dateFrom || !dateTo) {
+        if (!dateFrom) fail('dateFrom', 'Elegí las dos fechas.')
+        if (!dateTo) fail('dateTo', 'Elegí las dos fechas.')
+        return
+      }
+      // Las fechas AAAA-MM-DD se comparan bien como texto.
+      if (dateFrom > today || dateTo > today) {
+        if (dateFrom > today) fail('dateFrom', 'No se pueden elegir fechas futuras.')
+        if (dateTo > today) fail('dateTo', 'No se pueden elegir fechas futuras.')
+        return
+      }
+      if (dateTo < dateFrom) {
+        fail('dateTo', 'La fecha de fin no puede ser anterior a la de inicio.')
+        return
+      }
+      if (dateFrom < getOldestStart(dateTo)) fail('dateFrom', 'Elegí un período de hasta 12 meses.')
+    })
+
+/**
+ * @typedef {Object} CustomRange
+ * @property {string} dateFrom AAAA-MM-DD
+ * @property {string} dateTo AAAA-MM-DD
+ */

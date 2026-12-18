@@ -2,7 +2,7 @@ import { formatDateRange } from '@/utils/results-format'
 import { formatEventReservations, formatParkingLots } from '../utils/event-format'
 import { EventLink } from './EventLink'
 import { EventStatusLabel } from './EventStatusLabel'
-import { ShortMoney } from './ShortMoney'
+import { ShortMoney } from '@/components/ShortMoney'
 
 /**
  * Lista de eventos en menos de 768 px: una tarjeta por evento con los mismos datos que la tabla
@@ -12,9 +12,10 @@ import { ShortMoney } from './ShortMoney'
  *   totals: import('../schemas/events.schema').EventsTotals,
  *   country: 'mx' | 'ar',
  *   currency: string,
- * }} props
+ *   canOpenSales: boolean,
+ * }} props Sin `canOpenSales` («Detalle por reserva», spec 006 FR-002) la tarjeta no enlaza a Ventas.
  */
-export function EventCards({ events, totals, country, currency }) {
+export function EventCards({ events, totals, country, currency, canOpenSales }) {
   const figures = (event) => [
     { label: 'Reservas', value: formatEventReservations(event, country) },
     totals.value !== undefined && {
@@ -36,7 +37,7 @@ export function EventCards({ events, totals, country, currency }) {
         >
           <div className="flex items-start justify-between gap-3">
             <p className="min-w-0 text-15 leading-tight">
-              <EventLink event={event} />
+              {canOpenSales ? <EventLink event={event} /> : <span className="font-bold wrap-break-word">{event.name}</span>}
             </p>
             <EventStatusLabel status={event.status} />
           </div>

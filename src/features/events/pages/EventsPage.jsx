@@ -48,7 +48,7 @@ export default function EventsPage() {
 }
 
 function EventsSummary() {
-  const { affiliateId, country, currency } = useOutletContext()
+  const { affiliateId, country, currency, sections } = useOutletContext()
   const [filters, setFilters] = useState(INITIAL_FILTERS)
   const events = useAffiliateEvents(affiliateId, {
     status: filters.status,
@@ -131,14 +131,27 @@ function EventsSummary() {
             {!hasErrorWithData && data.events.length > 0 && (
               <div className="flex flex-col gap-3">
                 {/* Mismo orden en que llegan (FR-009): lo decide el sistema de Seeker. */}
-                <EventsTable events={data.events} totals={data.totals} country={country} currency={currency} />
-                <EventCards events={data.events} totals={data.totals} country={country} currency={currency} />
+                <EventsTable
+                  events={data.events}
+                  totals={data.totals}
+                  country={country}
+                  currency={currency}
+                  canOpenSales={sections.sales}
+                />
+                <EventCards
+                  events={data.events}
+                  totals={data.totals}
+                  country={country}
+                  currency={currency}
+                  canOpenSales={sections.sales}
+                />
                 <p className="text-xs leading-snug text-ink-muted">
                   Solo aparecen eventos de tu alcance.{' '}
                   {data.includesServiceCharge
                     ? 'Los montos incluyen service charge y no incluyen extras ni seguros.'
-                    : 'Los montos no incluyen service charge, extras ni seguros.'}{' '}
-                  Clic en un evento → Ventas filtradas por ese evento.
+                    : 'Los montos no incluyen service charge, extras ni seguros.'}
+                  {/* Sin «Detalle por reserva» los eventos no enlazan a Ventas (spec 006 FR-002, A9). */}
+                  {sections.sales && ' Clic en un evento → Ventas filtradas por ese evento.'}
                 </p>
               </div>
             )}

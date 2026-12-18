@@ -9,7 +9,7 @@
 
 /**
  * Secciones del portal, en el orden de la navegación (contracts/routes.md). Qué se habilita lo
- * decide Seeker en la configuración del afiliado; Mi panel y Ventas están siempre.
+ * decide Seeker en la configuración del afiliado; Mi panel está siempre.
  * @type {PortalSection[]}
  */
 export const PORTAL_SECTIONS = [
@@ -29,6 +29,7 @@ export const PORTAL_SECTIONS = [
     isInBottomNav: false,
     isEnabled: (access) => access.sections.events,
   },
-  { path: '/ventas', label: 'Ventas', mobileLabel: 'Ventas', isEnabled: () => true },
+  // Solo con «Detalle por reserva» (spec 006 FR-001).
+  { path: '/ventas', label: 'Ventas', mobileLabel: 'Ventas', isEnabled: (access) => access.sections.sales },
   { path: '/pagos', label: 'Pagos', mobileLabel: 'Pagos', isEnabled: (access) => access.sections.payments },
 ]

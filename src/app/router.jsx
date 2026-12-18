@@ -8,6 +8,7 @@ import {
   ForgotPasswordPage,
   LoginPage,
   NotFoundPage,
+  SalesPage,
   SectionPlaceholderPage,
   SelectAffiliatePage,
   SharedViewPage,
@@ -55,8 +56,8 @@ export const router = createBrowserRouter([
                   { path: "/panel", element: <DashboardPage /> },
                   { path: "/mis-links", element: <LinksPage /> },
                   { path: "/eventos", element: <EventsPage /> },
-                  // Provisionales hasta que cada sección tenga su spec (FR-025).
-                  { path: "/ventas", element: <SectionPlaceholderPage title="Ventas" /> },
+                  { path: "/ventas", element: <SalesPage /> },
+                  // Provisional hasta que la sección tenga su spec (FR-025).
                   { path: "/pagos", element: <SectionPlaceholderPage title="Pagos" /> },
                 ],
               },

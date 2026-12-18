@@ -1,5 +1,5 @@
 import { formatCount } from '@/utils/results-format'
-import { ShortMoney } from './ShortMoney'
+import { ShortMoney } from '@/components/ShortMoney'
 
 /**
  * Totales para los filtros elegidos (FR-011, FR-012). Valor, comisión y reservas por links aparecen
