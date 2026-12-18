@@ -219,4 +219,4 @@ Fase 1 ─► Fase 2 ─► Historia 1 ─► Historia 2 ─► Historia 6 ─�
 
 ## Fase 13: Convergencia
 
-- [ ] T053 Revisar el alto de 44 px en el celular (`max-md:inline-flex max-md:min-h-11`) de "Todos los links" en `src/features/dashboard/components/LinkList.jsx` y "Ver detalle de pagos" en `src/features/dashboard/components/PaymentsCard.jsx`: no lo piden la spec ni el plan (FR-027 solo exige 44 px a los botones de copiar y compartir); preguntar al usuario si se agrega a la spec y al plan como "Agregado" o se quita, según AGENTS.md (todo lo visible viene de la spec) (unrequested)
+- [X] T053 Revisar el alto de 44 px en el celular (`max-md:inline-flex max-md:min-h-11`) de "Todos los links" en `src/features/dashboard/components/LinkList.jsx` y "Ver detalle de pagos" en `src/features/dashboard/components/PaymentsCard.jsx`: no lo piden la spec ni el plan (FR-027 solo exige 44 px a los botones de copiar y compartir); preguntar al usuario si se agrega a la spec y al plan como "Agregado" o se quita, según AGENTS.md (todo lo visible viene de la spec) (unrequested)

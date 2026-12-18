@@ -13,7 +13,7 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - Feature 002 (`specs/002-shared-results-view`, vista compartida con PIN 5.x): 34 tareas hechas; se
   prueba en `/r/demo-publico` y `/r/demo-pin` (PIN `482913`). El stash "Vista compartida (spec 002)"
   es una versión anterior: no usar `git stash pop`.
-- Feature 003 (`specs/003-affiliate-dashboard`, Mi panel 4.2/4.6 y navegación): 52 tareas hechas, con convergencia (listas de 3 filas; pagos junto al gráfico desde 768 px)
+- Feature 003 (`specs/003-affiliate-dashboard`, Mi panel 4.2/4.6 y navegación): 53 tareas hechas, con convergencia (listas de 3 filas; pagos junto al gráfico desde 768 px)
   (2026-12-18). Se prueba con `panel@seeker.test` (un afiliado por caso). Primera carga con 4G
   normal (8,1 Mb/s, 165 ms, sin caché): 2,9 s de 3 s, sin margen; filtros 0,7 s de 2 s.
 - Antes de publicar: API real (contratos en espera), `X-Robots-Tag` y compresión en el servidor.
