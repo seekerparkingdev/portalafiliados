@@ -50,7 +50,7 @@ No quedan puntos por aclarar.
 |-----------|-------|---------|----------------|
 | I. Stack | ✅ | ✅ | Sin dependencias nuevas; páginas con `React.lazy`; el rango usa React Hook Form y Zod |
 | II. JavaScript y JSDoc | ✅ | ✅ | Esquemas Zod y `@typedef` en cada feature |
-| III. Solo Tailwind | ✅ | ✅ | Dos colores nuevos como tokens; las barras usan atributos SVG, sin estilos en línea |
+| III. Solo Tailwind | ✅ | ✅ | Dos colores nuevos como tokens; las barras usan atributos SVG, sin estilos en línea. Las medidas fijas de las grillas (columnas de filtros, columna de pagos y el corte de 480 px) son valores arbitrarios y llevan un comentario que los justifica (T050) |
 | IV. Features aisladas | ✅ | ✅ | `dashboard` no importa nada de `auth`: `src/app/` le pasa la configuración (D1). Lo compartido sube a `src/` (D8) |
 | V. Estado | ✅ | ✅ | Datos solo en TanStack Query; los filtros son estado de la página |
 | VI. Mocks | ✅ | ⚠️ | En cada feature y validados con Zod. Los afiliados simulados van en `src/mocks/`, que admite catálogos compartidos (D7) |
@@ -157,7 +157,7 @@ En este orden; la primera condición que se cumple decide.
 | Ancho | Navegación | Contenido |
 |-------|------------|-----------|
 | Menos de 768 px | Barra inferior | Una columna, en el orden de FR-028; indicadores en 2 columnas y el último, si queda solo, ocupa la fila; "Copiar" y "Compartir" comparten la fila |
-| 768 a 1023 px | Encabezado | Indicadores en 3 columnas, y la última fila reparte el ancho; gráfico, pagos y listas uno debajo del otro |
+| 768 a 1023 px | Encabezado | Indicadores en 3 columnas, y la última fila reparte el ancho; gráfico junto a pagos (columna de 300 px) y dos listas lado a lado, como en escritorio (FR-028) |
 | Desde 1024 px | Encabezado | Como el diseño: indicadores en una fila, gráfico junto a pagos y dos listas lado a lado |
 
 - El orden del HTML es el del celular: "Mis eventos", "Mis venues", "Tus pagos" y gráfico. En escritorio la grilla los ubica como en el diseño. El recorrido con teclado sigue el orden del HTML, así que en escritorio pasa por las listas antes que por los pagos; todos los bloques tienen título.
@@ -175,6 +175,15 @@ En este orden; la primera condición que se cumple decide.
 | Cuenta simulada nueva | `auth.mock.js` | Ninguno en las cuentas actuales |
 
 Al cerrar se repiten los escenarios de ingreso, cambio de afiliado y cierre de sesión de la spec 001, y los de resultados de la 002.
+
+## Ajustes del 2026-12-18
+
+Por la segunda sesión de aclaraciones de la spec (FR-022 y FR-028). No cambian el contrato, el modelo de datos ni los mocks: la API sigue entregando todas las filas y el panel muestra las primeras.
+
+| Qué | Dónde | Efecto en lo actual |
+|-----|-------|---------------------|
+| Como máximo 3 filas por lista, en vez de 5, con "Todos los links" si Mis links está habilitada | `LinkList.jsx` | Liverpool (3 filas) no cambia; "Listas largas" muestra 3 |
+| Gráfico junto a "Tus pagos" y listas lado a lado desde 768 px, en vez de 1024 px | `DashboardPage.jsx` | Entre 768 y 1023 px el panel se ve como en escritorio; menos de 768 px no cambia. El saludo con el link principal y los filtros siguen cambiando de forma en 1024 px |
 
 ## Orden de construcción
 
@@ -203,6 +212,7 @@ No están en el diseño y son visibles, o necesitan permiso. Aprobados por el us
 | A7 | "Todavía no tenés venues." y "Todavía no tenés eventos." | Caso límite |
 | A8 | "Estamos construyendo esta sección." en Mis links, Ventas y Pagos | FR-025 |
 | A9 | Errores: "No pudimos cargar tu panel" y "No pudimos actualizar los resultados", con "Revisá tu conexión y probá de nuevo.". Si falla la configuración en otra sección, "No pudimos cargar tu cuenta", que ya existe | FR-004 |
+| A10 | En menos de 768 px, "Todos los links" y "Ver detalle de pagos" tienen 44 px de alto para tocarlos; no cambia cómo se ven. Aprobado el 2026-12-18 | FR-027 y facilidad de uso con el dedo |
 
 ## Diferencias con el diseño
 

@@ -21,10 +21,21 @@ function formatDiscount({ type, value }, { country, currency }) {
  *   isShareCopied: boolean,
  *   onCopy: () => void,
  *   onShare: () => void,
- * }} props
+ *   isDisabled?: boolean,
+ * }} props `isDisabled`: cuenta en pausa; además no se muestra el descuento (FR-026).
  */
-export function MainLinkCard({ link, country, currency, isCopyCopied, isShareCopied, onCopy, onShare }) {
-  const { url, code, discount } = link
+export function MainLinkCard({
+  link,
+  country,
+  currency,
+  isCopyCopied,
+  isShareCopied,
+  onCopy,
+  onShare,
+  isDisabled = false,
+}) {
+  const { url, code } = link
+  const discount = isDisabled ? undefined : link.discount
 
   return (
     <section
@@ -40,10 +51,10 @@ export function MainLinkCard({ link, country, currency, isCopyCopied, isShareCop
           {url.replace(/^https?:\/\//, '')}
         </p>
         <div className="flex gap-2 max-md:w-full">
-          <Button className="flex-1 md:flex-none" onClick={onCopy}>
+          <Button className="flex-1 md:flex-none" onClick={onCopy} isDisabled={isDisabled}>
             <CopyLabel label="Copiar" isCopied={isCopyCopied} />
           </Button>
-          <Button variant="secondary" className="flex-1 md:flex-none" onClick={onShare}>
+          <Button variant="secondary" className="flex-1 md:flex-none" onClick={onShare} isDisabled={isDisabled}>
             <CopyLabel label="Compartir" isCopied={isShareCopied} />
           </Button>
         </div>

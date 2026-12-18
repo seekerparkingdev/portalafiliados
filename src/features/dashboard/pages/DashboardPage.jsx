@@ -5,12 +5,16 @@ import { Button } from '@/components/Button'
 import { Spinner } from '@/components/Spinner'
 import { StatusCard } from '@/components/StatusCard'
 import { getToday } from '@/utils/period'
+import { formatCount, formatEventDates, formatMoney } from '@/utils/results-format'
 import { CopyLabel } from '../components/CopyLabel'
 import { DashboardFilters } from '../components/DashboardFilters'
 import { DashboardHeading } from '../components/DashboardHeading'
 import { DashboardKpis } from '../components/DashboardKpis'
+import { LinkList } from '../components/LinkList'
 import { MainLinkCard } from '../components/MainLinkCard'
 import { NoSalesYet } from '../components/NoSalesYet'
+import { PausedNotice } from '../components/PausedNotice'
+import { PaymentsCard } from '../components/PaymentsCard'
 import { ResultsStatus } from '../components/ResultsStatus'
 import { SalesChart } from '../components/SalesChart'
 import { useCopyLink } from '../hooks/useCopyLink'
@@ -30,6 +34,43 @@ function CopyFailedAlert({ url }) {
     </Alert>
   )
 }
+
+/**
+ * @param {number} count
+ * @param {'mx' | 'ar'} country
+ */
+const formatSales = (count, country) => `${formatCount(count, country)} ${count === 1 ? 'venta' : 'ventas'}`
+
+/**
+ * Filas de "Mis venues": "6,210 clicks · 312 ventas".
+ * @param {import('../schemas/dashboard.schema').VenueRow[]} venues
+ * @param {{ country: 'mx' | 'ar', currency: string }} options
+ * @returns {import('../components/LinkList').LinkListRow[]}
+ */
+const toVenueRows = (venues, { country, currency }) =>
+  venues.map(({ id, name, clicks, sales, value, linkUrl }) => ({
+    key: `venue-${id}`,
+    name,
+    detail: `${formatCount(clicks, country)} ${clicks === 1 ? 'click' : 'clicks'} · ${formatSales(sales, country)}`,
+    value: value === undefined ? undefined : formatMoney(value, { country, currency }),
+    linkUrl,
+  }))
+
+/**
+ * Filas de "Mis eventos": "8 nov · 201 ventas", o el venue si el evento no tiene fechas. Los terminados
+ * no tienen botón de copiar (FR-020).
+ * @param {import('../schemas/dashboard.schema').EventRow[]} events
+ * @param {{ country: 'mx' | 'ar', currency: string }} options
+ * @returns {import('../components/LinkList').LinkListRow[]}
+ */
+const toEventRows = (events, { country, currency }) =>
+  events.map(({ id, name, venueName, dateFrom, dateTo, isFinished, sales, value, linkUrl }) => ({
+    key: `event-${id}`,
+    name,
+    detail: `${dateFrom ? formatEventDates({ from: dateFrom, to: dateTo ?? dateFrom }, country) : venueName} · ${formatSales(sales, country)}`,
+    value: value === undefined ? undefined : formatMoney(value, { country, currency }),
+    linkUrl: isFinished ? undefined : linkUrl,
+  }))
 
 /** Mi panel (4.2 y 4.6). La configuración del afiliado llega por el contexto de la ruta. */
 export default function DashboardPage() {
@@ -52,18 +93,28 @@ export default function DashboardPage() {
   }, [isOutOfScope, refetchScope])
   const { copiedKey, failure, copy, share } = useCopyLink()
   const mainLink = summary.data?.mainLink
+  // Los pagos salen del resumen: no cambian con los filtros (FR-012).
+  const payments = summary.data?.payments
 
   return (
     <div className="flex flex-1 flex-col gap-5.5">
       {/* En escritorio, la tarjeta del link va junto al saludo, como el diseño. */}
       <div className="flex flex-col gap-5.5 lg:flex-row lg:items-start lg:justify-between lg:gap-5">
-        <DashboardHeading
-          affiliateName={affiliateName}
-          linkSalesThisMonth={summary.data?.linkSalesThisMonth}
-          showsCommission={commissionMode !== 'none'}
-          isPaused={isPaused}
-          country={country}
-        />
+        <div className="flex min-w-0 flex-col gap-4">
+          <DashboardHeading
+            affiliateName={affiliateName}
+            linkSalesThisMonth={summary.data?.linkSalesThisMonth}
+            showsCommission={commissionMode !== 'none'}
+            isPaused={isPaused}
+            country={country}
+          />
+          {isPaused && (
+            <PausedNotice
+              showsPayments={access.sections.payments && commissionMode !== 'none'}
+              showsLinkCommission={sharesLinks && commissionMode !== 'none'}
+            />
+          )}
+        </div>
         {mainLink && (
           <div className="flex flex-col gap-3 lg:w-105 lg:shrink-0">
             <MainLinkCard
@@ -74,6 +125,7 @@ export default function DashboardPage() {
               isShareCopied={copiedKey === 'main-share'}
               onCopy={() => copy('main-copy', mainLink.url)}
               onShare={() => share('main-share', mainLink.url)}
+              isDisabled={isPaused}
             />
             {failure?.key.startsWith('main-') && <CopyFailedAlert url={failure.url} />}
           </div>
@@ -122,49 +174,103 @@ export default function DashboardPage() {
             isUpdating={results.isFetching}
             country={country}
           />
-          {/* Si falla un filtro, el error reemplaza solo los resultados (A9, FR-004). */}
-          {results.isError && (
-            <div className="flex justify-center">
-              <StatusCard
-                showLogo={false}
-                titleAs="h2"
-                title="No pudimos actualizar los resultados"
-                description="Revisá tu conexión y probá de nuevo."
-              >
-                <Button onClick={() => results.retry()} isLoading={results.isFetching}>
-                  Reintentar
-                </Button>
-              </StatusCard>
-            </div>
-          )}
-          {!results.isError && !results.data && <Spinner />}
           {results.data && (
-            <div
-              aria-busy={results.isFetching}
-              className={`flex flex-col gap-5.5 transition-opacity ${results.isFetching ? 'opacity-60' : ''}`}
-            >
+            <div aria-busy={results.isFetching} className={results.isFetching ? 'opacity-60 transition-opacity' : 'transition-opacity'}>
               <DashboardKpis
                 indicators={results.data.indicators}
                 period={filters.period}
                 country={country}
                 currency={currency}
               />
-              {summary.data.hasSales ? (
-                <SalesChart chart={results.data.chart} country={country} />
-              ) : (
-                <NoSalesYet sharesLinks={sharesLinks}>
-                  {mainLink && (
-                    <>
-                      <Button onClick={() => copy('no-sales', mainLink.url)}>
-                        <CopyLabel label="Copiar mi link" isCopied={copiedKey === 'no-sales'} />
-                      </Button>
-                      {failure?.key === 'no-sales' && <CopyFailedAlert url={failure.url} />}
-                    </>
-                  )}
-                </NoSalesYet>
-              )}
             </div>
           )}
+
+          {/* En el celular, después de los indicadores (FR-028); en escritorio, al final y lado a lado. */}
+          {results.data && (
+            <div
+              aria-busy={results.isFetching}
+              className={`grid gap-5.5 transition-opacity md:order-1 md:grid-cols-2 md:gap-5 ${results.isFetching ? 'opacity-60' : ''}`}
+            >
+              <LinkList
+                title="Mis eventos"
+                emptyText="Todavía no tenés eventos."
+                rows={toEventRows(results.data.events, { country, currency })}
+                showsAllLinks={access.sections.links}
+                copiedKey={copiedKey}
+                onCopy={copy}
+                isCopyDisabled={isPaused}
+                notice={failure?.key.startsWith('event-') && <CopyFailedAlert url={failure.url} />}
+                className="md:col-start-2"
+              />
+              <LinkList
+                title="Mis venues"
+                emptyText="Todavía no tenés venues."
+                rows={toVenueRows(results.data.venues, { country, currency })}
+                showsAllLinks={access.sections.links}
+                copiedKey={copiedKey}
+                onCopy={copy}
+                isCopyDisabled={isPaused}
+                notice={failure?.key.startsWith('venue-') && <CopyFailedAlert url={failure.url} />}
+                className="md:col-start-1 md:row-start-1"
+              />
+            </div>
+          )}
+
+          {/* En el celular, los pagos van antes del gráfico (FR-028); desde 768 px, a su derecha.
+              Valor arbitrario (Constitución III): 300 px es el ancho de "Tus pagos" en el diseño;
+              solo se usa aquí, por eso no es un token. */}
+          <div
+            className={`grid gap-5.5 md:gap-5 ${payments ? 'md:grid-cols-[minmax(0,1fr)_18.75rem]' : ''}`}
+          >
+            {payments && (
+              <PaymentsCard
+                payments={payments}
+                country={country}
+                currency={currency}
+                className="md:col-start-2 md:row-start-1"
+              />
+            )}
+            {/* Si falla un filtro, el error reemplaza solo los resultados (A9, FR-004); en el celular va
+                antes que los pagos. */}
+            {results.isError && (
+              <div className="flex items-center justify-center max-md:-order-1 md:col-start-1 md:row-start-1">
+                <StatusCard
+                  showLogo={false}
+                  titleAs="h2"
+                  title="No pudimos actualizar los resultados"
+                  description="Revisá tu conexión y probá de nuevo."
+                >
+                  <Button onClick={() => results.retry()} isLoading={results.isFetching}>
+                    Reintentar
+                  </Button>
+                </StatusCard>
+              </div>
+            )}
+            {!results.isError && !results.data && (
+              <Spinner className="max-md:-order-1 md:col-start-1 md:row-start-1" />
+            )}
+            {results.data && (
+              <div
+                aria-busy={results.isFetching}
+                className={`grid min-w-0 transition-opacity md:col-start-1 md:row-start-1 ${results.isFetching ? 'opacity-60' : ''}`}
+              >
+                {summary.data.hasSales ? (
+                  <SalesChart chart={results.data.chart} country={country} />
+                ) : (
+                  <NoSalesYet sharesLinks={sharesLinks}>
+                    {mainLink && (
+                      <>
+                        <Button onClick={() => copy('no-sales', mainLink.url)} isDisabled={isPaused}>
+                          <CopyLabel label="Copiar mi link" isCopied={copiedKey === 'no-sales'} />
+                        </Button>
+                        {failure?.key === 'no-sales' && <CopyFailedAlert url={failure.url} />}
+                      </>
+                    )}
+                  </NoSalesYet>
+                )}
+              </div>
+            )}
+          </div>
         </>
       )}
     </div>

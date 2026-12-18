@@ -25,13 +25,19 @@ Archivo de Figma "Seeker Side Proyects + Ajustes", página "Seeker Parking V.2 -
 ### Sesión 2026-12-17
 
 - P: ¿Cómo se elige el período? → R: "Esta semana / Este mes / Personalizado" define las fechas de todo el panel, en escritorio y en el celular; "Semanal / Mensual" solo agrupa el gráfico. En escritorio es un control agregado al diseño (FR-009, FR-010).
-- P: ¿Qué pasa con las listas de más de 3 filas? → R: se ven 5 y el resto está en "Todos los links"; si Mis links está apagada, se ven todos (FR-022).
+- P: ¿Qué pasa con las listas de más de 3 filas? → R: se ven 3 y el resto está en "Todos los links"; si Mis links está apagada, se ven todos (FR-022).
 - P: ¿Qué se muestra en el celular? → R: todo el contenido: primero lo del diseño móvil, en su orden, y después los pagos y el gráfico (FR-028).
 - P: ¿Qué eventos aparecen en "Mis eventos" si hay próximos y terminados? → R: primero los próximos y en curso, por ventas; los terminados completan los 5 lugares y no tienen "Copiar link" (FR-019, FR-020, FR-022).
 - P: ¿Qué reemplaza el mensaje "Todavía no hay ventas"? → R: solo el gráfico; el resto del panel se sigue viendo (FR-004).
 - P: ¿Qué hacemos con la variación de clicks y ventas, que el backend hoy no entrega? → R: se le pide al backend, contra los mismos días del período anterior; si no llega, no se muestra (FR-015).
 - P: ¿Cuál es el rango más largo en "Personalizado"? → R: 12 meses, sin fechas futuras (FR-010).
 - P: ¿Qué dice el aviso de pausa si el afiliado no ve comisiones o no comparte links? → R: se quita la parte que no corresponde (FR-026).
+
+### Sesión 2026-12-18
+
+- P: ¿Cuántas filas muestran "Mis venues" y "Mis eventos"? → R: 3, con "Todos los links" si Mis links está habilitada; reemplaza las 5 de la sesión anterior (FR-022).
+- P: ¿Desde qué ancho "Tus pagos" va al lado del gráfico? → R: desde 768 px, igual que las dos listas lado a lado (FR-028).
+- P: ¿Los enlaces de texto del panel también miden 44 px en el celular? → R: sí, "Todos los links" y "Ver detalle de pagos", solo en la zona que se toca (FR-027).
 
 ## Escenarios de usuario y pruebas *(obligatorio)*
 
@@ -129,7 +135,7 @@ La persona encuentra uno de sus venues o eventos, ve cómo le va y copia su link
 2. **Dado** una fila con link, **Cuando** elige "Copiar link", **Entonces** se copia el de esa fila y solo ese botón dice «¡Copiado!».
 3. **Dado** un venue o evento sin link vigente, **Cuando** ve la fila, **Entonces** no tiene botón de copiar.
 4. **Dado** un celular, **Cuando** toca copiar, **Entonces** el botón mide al menos 44 px de alto y de ancho.
-5. **Dado** un afiliado con más de 5 venues o eventos y Mis links habilitada, **Cuando** abre el panel, **Entonces** ve las primeras 5 filas de cada lista, según su orden, y "Todos los links".
+5. **Dado** un afiliado con más de 3 venues o eventos y Mis links habilitada, **Cuando** abre el panel, **Entonces** ve las primeras 3 filas de cada lista, según su orden, y "Todos los links".
 6. **Dado** el mismo afiliado con Mis links apagada, **Cuando** abre el panel, **Entonces** ve todos sus venues y eventos, sin "Todos los links".
 7. **Dado** un evento próximo sin ventas y uno terminado con muchas, **Cuando** mira "Mis eventos", **Entonces** el próximo está antes, y el terminado no tiene botón de copiar.
 
@@ -224,7 +230,7 @@ La persona de un afiliado pausado entiende por qué sus links no suman y qué pu
 - **FR-019**: DEBE mostrar "Mis venues" (nombre, clicks y ventas) y "Mis eventos" (nombre, fecha y ventas), de mayor a menor cantidad de ventas. En "Mis eventos", los próximos y en curso DEBEN ir antes que los terminados; a igual cantidad de ventas, va primero el de fecha más cercana. El valor generado de cada fila aparece solo si está permitido (FR-014).
 - **FR-020**: Cada fila con link vigente, salvo los eventos terminados, DEBE tener "Copiar link" ("Copiar" en el celular), que funciona como FR-006 y cuyo nombre para lectores de pantalla indica de qué venue o evento es.
 - **FR-021**: "Todos los links" DEBE llevar a Mis links, y aparecer solo si esa sección está habilitada.
-- **FR-022**: Cada lista DEBE mostrar como máximo 5 filas, las primeras según el orden de FR-019, si Mis links está habilitada; si está apagada, DEBE mostrarlos todos.
+- **FR-022**: Cada lista DEBE mostrar como máximo 3 filas, las primeras según el orden de FR-019, si Mis links está habilitada; si está apagada, DEBE mostrarlos todos.
 
 **Navegación y pausa**
 
@@ -235,8 +241,8 @@ La persona de un afiliado pausado entiende por qué sus links no suman y qué pu
 
 **Celular y accesibilidad**
 
-- **FR-027**: En menos de 768 px, los indicadores DEBEN ir en 2 columnas y los botones de copiar y compartir medir al menos 44 px de alto y de ancho.
-- **FR-028**: En menos de 768 px, el panel DEBE mostrar el mismo contenido que en escritorio, en este orden: saludo, aviso de pausa si corresponde, link principal, período y demás filtros, fechas y última actualización, indicadores, "Mis eventos", "Mis venues", "Tus pagos" y gráfico.
+- **FR-027**: En menos de 768 px, los indicadores DEBEN ir en 2 columnas y los botones de copiar y compartir medir al menos 44 px de alto y de ancho. Los enlaces "Todos los links" y "Ver detalle de pagos" DEBEN tener al menos 44 px de alto para tocarlos, sin cambiar cómo se ven.
+- **FR-028**: En menos de 768 px, el panel DEBE mostrar el mismo contenido que en escritorio, en este orden: saludo, aviso de pausa si corresponde, link principal, período y demás filtros, fechas y última actualización, indicadores, "Mis eventos", "Mis venues", "Tus pagos" y gráfico. Desde 768 px, "Tus pagos" DEBE ir a la derecha del gráfico, y "Mis venues" y "Mis eventos", lado a lado debajo de los dos, como en el diseño de escritorio.
 - **FR-029**: DEBE funcionar con teclado y lector de pantalla, y verse completo desde 320 px de ancho. El color NO DEBE ser la única forma de distinguir las series del gráfico.
 
 **Privacidad**

@@ -22,8 +22,8 @@ Cubren los casos de FR-033.
 | Solo mis ventas | Comparte links y ve solo sus ventas: sin selector |
 | Sin ventas | Nunca vendió; tiene clicks y registros |
 | Sin ventas ni links | Nunca vendió y no comparte links |
-| Secciones apagadas | Sin Mis links ni Pagos; más de 5 venues y eventos |
-| Listas largas | Más de 5 venues y eventos, con eventos terminados, uno próximo sin ventas, nombres largos y filas sin link |
+| Secciones apagadas | Sin Mis links ni Pagos; más de 3 venues y eventos |
+| Listas largas | Más de 3 venues y eventos, con eventos terminados, uno próximo sin ventas, nombres largos y filas sin link |
 | En pausa | Comparte links y ve pagos |
 | En pausa sin comisión | Aviso reducido |
 | Argentina | Pesos argentinos |
@@ -42,7 +42,7 @@ Los roles se prueban con las cuentas de la spec 001: `ana.torres@ocesa.com.mx` (
 | 1 | Ingresar y elegir Liverpool | Panel como el diseño, "Esta semana", cinco indicadores | FR-001, FR-003, FR-013, FR-014 |
 | 2 | Pasar por "Solo comisión" y "Sin comisión" | Faltan el valor, o la comisión y los pagos, también en listas y textos; la grilla no deja huecos | FR-014, FR-017, FR-019 |
 | 3 | En los dos casos, revisar la respuesta del mock con un punto de interrupción en `dashboard.api.js` | Los campos ocultos no existen | FR-030, FR-031, SC-004 |
-| 4 | Comparar las cifras | Los indicadores coinciden con la suma del gráfico. Las listas nunca superan el total; pueden sumar menos, porque muestran 5 filas y hay ventas sin evento | FR-032 |
+| 4 | Comparar las cifras | Los indicadores coinciden con la suma del gráfico. Las listas nunca superan el total; pueden sumar menos, porque muestran 3 filas y hay ventas sin evento | FR-032 |
 | 5 | Mirar el dato secundario de cada indicador en los tres períodos; repetir en "Sin ventas" | Variación, parte de los clicks, ticket promedio y "Confirmada + pendiente"; lo que no llega no se muestra | FR-015 |
 | 6 | "Sin ventas" y "Sin ventas ni links" | El mensaje reemplaza solo el gráfico; el segundo, sin mención a links | FR-004 |
 | 7 | "Sin conexión" y "Configuración con error" | Error con "Reintentar"; el encabezado sigue | FR-004 |
@@ -59,11 +59,11 @@ Los roles se prueban con las cuentas de la spec 001: `ana.torres@ocesa.com.mx` (
 | 18 | 12 meses por semana, a 320 px | Todas las semanas a la vista, 8 etiquetas como máximo | FR-016, FR-029 |
 | 19 | Recorrer el gráfico con flechas, toque y lector de pantalla | Se conocen los valores de cada período | FR-016, FR-029 |
 | 20 | Ver "Tus pagos" en Liverpool y "Solo comisión" | "—" en uno y monto en el otro; "Ver detalle de pagos" va a Pagos | FR-017, FR-018 |
-| 21 | "Listas largas" | 5 filas; el próximo sin ventas, antes que los terminados; sin botón en terminados y filas sin link | FR-019, FR-020, FR-022 |
+| 21 | "Listas largas" | 3 filas; el próximo sin ventas, antes que los terminados; sin botón en terminados y filas sin link | FR-019, FR-020, FR-022 |
 | 22 | "Secciones apagadas" | Todas las filas, sin "Todos los links"; navegación con Mi panel y Ventas; `/pagos` lleva a `/panel` | FR-021 a FR-023 |
 | 23 | Navegar en escritorio y a 375 px | Sección actual marcada; barra inferior que no tapa contenido; avisos provisionales | FR-023 a FR-025 |
 | 24 | "En pausa" y "En pausa sin comisión" | Aviso según el caso, sin descuento y botones desactivados | FR-026 |
-| 25 | Ver el panel a 320, 375, 768, 1024 y 1440 px | Sin desplazamiento horizontal; orden de FR-028; botones de 44 px | FR-027, FR-028, SC-005 |
+| 25 | Ver el panel a 320, 375, 768, 1024 y 1440 px | Sin desplazamiento horizontal; orden de FR-028; desde 768 px, "Tus pagos" a la derecha del gráfico y las listas lado a lado; botones de 44 px | FR-027, FR-028, SC-005 |
 | 26 | Cambiar de afiliado con filtros aplicados | Filtros iniciales; nunca se ven datos del anterior | FR-002 |
 | 27 | "Acceso quitado": volver a la pestaña después de 1 minuto | Se aplica la regla de la spec 001 | FR-002 |
 | 28 | "Argentina" | Formato y moneda argentinos | FR-032 |

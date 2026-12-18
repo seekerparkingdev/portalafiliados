@@ -126,8 +126,8 @@
 
 **Prueba independiente**: E20 y "Sin comisión".
 
-- [ ] T038 [US4] Crear `src/features/dashboard/components/PaymentsCard.jsx`: "Tus pagos"; "A cobrar en noviembre" destacado con "Comisión de tus ventas confirmadas de octubre", o "A cobrar" solo si no vienen los meses; "Por confirmar"; "Anulado (reembolsos)" en negativo, sin signo si es cero; "Cobrado en 2026", con "—" si es `null`; y "Ver detalle de pagos" a `/pagos` (FR-017, FR-018)
-- [ ] T039 [US4] Mostrarla en `src/features/dashboard/pages/DashboardPage.jsx` solo si viene `payments`, con los datos del resumen; si no, el gráfico ocupa su lugar (FR-012, FR-017; depende de T038)
+- [X] T038 [US4] Crear `src/features/dashboard/components/PaymentsCard.jsx`: "Tus pagos"; "A cobrar en noviembre" destacado con "Comisión de tus ventas confirmadas de octubre", o "A cobrar" solo si no vienen los meses; "Por confirmar"; "Anulado (reembolsos)" en negativo, sin signo si es cero; "Cobrado en 2026", con "—" si es `null`; y "Ver detalle de pagos" a `/pagos` (FR-017, FR-018)
+- [X] T039 [US4] Mostrarla en `src/features/dashboard/pages/DashboardPage.jsx` solo si viene `payments`, con los datos del resumen; si no, el gráfico ocupa su lugar (FR-012, FR-017; depende de T038)
 
 **Punto de control**: los montos no cambian con ningún filtro.
 
@@ -139,8 +139,8 @@
 
 **Prueba independiente**: E21 y E22.
 
-- [ ] T040 [US5] Crear `src/features/dashboard/components/LinkList.jsx`, para venues y eventos: título, "Todos los links" a `/mis-links` si la sección está habilitada, nombre, detalle ("6,210 clicks · 312 ventas" o "8 nov · 201 ventas"; sin fecha, el venue), valor solo si viene, y "Copiar link" ("Copiar" en el celular) de 44 px con nombre accesible "Copiar link de <nombre>". Sin botón en eventos terminados y filas sin link. 5 filas como máximo si Mis links está habilitada; si no, todas. Vacías: los textos de A7 (A7, FR-019 a FR-022, FR-027)
-- [ ] T041 [US5] Mostrar "Mis eventos" y "Mis venues" en `src/features/dashboard/pages/DashboardPage.jsx` con los datos de los resultados y `useCopyLink`: solo el botón usado dice «¡Copiado!» (FR-006, FR-012, FR-019, FR-020; depende de T040)
+- [X] T040 [US5] Crear `src/features/dashboard/components/LinkList.jsx`, para venues y eventos: título, "Todos los links" a `/mis-links` si la sección está habilitada, nombre, detalle ("6,210 clicks · 312 ventas" o "8 nov · 201 ventas"; sin fecha, el venue), valor solo si viene, y "Copiar link" ("Copiar" en el celular) de 44 px con nombre accesible "Copiar link de <nombre>". Sin botón en eventos terminados y filas sin link. 5 filas como máximo si Mis links está habilitada; si no, todas. Vacías: los textos de A7 (A7, FR-019 a FR-022, FR-027)
+- [X] T041 [US5] Mostrar "Mis eventos" y "Mis venues" en `src/features/dashboard/pages/DashboardPage.jsx` con los datos de los resultados y `useCopyLink`: solo el botón usado dice «¡Copiado!» (FR-006, FR-012, FR-019, FR-020; depende de T040)
 
 **Punto de control**: cada botón copia el link de su fila.
 
@@ -152,8 +152,8 @@
 
 **Prueba independiente**: E24.
 
-- [ ] T042 [P] [US7] Crear `src/features/dashboard/components/PausedNotice.jsx`: "Tu cuenta está en pausa" y "Podés ver tu historial", con "y cobrar lo pendiente" solo si ve "Tus pagos" y "Tus links no generan comisiones nuevas." solo si comparte links y ve su comisión (FR-026)
-- [ ] T043 [US7] En `src/features/dashboard/pages/DashboardPage.jsx`, mostrar el aviso después del saludo y desactivar todos los botones de copiar y compartir, incluido "Copiar mi link"; el descuento no se muestra aunque llegara (FR-026; depende de T042)
+- [X] T042 [P] [US7] Crear `src/features/dashboard/components/PausedNotice.jsx`: "Tu cuenta está en pausa" y "Podés ver tu historial", con "y cobrar lo pendiente" solo si ve "Tus pagos" y "Tus links no generan comisiones nuevas." solo si comparte links y ve su comisión (FR-026)
+- [X] T043 [US7] En `src/features/dashboard/pages/DashboardPage.jsx`, mostrar el aviso después del saludo y desactivar todos los botones de copiar y compartir, incluido "Copiar mi link"; el descuento no se muestra aunque llegara (FR-026; depende de T042)
 
 **Punto de control**: los textos de "En pausa" y "En pausa sin comisión" son los de la historia 7.
 
@@ -161,12 +161,12 @@
 
 ## Fase 10: Cierre
 
-- [ ] T044 Revisar teclado y lector de pantalla en `src/features/dashboard/`, `src/components/MainNavigation.jsx` y `src/components/SegmentedControl.jsx`: foco visible, orden, anuncios de copia y actualización (E19, E31, FR-029)
-- [ ] T045 Revisar `src/features/dashboard/` y `src/layouts/DashboardLayout.jsx` a 320, 375, 768, 1024 y 1440 px con "Listas largas" y montos grandes, y comparar con los nodos `5357:25736` y `5684:19540` de Figma (E18, E25, FR-027, FR-028, SC-005)
-- [ ] T046 Revisar las respuestas de `src/features/dashboard/mocks/dashboard.mock.js` en cada modo contra FR-030 y FR-031, y que el build no contenga mocks, `panel@seeker.test` ni afiliados simulados (E3, SC-004)
-- [ ] T047 Medir `/panel` (`src/features/dashboard/pages/DashboardPage.jsx`) con la versión compilada y 4G normal: indicadores en menos de 3 s y cambio de filtro en menos de 2 s; repite la medición de la historia 1 con el panel completo (SC-001, SC-006)
-- [ ] T048 Repetir ingreso, cambio de afiliado y cierre de sesión de `specs/001-portal-access/quickstart.md`, y los resultados de `specs/002-shared-results-view/quickstart.md`, afectados por T001, T003, T005, T010, T016 y T030
-- [ ] T049 Recorrer E1 a E31 de `specs/003-affiliate-dashboard/quickstart.md`, correr `npm run lint` y `npm run build`, revisar las puertas de calidad de la constitución y actualizar `MEMORY.md` (depende de T044 a T048)
+- [X] T044 Revisar teclado y lector de pantalla en `src/features/dashboard/`, `src/components/MainNavigation.jsx` y `src/components/SegmentedControl.jsx`: foco visible, orden, anuncios de copia y actualización (E19, E31, FR-029)
+- [X] T045 Revisar `src/features/dashboard/` y `src/layouts/DashboardLayout.jsx` a 320, 375, 768, 1024 y 1440 px con "Listas largas" y montos grandes, y comparar con los nodos `5357:25736` y `5684:19540` de Figma (E18, E25, FR-027, FR-028, SC-005)
+- [X] T046 Revisar las respuestas de `src/features/dashboard/mocks/dashboard.mock.js` en cada modo contra FR-030 y FR-031, y que el build no contenga mocks, `panel@seeker.test` ni afiliados simulados (E3, SC-004)
+- [X] T047 Medir `/panel` (`src/features/dashboard/pages/DashboardPage.jsx`) con la versión compilada y 4G normal: indicadores en menos de 3 s y cambio de filtro en menos de 2 s; repite la medición de la historia 1 con el panel completo (SC-001, SC-006)
+- [X] T048 Repetir ingreso, cambio de afiliado y cierre de sesión de `specs/001-portal-access/quickstart.md`, y los resultados de `specs/002-shared-results-view/quickstart.md`, afectados por T001, T003, T005, T010, T016 y T030
+- [X] T049 Recorrer E1 a E31 de `specs/003-affiliate-dashboard/quickstart.md`, correr `npm run lint` y `npm run build`, revisar las puertas de calidad de la constitución y actualizar `MEMORY.md` (depende de T044 a T048)
 
 ---
 
@@ -207,3 +207,16 @@ Fase 1 ─► Fase 2 ─► Historia 1 ─► Historia 2 ─► Historia 6 ─�
 - Mis links, Ventas, Pagos, Eventos y Cuenta: cada una con su spec.
 - Conexión con la API real y los pedidos de `contracts/api.md`: cuando cierre el backend.
 - SC-002 y SC-003: se miden con personas.
+
+## Fase 11: Convergencia
+
+- [X] T050 CRÍTICA: justificar con un comentario en el código, o convertir en tokens del tema, los valores arbitrarios de Tailwind `min-[480px]` y `lg:grid-cols-[13.75rem_15rem]` en `src/features/dashboard/components/DashboardFilters.jsx` y `lg:grid-cols-[minmax(0,1fr)_18.75rem]` en `src/features/dashboard/pages/DashboardPage.jsx`, según Constitución III (contradicts)
+
+## Fase 12: Convergencia
+
+- [X] T051 [US5] Limitar "Mis venues" y "Mis eventos" a 3 filas (hoy `MAX_ROWS = 5`) y actualizar su comentario JSDoc en `src/features/dashboard/components/LinkList.jsx`; "Todos los links" sigue apareciendo si Mis links está habilitada, y con la sección apagada se ven todas las filas; verificar con "Listas largas" (3 filas) y "Secciones apagadas" (todas), según FR-022 y US5/AC5 (contradicts)
+- [X] T052 Pasar de 1024 px (`lg:`) a 768 px (`md:`) la grilla de gráfico y "Tus pagos" y la de las dos listas en `src/features/dashboard/pages/DashboardPage.jsx`, incluidos el error y la carga de resultados; el saludo con el link y los filtros siguen en `lg:`; verificar a 768, 900 y 1023 px que pagos quede a la derecha del gráfico, las listas lado a lado y sin desplazamiento horizontal, y que menos de 768 px conserve el orden de FR-028, según FR-028 y plan: comportamiento responsivo (contradicts)
+
+## Fase 13: Convergencia
+
+- [ ] T053 Revisar el alto de 44 px en el celular (`max-md:inline-flex max-md:min-h-11`) de "Todos los links" en `src/features/dashboard/components/LinkList.jsx` y "Ver detalle de pagos" en `src/features/dashboard/components/PaymentsCard.jsx`: no lo piden la spec ni el plan (FR-027 solo exige 44 px a los botones de copiar y compartir); preguntar al usuario si se agrega a la spec y al plan como "Agregado" o se quita, según AGENTS.md (todo lo visible viene de la spec) (unrequested)

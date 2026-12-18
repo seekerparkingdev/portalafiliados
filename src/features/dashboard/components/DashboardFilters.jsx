@@ -1,22 +1,22 @@
-import { SegmentedControl } from '@/components/SegmentedControl'
-import { SelectField } from '@/components/SelectField'
-import { CustomRangeForm } from './CustomRangeForm'
+import { SegmentedControl } from "@/components/SegmentedControl";
+import { SelectField } from "@/components/SelectField";
+import { CustomRangeForm } from "./CustomRangeForm";
 
 const PERIOD_OPTIONS = [
-  { value: 'week', label: 'Esta semana' },
-  { value: 'month', label: 'Este mes' },
-  { value: 'custom', label: 'Personalizado' },
-]
+  { value: "week", label: "Esta semana" },
+  { value: "month", label: "Este mes" },
+  { value: "custom", label: "Personalizado" },
+];
 
 const ORIGIN_OPTIONS = [
-  { value: 'all', label: 'Todas las ventas de mis eventos' },
-  { value: 'links', label: 'Solo vía mis links' },
-]
+  { value: "all", label: "Todas las ventas de mis eventos" },
+  { value: "links", label: "Solo vía mis links" },
+];
 
 const GROUP_BY_OPTIONS = [
-  { value: 'week', label: 'Semanal' },
-  { value: 'month', label: 'Mensual' },
-]
+  { value: "week", label: "Semanal" },
+  { value: "month", label: "Mensual" },
+];
 
 /**
  * Filtros del panel (FR-008 a FR-011). Pasan a otra línea si no entran, sin desplazar la página.
@@ -47,9 +47,12 @@ export function DashboardFilters({
   onOriginChange,
   onGroupByChange,
 }) {
-  const venues = scope?.venues ?? []
-  const events = (scope?.events ?? []).filter(({ venueId }) => !filters.venueId || venueId === filters.venueId)
-  const toOptions = (items) => items.map(({ id, name }) => ({ value: id, label: name }))
+  const venues = scope?.venues ?? [];
+  const events = (scope?.events ?? []).filter(
+    ({ venueId }) => !filters.venueId || venueId === filters.venueId,
+  );
+  const toOptions = (items) =>
+    items.map(({ id, name }) => ({ value: id, label: name }));
 
   return (
     <section aria-label="Filtros" className="flex flex-col gap-3">
@@ -61,7 +64,7 @@ export function DashboardFilters({
         onChange={onPeriodChange}
         className="self-start max-sm:w-full"
       />
-      {selectedPeriod === 'custom' && (
+      {selectedPeriod === "custom" && (
         <CustomRangeForm
           today={today}
           defaultValues={{ dateFrom: filters.dateFrom, dateTo: filters.dateTo }}
@@ -69,12 +72,15 @@ export function DashboardFilters({
         />
       )}
       <div className="flex flex-wrap items-end gap-3">
+        {/* Valores arbitrarios (Constitución III): 220 y 240 px son el ancho de "Venue" y "Evento"
+            en el diseño de escritorio; desde 480 px entran los dos en una fila sin cortar el texto.
+            Solo se usan aquí, por eso no son tokens. */}
         <div className="grid min-w-0 grow grid-cols-1 gap-3 min-[480px]:grid-cols-2 lg:grow-0 lg:grid-cols-[13.75rem_15rem]">
           <SelectField
             label="Venue"
             placeholder={`Todos mis venues (${venues.length})`}
             options={toOptions(venues)}
-            value={filters.venueId ?? ''}
+            value={filters.venueId ?? ""}
             onChange={(event) => onVenueChange(event.target.value)}
             disabled={!scope}
           />
@@ -82,7 +88,7 @@ export function DashboardFilters({
             label="Evento"
             placeholder="Todos mis eventos"
             options={toOptions(events)}
-            value={filters.eventId ?? ''}
+            value={filters.eventId ?? ""}
             onChange={(event) => onEventChange(event.target.value)}
             disabled={!scope}
           />
@@ -92,7 +98,7 @@ export function DashboardFilters({
             <SegmentedControl
               label="Qué ventas ver"
               options={ORIGIN_OPTIONS}
-              value={filters.origin ?? 'all'}
+              value={filters.origin ?? "all"}
               onChange={onOriginChange}
               className="max-sm:w-full"
             />
@@ -107,5 +113,5 @@ export function DashboardFilters({
         </div>
       </div>
     </section>
-  )
+  );
 }
