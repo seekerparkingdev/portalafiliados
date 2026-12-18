@@ -93,11 +93,11 @@
 
 **Prueba independiente**: E22 y E23.
 
-- [ ] T027 [P] [US6] Crear `src/app/sections.js` con las cuatro secciones de `contracts/routes.md`: ruta, nombre de escritorio, nombre de celular y qué la habilita (FR-023, FR-024)
-- [ ] T028 [P] [US6] Crear `src/components/MainNavigation.jsx`: recibe las secciones y la variante (encabezado o barra inferior), con `NavLink`, sección actual marcada con `aria-current` y algo más que el color, y 44 px de alto (FR-023, FR-024, FR-029)
-- [ ] T029 [P] [US6] Crear `src/app/SectionPlaceholderPage.jsx` con el nombre de la sección y "Estamos construyendo esta sección." (A8, FR-025)
-- [ ] T030 [US6] Crear `src/app/CurrentNavigation.jsx`, que filtra las secciones con `useAffiliateAccess` y no muestra nada mientras carga; agregar en `src/layouts/DashboardLayout.jsx` el lugar para la del encabezado (desde 768 px) y la barra inferior `sticky` (menos de 768 px), que no tapa contenido. El selector de afiliado y el menú de la persona no cambian (D9, FR-023, FR-024; depende de T027, T028)
-- [ ] T031 [US6] Agregar `/mis-links`, `/ventas` y `/pagos` en `src/app/pages.js` y `src/app/router.jsx` con el aviso provisional, y en `src/app/AffiliateAccessGate.jsx` la regla 4: una sección apagada lleva a `/panel` (FR-023, FR-025; depende de T027, T029, T030)
+- [X] T027 [P] [US6] Crear `src/app/sections.js` con las cuatro secciones de `contracts/routes.md`: ruta, nombre de escritorio, nombre de celular y qué la habilita (FR-023, FR-024)
+- [X] T028 [P] [US6] Crear `src/components/MainNavigation.jsx`: recibe las secciones y la variante (encabezado o barra inferior), con `NavLink`, sección actual marcada con `aria-current` y algo más que el color, y 44 px de alto (FR-023, FR-024, FR-029)
+- [X] T029 [P] [US6] Crear `src/app/SectionPlaceholderPage.jsx` con el nombre de la sección y "Estamos construyendo esta sección." (A8, FR-025)
+- [X] T030 [US6] Crear `src/app/CurrentNavigation.jsx`, que filtra las secciones con `useAffiliateAccess` y no muestra nada mientras carga; agregar en `src/layouts/DashboardLayout.jsx` el lugar para la del encabezado (desde 768 px) y la barra inferior `sticky` (menos de 768 px), que no tapa contenido. El selector de afiliado y el menú de la persona no cambian (D9, FR-023, FR-024; depende de T027, T028)
+- [X] T031 [US6] Agregar `/mis-links`, `/ventas` y `/pagos` en `src/app/pages.js` y `src/app/router.jsx` con el aviso provisional, y en `src/app/AffiliateAccessGate.jsx` la regla 4: una sección apagada lleva a `/panel` (FR-023, FR-025; depende de T027, T029, T030)
 
 **Punto de control**: con "Secciones apagadas" solo se ven Mi panel y Ventas, también escribiendo la dirección.
 
@@ -109,12 +109,12 @@
 
 **Prueba independiente**: E11 a E18 y E26.
 
-- [ ] T032 [P] [US3] Crear `src/features/dashboard/hooks/useAffiliateScope.js`, que consulta los venues y eventos del alcance (FR-008)
-- [ ] T033 [P] [US3] Agregar en `src/features/dashboard/schemas/dashboard.schema.js` el formulario del rango: `dateFrom` y `dateTo` obligatorias, `dateFrom` ≤ `dateTo` ≤ hoy y 12 meses como máximo, con los cuatro mensajes de A3 (A3, FR-010)
-- [ ] T034 [US3] Crear `src/features/dashboard/hooks/useDashboardFilters.js` con los valores iniciales de `data-model.md`: al cambiar el venue descarta un evento que no le pertenece; un venue o evento que ya no está en el alcance vuelve a "todos"; "Personalizado" no cambia los resultados hasta aplicar. No usa la dirección ni guarda nada (FR-008 a FR-011; depende de T032)
-- [ ] T035 [US3] Crear `src/features/dashboard/components/CustomRangeForm.jsx` con React Hook Form, "Desde", "Hasta" y "Aplicar", y los errores junto a cada campo (A3, FR-010; depende de T033)
-- [ ] T036 [US3] Crear `src/features/dashboard/components/DashboardFilters.jsx`: "Esta semana / Este mes / Personalizado"; "Venue" con "Todos mis venues (N)" y "Evento" con "Todos mis eventos", limitado al venue elegido; "Todas las ventas de mis eventos / Solo vía mis links" solo si `canChooseOrigin`; y "Semanal / Mensual". En el celular, todo arriba de los indicadores y sin desplazamiento horizontal (FR-008 a FR-011, FR-028; depende de T004, T035)
-- [ ] T037 [US3] Conectar los filtros en `src/features/dashboard/pages/DashboardPage.jsx`: cambian indicadores, gráfico y listas, no el saludo, el link ni los pagos; si falla, "No pudimos actualizar los resultados" con "Reintentar" reemplaza solo los resultados; con `NOT_FOUND` se vuelve a consultar el alcance (A9, FR-004, FR-012; depende de T034, T036)
+- [X] T032 [P] [US3] Crear `src/features/dashboard/hooks/useAffiliateScope.js`, que consulta los venues y eventos del alcance (FR-008)
+- [X] T033 [P] [US3] Agregar en `src/features/dashboard/schemas/dashboard.schema.js` el formulario del rango: `dateFrom` y `dateTo` obligatorias, `dateFrom` ≤ `dateTo` ≤ hoy y 12 meses como máximo, con los cuatro mensajes de A3 (A3, FR-010)
+- [X] T034 [US3] Crear `src/features/dashboard/hooks/useDashboardFilters.js` con los valores iniciales de `data-model.md`: al cambiar el venue descarta un evento que no le pertenece; un venue o evento que ya no está en el alcance vuelve a "todos"; "Personalizado" no cambia los resultados hasta aplicar. No usa la dirección ni guarda nada (FR-008 a FR-011; depende de T032)
+- [X] T035 [US3] Crear `src/features/dashboard/components/CustomRangeForm.jsx` con React Hook Form, "Desde", "Hasta" y "Aplicar", y los errores junto a cada campo (A3, FR-010; depende de T033)
+- [X] T036 [US3] Crear `src/features/dashboard/components/DashboardFilters.jsx`: "Esta semana / Este mes / Personalizado"; "Venue" con "Todos mis venues (N)" y "Evento" con "Todos mis eventos", limitado al venue elegido; "Todas las ventas de mis eventos / Solo vía mis links" solo si `canChooseOrigin`; y "Semanal / Mensual". En el celular, todo arriba de los indicadores y sin desplazamiento horizontal (FR-008 a FR-011, FR-028; depende de T004, T035)
+- [X] T037 [US3] Conectar los filtros en `src/features/dashboard/pages/DashboardPage.jsx`: cambian indicadores, gráfico y listas, no el saludo, el link ni los pagos; si falla, "No pudimos actualizar los resultados" con "Reintentar" reemplaza solo los resultados; con `NOT_FOUND` se vuelve a consultar el alcance (A9, FR-004, FR-012; depende de T034, T036)
 
 **Punto de control**: con cambios rápidos queda siempre el último filtro, y al cambiar de afiliado vuelven los iniciales.
 

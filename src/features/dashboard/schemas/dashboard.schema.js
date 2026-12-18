@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { getOldestStart } from '@/utils/period'
 
 const countSchema = z.int().min(0)
 const amountSchema = z.number().min(0)
@@ -174,4 +175,39 @@ export const dashboardSchema = z.object({
  * @property {Chart} chart
  * @property {VenueRow[]} venues
  * @property {EventRow[]} events
+ */
+
+/**
+ * Formulario de "Personalizado" (A3, FR-010). Cada error va en el campo que lo causa.
+ * @param {string} today AAAA-MM-DD, en la zona horaria del país.
+ */
+export const createCustomRangeSchema = (today) =>
+  z
+    .object({ dateFrom: z.string(), dateTo: z.string() })
+    .superRefine(({ dateFrom, dateTo }, context) => {
+      /** @param {'dateFrom' | 'dateTo'} path @param {string} message */
+      const fail = (path, message) => context.addIssue({ code: 'custom', path: [path], message })
+
+      if (!dateFrom || !dateTo) {
+        if (!dateFrom) fail('dateFrom', 'Elegí las dos fechas.')
+        if (!dateTo) fail('dateTo', 'Elegí las dos fechas.')
+        return
+      }
+      // Las fechas AAAA-MM-DD se comparan bien como texto.
+      if (dateFrom > today || dateTo > today) {
+        if (dateFrom > today) fail('dateFrom', 'No se pueden elegir fechas futuras.')
+        if (dateTo > today) fail('dateTo', 'No se pueden elegir fechas futuras.')
+        return
+      }
+      if (dateTo < dateFrom) {
+        fail('dateTo', 'La fecha de fin no puede ser anterior a la de inicio.')
+        return
+      }
+      if (dateFrom < getOldestStart(dateTo)) fail('dateFrom', 'Elegí un período de hasta 12 meses.')
+    })
+
+/**
+ * @typedef {Object} CustomRange
+ * @property {string} dateFrom AAAA-MM-DD
+ * @property {string} dateTo AAAA-MM-DD
  */

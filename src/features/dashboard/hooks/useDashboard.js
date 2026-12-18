@@ -37,6 +37,8 @@ export function useDashboard({ affiliateId, initialFilters, filters }) {
     results: {
       data: results.data,
       isError: results.isError && !results.data,
+      /** Código del error de la API (p. ej. `NOT_FOUND`), si falló sin cifras de esos filtros. */
+      errorCode: results.isError && !results.data ? results.error?.code : undefined,
       isFetching: results.isFetching,
       retry: results.refetch,
     },
