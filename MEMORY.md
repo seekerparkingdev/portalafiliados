@@ -16,7 +16,7 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - Feature 002 (`specs/002-shared-results-view`), vista compartida con PIN (5.x): las 34 tareas están hechas
   (2026-12-17): resultados, PIN, bloqueo y link no disponible; se prueban en `/r/demo-publico` y `/r/demo-pin` (PIN `482913`). La velocidad (SC-001) se mide con 4G normal: 2,5 s. Antes de publicar: API real, `X-Robots-Tag` y compresión en el servidor. El stash "Vista compartida (spec 002)" es una versión anterior: no usar `git stash pop`.
 - Feature 003 (`specs/003-affiliate-dashboard`), Mi panel (4.2 y 4.6) con la navegación del portal: spec escrita
-  (2026-12-17), sin aclaraciones pendientes, plan con agregados aprobados y 22 de 49 tareas hechas (fases 1 a 3: resultados de la semana). Sigue la fase 4. Se prueba con `panel@seeker.test` (un afiliado por caso). Primera carga con 4G: 2,5 s de 3 s. Es la feature activa.
+  (2026-12-17), sin aclaraciones pendientes, plan con agregados aprobados y 26 de 49 tareas hechas (fases 1 a 4: resultados de la semana y link principal, 2026-12-18). Sigue la fase 5. Se prueba con `panel@seeker.test` (un afiliado por caso). Primera carga con 4G: 2,5 s de 3 s. Es la feature activa.
 - Repo con remoto en GitHub (`origin`, rama `master`).
 
 ## Decisiones (y por qué)
@@ -51,6 +51,8 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - TanStack Query pausa los pedidos sin conexión: `networkMode: 'always'` en `query-client.js`.
 - Las funciones que no son componentes no van en `components/`: si sirven a varias features, en `src/utils/`
   (p. ej. `results-format.js`). `payout-country.js` y `profile-name.js` de `auth` siguen ahí, sin decidir.
+- Figma: si `figma-mcp-rs` responde "plugin not connected", hay que abrir su plugin en Figma Desktop; sin eso no hay diseño.
+- Playwright: el navegador en caché (`chromium-1259`) se usa con `executablePath`; instalar `playwright` en el scratchpad, no en el repo.
 - React Hook Form: `setFocus` no funciona después de `reset()`; usar `setValue`.
 - La constitución la define el usuario; no proponer principios por cuenta propia.
 - No suponer el alcance a partir de una sola pantalla: al principio se asumió "solo lectura"
