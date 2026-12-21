@@ -10,35 +10,30 @@ const COLUMNS = {
 /**
  * Indicadores del período. El valor generado y la comisión aparecen solo si vienen en los datos.
  * @param {{
- *   totals: import('../schemas/shared-view.schema').ResultsTotals,
+ *   kpis: import('../schemas/shared-view.schema').Kpis,
  *   country: 'mx' | 'ar',
  *   currency: string,
  * }} props
  */
-export function ResultsKpis({ totals, country, currency }) {
-  const { clicks, registeredPeople, reservations, generatedValue, commission } = totals
+export function ResultsKpis({ kpis: values, country, currency }) {
+  const { clicks, registrations, sales, generated_value: generatedValue, commission } = values
   const toMoney = (amount) => formatMoney(amount, { country, currency })
 
   const kpis = [
     { label: 'Clicks', value: formatCount(clicks, country) },
-    { label: 'Personas registradas', value: formatCount(registeredPeople, country) },
-    { label: 'Reservas', value: formatCount(reservations, country) },
+    { label: 'Personas registradas', value: formatCount(registrations, country) },
+    { label: 'Reservas', value: formatCount(sales, country) },
   ]
   if (generatedValue !== undefined) {
     kpis.push({ label: 'Valor generado', value: toMoney(generatedValue), isHighlighted: true })
   }
-  if (commission) {
-    kpis.push({
-      label: 'Comisión',
-      value: toMoney(commission.confirmed),
-      note: commission.pending > 0 ? `+ ${toMoney(commission.pending)} por confirmar` : undefined,
-    })
-  }
+  // Un solo monto, sin lo que está por confirmar (FR-015).
+  if (commission !== undefined) kpis.push({ label: 'Comisión', value: toMoney(commission) })
   const valueSize = kpis.length > 4 ? 'text-3xl lg:text-xl lg:leading-9' : 'text-3xl'
 
   return (
     <dl className={`grid gap-3.5 ${COLUMNS[kpis.length]}`}>
-      {kpis.map(({ label, value, note, isHighlighted }) => (
+      {kpis.map(({ label, value, isHighlighted }) => (
         <div key={label} className="min-w-0 rounded-button border border-line bg-white px-5 py-4.5">
           <dt className="text-13 leading-tight font-semibold text-ink-muted">{label}</dt>
           <dd
@@ -46,7 +41,6 @@ export function ResultsKpis({ totals, country, currency }) {
           >
             {value}
           </dd>
-          {note && <dd className="text-xs text-ink-muted">{note}</dd>}
         </div>
       ))}
     </dl>

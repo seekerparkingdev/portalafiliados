@@ -14,6 +14,13 @@ const COUNTRIES = {
 export const getCountryName = (country) => COUNTRIES[country].name
 
 /**
+ * País de unos resultados según su moneda, para cuando la API no envía el país.
+ * @param {'MXN' | 'ARS'} currency
+ * @returns {Country}
+ */
+export const getCountryFromCurrency = (currency) => (currency === 'ARS' ? 'ar' : 'mx')
+
+/**
  * @param {number} count
  * @param {Country} country
  */
@@ -113,10 +120,10 @@ const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1)
 
 /**
  * "Octubre 2026", "Últimos 30 días" o "1 oct – 15 nov 2026".
- * @param {{ type: 'current_month' | 'last_30_days' | 'fixed_range', from: string, to: string }} period
+ * @param {{ type: 'current_month' | 'last_30_days' | 'fixed', date_from: string, date_to: string }} period
  * @param {Country} country
  */
-export function formatPeriod({ type, from, to }, country) {
+export function formatPeriod({ type, date_from: from, date_to: to }, country) {
   const { locale } = COUNTRIES[country]
   if (type === 'last_30_days') return 'Últimos 30 días'
   if (type === 'current_month') {
@@ -132,11 +139,11 @@ export function formatPeriod({ type, from, to }, country) {
 
 /**
  * "actualizado hace 5 min". Con el reloj del equipo atrasado no muestra tiempos negativos.
- * @param {string} updatedAt
+ * @param {string | number} updatedAt Fecha ISO con zona horaria o milisegundos.
  * @param {number} now
  */
 export function formatUpdatedAt(updatedAt, now) {
-  const elapsed = now - Date.parse(updatedAt)
+  const elapsed = now - (typeof updatedAt === 'number' ? updatedAt : Date.parse(updatedAt))
   if (elapsed < MINUTE_MS) return 'actualizado hace un momento'
   if (elapsed < HOUR_MS) return `actualizado hace ${Math.floor(elapsed / MINUTE_MS)} min`
   if (elapsed < DAY_MS) return `actualizado hace ${Math.floor(elapsed / HOUR_MS)} h`

@@ -4,7 +4,7 @@
 
 **Requisitos previos**: [plan.md](./plan.md), [spec.md](./spec.md), [research.md](./research.md), [data-model.md](./data-model.md), [contracts/api.md](./contracts/api.md), [quickstart.md](./quickstart.md)
 
-**Pruebas**: no hay tareas de pruebas automáticas, porque la spec no las pide y el proyecto no tiene test runner. Cada fase se valida con los escenarios (E1 a E35) de `quickstart.md`.
+**Pruebas**: no hay tareas de pruebas automáticas, porque la spec no las pide y el proyecto no tiene test runner. Cada fase se valida con los escenarios (E1 a E39) de `quickstart.md`.
 
 ## Formato: `[ID] [P?] [Historia?] Descripción`
 
@@ -121,17 +121,39 @@
 
 ---
 
+## Fase 8: Conexión con el backend (2026-12-21)
+
+**Objetivo**: usar el contrato real ([contracts/api.md](./contracts/api.md)) con sus nombres (D12), con los mocks en la misma forma. En pantalla solo cambian la comisión (un solo monto) y el afiliado en pausa (no disponible). Plan › "Conexión con el backend".
+
+- [x] T035 [P] Agregar en `src/lib/api-error.js` el campo `data` de `ApiError`: el `data` del backend cuando es un objeto y no son errores por campo de un 422; `null` en el resto. Los errores que ya existen no cambian (D13, FR-003)
+- [x] T036 [P] Reescribir `src/features/shared-view/schemas/shared-view.schema.js` con la forma de [data-model.md](./data-model.md): `sharedResultsSchema` (`affiliate.name`, `currency`, `period` con `fixed`, `date_from` y `date_to`, `updated_at`, `kpis` con `generated_value` y `commission` opcionales y sin `average_ticket`, `by_venue_event` con `sales` ≥ 0 y sin montos por fila), `pinRequiredSchema` (`affiliate.name`) y `sharedAccessSchema` (`access`, `expires_at`), con sus `@typedef`; quitar `sharedViewSchema`, `totals`, `breakdown`, `country` y la comisión `{ confirmed, pending }` (D12, FR-015, FR-016, FR-019)
+- [x] T037 Reescribir `src/features/shared-view/mocks/shared-view.mock.js` con `mockResponse` y `mockError(status, data, codigo)` de `src/mocks/backend-response.js`: resultados con la forma del backend (la comisión en un solo monto; `average_ticket` y montos por fila cuando el link los muestra, y alguna fila con `sales` en 0, para comprobar que se descartan), 401 `19006` con `{ affiliate: { name } }`, 422 `19007`, 429 `19008` desde el quinto fallo, 404 `19005` y el link nuevo `demo-pausado`. Un permiso vencido (12 h), revocado o de un PIN regenerado responde 401 `19006`, porque la página ya no mira el vencimiento (E12). Mismos links y cifras de [quickstart.md](./quickstart.md); `shared-view-state.js` no cambia (depende de T036; D9, FR-008, FR-010, FR-015)
+- [x] T038 Reescribir `src/features/shared-view/api/shared-view.api.js`: `getSharedView({ token, access })` hace `GET /vistas-compartidas/{token}` con `skipSession` y la cabecera `X-Vista-Acceso` si hay permiso, y devuelve `{ requiresPin: false, results }` o, ante 401 con `codigo` 19006, `{ requiresPin: true, affiliate }` leído de `error.data`; `verifyPin({ token, pin })` hace `POST /vistas-compartidas/{token}/desbloquear` con el PIN en el cuerpo. Mocks y API pasan por `unwrap` y el esquema (depende de T035 a T037; D1, D2, FR-001, FR-003, FR-007)
+- [x] T039 Reemplazar en `src/features/shared-view/hooks/` los anteriores `useSharedView` y `useSharedResults` por un `useSharedView({ token, access })` con el permiso en la clave, actualización cada 5 minutos, `refetchOnWindowFocus: 'always'` y `gcTime: 0`; quitar `useRequirePin` y `useSharedResults.js`; en `useSharedAccess.js`, guardar y leer `{ access }` con `sharedAccessSchema` sin mirar su vencimiento (depende de T038; D1, D3, D4, FR-006, FR-030)
+- [x] T040 Crear `src/features/shared-view/utils/venue-event-rows.js`: desde `by_venue_event`, deja afuera las filas con `sales` en 0, las ordena de mayor a menor por `sales` y arma nombre, detalle ("<venue> · 8 nov", "Otros eventos" o "Venue") y una clave única por fila. Desviación del principio IV justificada en "Complejidad" del plan (depende de T036; D10, FR-017)
+- [x] T041 [P] Ajustar `src/utils/results-format.js` sin cambiar las funciones que usan Ventas, Pagos y Panel: `formatPeriod` (solo la usa esta feature) lee `type` (`fixed` en lugar de `fixed_range`), `date_from` y `date_to`; agregar una función que pasa de `currency` a país (`MXN` → `mx`, `ARS` → `ar`), con la que se eligen nombre, idioma y moneda; `formatUpdatedAt` acepta la fecha como texto, como hoy en Ventas, o como milisegundos (`dataUpdatedAt`) (D4, D6, D11, FR-012, FR-018, FR-020)
+- [x] T042 Ajustar `src/features/shared-view/pages/SharedViewPage.jsx` a la tabla "Qué vista se muestra" del plan: 404 `19005` en la consulta o en el PIN → no disponible, sin volver a consultar y sin permiso; falla sin respuesta anterior → error con "Reintentar"; `requiresPin` → ingreso con PIN con `affiliate.name` y sin permiso guardado; resultados aunque falle una actualización; PIN correcto → guardar `access` (depende de T039; D13, FR-003, FR-006, FR-010, FR-011, FR-022)
+- [x] T043 Ajustar `src/features/shared-view/components/PinForm.jsx` para elegir el mensaje por estado y `codigo`: 422 con `19007` o sin código → "El código no es correcto."; 429 con o sin código → "Demasiados intentos. Probá de nuevo en 15 minutos"; sin respuesta o 500 → error de conexión con los dígitos conservados (depende de T042; D13, FR-005, FR-008)
+- [x] T044 Ajustar `ResultsView.jsx`, `ResultsKpis.jsx` y `ResultsBreakdown.jsx` de `src/features/shared-view/components/` a la forma nueva: `affiliate.name`, país desde `currency`, Clicks (`kpis.clicks`), Personas registradas (`kpis.registrations`), Reservas (`kpis.sales`), Valor generado y Comisión en un solo monto solo si vienen, desglose con `venue-event-rows.js`, y "actualizado hace…" desde la llegada de las cifras (`dataUpdatedAt`), no desde `updated_at` (depende de T040 a T042; D4, D11, FR-012 a FR-017)
+- [x] T045 Con `VITE_USE_MOCKS=true`, recorrer los escenarios E1 a E31 de `quickstart.md` (incluidos E3 con un solo monto, E12 y E21 con `demo-pausado`), E33 y E39; correr `npm run lint` y `npm run build` (depende de T035 a T044)
+- [x] T046 Contra el backend local con la Phase 17 de `backoffice-backend`, recorrer E32 y E34 a E38 de `quickstart.md`, y actualizar `MEMORY.md` y la línea "Fuera de estas tareas" de este archivo (depende de T045; FR-001, FR-003, FR-008, FR-010, FR-011, FR-021)
+
+**Punto de control**: la página funciona igual con mocks y con el backend local; sin restos del contrato propuesto (`/shared-views`, `PIN_REQUIRED`, `totals`, `breakdown`).
+
+---
+
 ## Dependencias
 
 ```text
 Fase 1 ─► Fase 2 ─► Historia 1 ─► Historia 2 ─► Historia 3 ─┐
-                             └──► Historia 4 ───────────────┴─► Cierre
+                             └──► Historia 4 ───────────────┴─► Cierre ─► Conexión (fase 8)
 ```
 
 - **Historia 1**: solo necesita la base.
 - **Historia 2**: necesita la historia 1, porque el PIN lleva a los resultados.
 - **Historia 3**: necesita la historia 2.
 - **Historia 4**: necesita la historia 1; se prueba completa con el PIN después de la historia 2.
+- **Fase 8**: necesita el cierre. T035, T036 y T041 van en paralelo; T040 después de T036; después T037, T038, T039, T042, T043 y T044, en ese orden; al final, T045 y T046.
 - `SharedViewPage.jsx` y `shared-view.mock.js` los tocan varias historias: esas tareas van una después de otra.
 
 ## Ejemplos de trabajo en paralelo
@@ -141,6 +163,7 @@ Fase 1 ─► Fase 2 ─► Historia 1 ─► Historia 2 ─► Historia 3 ─�
 - **Historia 1**: T011, T012 y T013; después T014 y T015.
 - **Historia 2**: T018 y T019; después T020.
 - **Historia 4**: T027 y T028.
+- **Fase 8**: T035, T036 y T041; T040 apenas termina T036.
 
 ## Estrategia
 
@@ -152,4 +175,4 @@ Fase 1 ─► Fase 2 ─► Historia 1 ─► Historia 2 ─► Historia 3 ─�
 
 - Historia 5 y FR-025 a FR-029: backoffice y backend.
 - Encabezado `X-Robots-Tag` y dominio de `/r/`: servidor donde se publique.
-- Conexión con la API real: cuando se acuerde `contracts/api.md`.
+- Conexión con la API real: fase 8 (contrato acordado el 2026-12-21). Con mocks, probada el 2026-12-21; contra el backend local, el link no disponible y la cabecera `X-Vista-Acceso`; el usuario probó el ingreso con PIN y con link público el 2026-12-21.

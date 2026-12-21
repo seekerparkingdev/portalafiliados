@@ -1,5 +1,11 @@
 import { useNow } from '@/hooks/useNow'
-import { formatPeriod, formatUpdatedAt, getCountryName } from '@/utils/results-format'
+import {
+  formatPeriod,
+  formatUpdatedAt,
+  getCountryFromCurrency,
+  getCountryName,
+} from '@/utils/results-format'
+import { getBreakdownRows } from '../utils/venue-event-rows'
 import { ResultsBreakdown } from './ResultsBreakdown'
 import { ResultsKpis } from './ResultsKpis'
 
@@ -7,12 +13,15 @@ import { ResultsKpis } from './ResultsKpis'
  * Resultados del afiliado en el período del link.
  * @param {{
  *   results: import('../schemas/shared-view.schema').SharedResults,
+ *   receivedAt: number,
  *   headingRef?: import('react').Ref<HTMLHeadingElement>,
- * }} props
+ * }} props `receivedAt`: cuándo llegaron las cifras, en milisegundos. El backend las calcula en cada
+ * pedido y su `updated_at` no trae zona horaria (D11).
  */
-export function ResultsView({ results, headingRef }) {
+export function ResultsView({ results, receivedAt, headingRef }) {
   const now = useNow()
-  const { affiliateName, country, currency, period, updatedAt, totals, breakdown } = results
+  const { affiliate, currency, period, kpis, by_venue_event: venueEventRows } = results
+  const country = getCountryFromCurrency(currency)
 
   return (
     <div className="flex flex-col gap-5.5">
@@ -26,15 +35,15 @@ export function ResultsView({ results, headingRef }) {
             tabIndex={-1}
             className="text-28 leading-tight font-bold tracking-tight wrap-anywhere outline-none"
           >
-            Resultados de {affiliateName}
+            Resultados de {affiliate.name}
           </h1>
         </div>
         <p className="shrink-0 text-13 leading-tight text-ink-muted">
-          {formatPeriod(period, country)} · {formatUpdatedAt(updatedAt, now)}
+          {formatPeriod(period, country)} · {formatUpdatedAt(receivedAt, now)}
         </p>
       </div>
-      <ResultsKpis totals={totals} country={country} currency={currency} />
-      <ResultsBreakdown rows={breakdown} country={country} />
+      <ResultsKpis kpis={kpis} country={country} currency={currency} />
+      <ResultsBreakdown rows={getBreakdownRows(venueEventRows, country)} country={country} />
       <p className="text-center text-xs text-ink-muted">
         Esta vista fue compartida por Seeker. No muestra datos personales de clientes.
       </p>

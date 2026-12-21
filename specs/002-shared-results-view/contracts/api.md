@@ -1,42 +1,37 @@
-# Contrato propuesto: API de la vista compartida
+# Contrato: API de la vista compartida
 
-**Estado**: propuesta del frontend para construir los mocks. **No está acordada con el backend.** Las operaciones del backoffice están en la sección 4 de [spec.md](../spec.md).
+**Estado**: contrato del backend, revisado y ajustado el 2026-12-21 (`backoffice-backend`, rama `feature-portal-afiliados`: `specs/001-portal-afiliado/contracts/portal-api.md` y `storage/api-docs/afiliados.json`). Reemplaza la propuesta del 2026-12-17 (`/shared-views`, `/verify`, `/results`). Los mocks responden con esta misma forma.
 
-Los datos están definidos en [data-model.md](../data-model.md) y el formato de error es el de la spec 001.
+Los datos están en [data-model.md](../data-model.md); las reglas de negocio, en la sección 4 de [spec.md](../spec.md).
 
 ## Operaciones
 
-| Operación | Método y ruta | Envía | Recibe | Errores |
-|-----------|---------------|-------|--------|---------|
-| Consultar el link | `GET /shared-views/:token` | | `SharedView` | `SHARED_VIEW_UNAVAILABLE` (404) |
-| Validar el PIN | `POST /shared-views/:token/verify` | `pin` | `SharedAccess` | `PIN_INVALID` (403), `PIN_LOCKED` (429), `SHARED_VIEW_UNAVAILABLE` (404) |
-| Consultar resultados | `GET /shared-views/:token/results` | `Authorization: Bearer <accessToken>`, si el link pide PIN | `SharedResults` | `PIN_REQUIRED` (403), `SHARED_VIEW_UNAVAILABLE` (404) |
+Base: `VITE_API_URL` (incluye `/api/admin/v1`). Respuestas envueltas en `{ status, data, codigo }`; la página usa `unwrap` y, en los errores, `status` y `codigo`.
 
-Reglas para las tres:
+| Operación | Método y ruta | Envía | Recibe |
+|-----------|---------------|-------|--------|
+| Consultar el link y sus resultados | `GET /vistas-compartidas/{token}` | Cabecera `X-Vista-Acceso: <access>`, si esta pestaña tiene permiso | `SharedResults` |
+| Validar el PIN | `POST /vistas-compartidas/{token}/desbloquear` | `{ pin }` en el cuerpo, nunca en la dirección | `SharedAccess` |
 
-- Nunca llevan la sesión del portal, aunque la persona tenga una abierta.
-- Ningún error usa 401, que en el portal significa "sesión vencida".
-- Las respuestas no se guardan en caché intermedia (`Cache-Control: no-store`).
-- Los datos que el link no permite ver no vienen en la respuesta.
-- `PIN_LOCKED` llega con el quinto fallo seguido por IP y por link, y con cualquier intento durante los 15 minutos. Esos intentos no alargan el bloqueo, y un PIN correcto vuelve la cuenta a cero.
-- `breakdown` trae solo filas con reservas.
+Reglas para las dos:
 
-## Textos por código
+- Nunca llevan la sesión del portal (`skipSession`). El 401 de esta API no la cierra: el cliente solo la cierra si el pedido llevaba su token.
+- Todas las respuestas, también los errores, traen `X-Robots-Tag: noindex` y `Cache-Control: no-store, private`.
+- Lo que el link no permite ver no viene en la respuesta (`generated_value`, `average_ticket`, `commission`).
+- Límite: 60 pedidos por minuto por IP.
 
-| Código | Qué ve la persona |
-|--------|-------------------|
-| `PIN_INVALID` | "El código no es correcto." bajo las casillas, que se vacían |
-| `PIN_LOCKED` | "Demasiados intentos. Probá de nuevo en 15 minutos" bajo las casillas, que se vacían y siguen activas |
-| `PIN_REQUIRED` | Vuelve al ingreso con PIN |
-| `SHARED_VIEW_UNAVAILABLE` | «Este link ya no está disponible» y "Pedile a quien te lo compartió uno nuevo." |
-| `NETWORK_ERROR` y desconocidos | "No pudimos conectarnos. Probá de nuevo."; al validar el PIN, se conservan los dígitos |
+## Errores y qué ve la persona
 
-## Preguntas para el backend
+| HTTP | `codigo` | Cuándo | En la página |
+|------|----------|--------|--------------|
+| 401 | 19006 | Link con PIN sin permiso vigente: falta, venció (12 h) o cambió el PIN. `data`: `{ affiliate: { name } }` | Ingreso con PIN, con ese nombre; se borra el permiso guardado |
+| 422 | 19007 | PIN incorrecto, del 1.º al 4.º fallo seguido | "El código no es correcto." |
+| 422 | — | PIN con formato inválido (la página no lo envía) | "El código no es correcto." |
+| 429 | 19008 | 5.º fallo seguido o cualquier intento durante los 15 minutos | "Demasiados intentos. Probá de nuevo en 15 minutos" |
+| 429 | — | Límite de pedidos por IP | Al validar el PIN, igual que el anterior; al pedir resultados, error con reintento |
+| 404 | 19005 | Vencido, revocado, reemplazado, inexistente o de un afiliado en pausa, eliminado o en borrador | «Este link ya no está disponible» |
+| 500, sin conexión u otro | — | | "No pudimos conectarnos. Probá de nuevo."; al validar el PIN se conservan los dígitos |
 
-Además de las cinco de la sección 4 de la spec:
+## Preguntas abiertas
 
-6. ¿El permiso del PIN dura 12 horas, va en `Authorization` y deja de servir al regenerar el PIN?
-7. ¿El período llega con las fechas ya resueltas, según la zona horaria del país del afiliado?
-8. ¿El desglose trae todas las filas con reservas, y su suma coincide con el total de reservas?
-9. ¿El límite de intentos se calcula con la IP real del visitante y no con la del proxy o CDN? Si no, un bloqueo afectaría a todos.
-10. ¿Los intentos durante el bloqueo no lo alargan? La página lo supone.
+Ver la sección 4 de la spec: dominio de `/r/` (choca con los links de cupones), conservación del registro de accesos y zona horaria del vencimiento en México.

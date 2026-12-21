@@ -5,10 +5,17 @@ import { Button } from '@/components/Button'
 import { CodeField } from '@/components/CodeField'
 import { pinFormSchema } from '../schemas/shared-view.schema'
 
-/** Errores que rechazan el código: se muestran bajo las casillas, que se vacían. */
-const PIN_ERROR_MESSAGES = {
-  PIN_INVALID: 'El código no es correcto.',
-  PIN_LOCKED: 'Demasiados intentos. Probá de nuevo en 15 minutos',
+/**
+ * Mensaje de un error que rechaza el código, por estado HTTP (D13): un 422 es un PIN incorrecto, con
+ * codigo 19007 o sin él si el formato no pasó la validación; un 429, el bloqueo, con codigo 19008 o
+ * sin él si se superó el límite de pedidos. Los demás errores no rechazan el código.
+ * @param {import('@/lib/api-error').ApiError} [error]
+ * @returns {string | undefined}
+ */
+function getPinErrorMessage(error) {
+  if (error?.status === 422) return 'El código no es correcto.'
+  if (error?.status === 429) return 'Demasiados intentos. Probá de nuevo en 15 minutos'
+  return undefined
 }
 
 /**
@@ -17,11 +24,11 @@ const PIN_ERROR_MESSAGES = {
  *   headingRef: import('react').Ref<HTMLHeadingElement>,
  *   affiliateName: string,
  *   onSubmit: (form: import('../schemas/shared-view.schema').PinForm) => Promise<void>,
- *   errorCode?: string,
+ *   error?: import('@/lib/api-error').ApiError,
  *   onDismissError: () => void,
  * }} props `onSubmit` falla con un ApiError si el código no se acepta.
  */
-export function PinForm({ headingRef, affiliateName, onSubmit, errorCode, onDismissError }) {
+export function PinForm({ headingRef, affiliateName, onSubmit, error, onDismissError }) {
   const {
     control,
     handleSubmit,
@@ -34,14 +41,14 @@ export function PinForm({ headingRef, affiliateName, onSubmit, errorCode, onDism
     mode: 'onChange',
   })
 
-  const pinErrorMessage = PIN_ERROR_MESSAGES[errorCode]
+  const pinErrorMessage = getPinErrorMessage(error)
 
   const submit = async (form) => {
     try {
       await onSubmit(form)
-    } catch (error) {
+    } catch (submitError) {
       // Si falló la conexión, se conservan los dígitos para volver a enviarlos.
-      if (!PIN_ERROR_MESSAGES[error.code]) return
+      if (!getPinErrorMessage(submitError)) return
       // Con reset() el campo se desregistra y no podría recibir el foco.
       setValue('pin', '', { shouldValidate: true })
       setFocus('pin')
@@ -78,7 +85,7 @@ export function PinForm({ headingRef, affiliateName, onSubmit, errorCode, onDism
         </p>
       </div>
       <form noValidate onSubmit={handleSubmit(submit)} className="flex w-full flex-col gap-4.5">
-        {errorCode && !pinErrorMessage && (
+        {error && !pinErrorMessage && (
           <Alert>No pudimos conectarnos. Probá de nuevo.</Alert>
         )}
         <Controller
@@ -90,7 +97,7 @@ export function PinForm({ headingRef, affiliateName, onSubmit, errorCode, onDism
               label="Código de 6 dígitos"
               value={field.value}
               onChange={(pin) => {
-                if (errorCode) onDismissError()
+                if (error) onDismissError()
                 field.onChange(pin)
               }}
               error={pinErrorMessage}

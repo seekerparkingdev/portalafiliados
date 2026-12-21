@@ -9,9 +9,9 @@ import { ResultsView } from '../components/ResultsView'
 import { SharedViewLayout } from '../components/SharedViewLayout'
 import { UnavailableNotice } from '../components/UnavailableNotice'
 import { useSharedAccess } from '../hooks/useSharedAccess'
-import { useSharedResults } from '../hooks/useSharedResults'
-import { useRequirePin, useSharedView } from '../hooks/useSharedView'
+import { useSharedView } from '../hooks/useSharedView'
 import { useVerifyPin } from '../hooks/useVerifyPin'
+import { NOT_AVAILABLE_CODE } from '../schemas/shared-view.schema'
 
 /** Lleva el foco al título cuando una vista reemplaza a otra, pero no al abrir la página. */
 function useHeadingFocus() {
@@ -24,6 +24,13 @@ function useHeadingFocus() {
   }, [])
 }
 
+/** @param {unknown} error */
+const isNotAvailable = (error) => {
+  if (!error) return false
+  const { status, codigo } = toApiError(error)
+  return status === 404 && codigo === NOT_AVAILABLE_CODE
+}
+
 /**
  * Decide qué se muestra. El orden de las condiciones es el de la tabla "Qué vista se muestra" de
  * specs/002-shared-results-view/plan.md.
@@ -31,41 +38,29 @@ function useHeadingFocus() {
  */
 function SharedView({ token }) {
   const [isUnavailable, setIsUnavailable] = useState(false)
-  const sharedView = useSharedView(token, { isEnabled: !isUnavailable })
-  const { access, saveAccess, clearAccess } = useSharedAccess(token)
-  const requirePin = useRequirePin(token)
+  const { access, saveAccess, clearAccess, forgetAccess } = useSharedAccess(token)
+  const sharedView = useSharedView({ token, access, isEnabled: !isUnavailable })
   const verifyPin = useVerifyPin()
   const headingRef = useHeadingFocus()
-  const requiresPin = isUnavailable ? undefined : sharedView.data?.requiresPin
-  const results = useSharedResults({ token, requiresPin, accessToken: access?.accessToken })
 
   // Es definitivo: se deja de consultar y se descartan las cifras y el permiso.
-  const isUnavailableNow = [sharedView, results, verifyPin].some(
-    ({ error }) => error?.code === 'SHARED_VIEW_UNAVAILABLE',
-  )
+  const isUnavailableNow = isNotAvailable(sharedView.error) || isNotAvailable(verifyPin.error)
   if (isUnavailableNow && !isUnavailable) setIsUnavailable(true)
   useEffect(() => {
     if (isUnavailable) clearAccess()
   }, [isUnavailable, clearAccess])
 
-  // El PIN se regeneró, el permiso venció o el link público pasó a pedir PIN.
-  const isAccessRejected = results.error?.code === 'PIN_REQUIRED'
+  // El permiso venció, el PIN se regeneró o el link público pasó a pedir PIN.
+  const requiresPin = sharedView.data?.requiresPin === true
   useEffect(() => {
-    if (!isAccessRejected) return
-    clearAccess()
-    requirePin()
-  }, [isAccessRejected, clearAccess, requirePin])
+    if (requiresPin) forgetAccess()
+  }, [requiresPin, forgetAccess])
 
   if (isUnavailable) return <UnavailableNotice headingRef={headingRef} />
 
-  const needsPin = isAccessRejected || (requiresPin && !access)
-
   // Con datos previos, una actualización fallida no los tapa. No se usa isError porque al reintentar
   // vuelve a falso, y la tarjeta desaparecería con el foco.
-  const failedQuery = !needsPin && [sharedView, results].find(
-    ({ data, errorUpdateCount }) => !data && errorUpdateCount > 0,
-  )
-  if (failedQuery) {
+  if (!sharedView.data && sharedView.errorUpdateCount > 0) {
     return (
       <div role="alert" className="m-auto flex w-full justify-center">
         <StatusCard
@@ -74,7 +69,7 @@ function SharedView({ token }) {
           title="No pudimos conectarnos"
           description="Probá de nuevo."
         >
-          <Button onClick={() => failedQuery.refetch()} isLoading={failedQuery.isFetching}>
+          <Button onClick={() => sharedView.refetch()} isLoading={sharedView.isFetching}>
             Reintentar
           </Button>
         </StatusCard>
@@ -82,19 +77,32 @@ function SharedView({ token }) {
     )
   }
 
-  if (needsPin) {
+  if (requiresPin) {
     return (
       <PinForm
         headingRef={headingRef}
-        affiliateName={sharedView.data.affiliateName}
-        onSubmit={async ({ pin }) => saveAccess(await verifyPin.mutateAsync({ token, pin }))}
-        errorCode={verifyPin.error ? toApiError(verifyPin.error).code : undefined}
+        affiliateName={sharedView.data.affiliate.name}
+        onSubmit={async ({ pin }) => {
+          const { access: newAccess } = await verifyPin.mutateAsync({ token, pin })
+          // Sin permiso, el link ya no pide PIN: se consulta de nuevo.
+          if (newAccess) saveAccess(newAccess)
+          else sharedView.refetch()
+        }}
+        error={verifyPin.error ? toApiError(verifyPin.error) : undefined}
         onDismissError={verifyPin.reset}
       />
     )
   }
 
-  if (results.data) return <ResultsView results={results.data} headingRef={headingRef} />
+  if (sharedView.data) {
+    return (
+      <ResultsView
+        results={sharedView.data.results}
+        receivedAt={sharedView.dataUpdatedAt}
+        headingRef={headingRef}
+      />
+    )
+  }
 
   return <Spinner className="flex-1" />
 }

@@ -18,9 +18,9 @@ function Bar({ ratio }) {
 }
 
 /**
- * Reservas por venue y evento, de mayor a menor.
+ * Reservas por venue y evento, ya filtradas y ordenadas de mayor a menor.
  * @param {{
- *   rows: import('../schemas/shared-view.schema').BreakdownRow[],
+ *   rows: import('../utils/venue-event-rows').BreakdownRow[],
  *   country: 'mx' | 'ar',
  * }} props
  */
@@ -32,23 +32,22 @@ export function ResultsBreakdown({ rows, country }) {
     if (isExpanded) firstExtraRowRef.current?.focus()
   }, [isExpanded])
 
-  const sortedRows = [...rows].sort((a, b) => b.reservations - a.reservations)
-  const visibleRows = isExpanded ? sortedRows : sortedRows.slice(0, VISIBLE_ROWS)
-  const hasHiddenRows = visibleRows.length < sortedRows.length
-  const maxReservations = sortedRows[0]?.reservations
+  const visibleRows = isExpanded ? rows : rows.slice(0, VISIBLE_ROWS)
+  const hasHiddenRows = visibleRows.length < rows.length
+  const maxSales = rows[0]?.sales
 
   return (
     <section className="rounded-button border border-line bg-white px-5 pt-5 pb-3 sm:px-6">
       <h2 className="pb-2 text-lg leading-tight font-bold">Por venue y evento</h2>
-      {sortedRows.length === 0 ? (
+      {rows.length === 0 ? (
         <p className="border-t border-track py-3.5 text-sm text-ink-muted">
           Todavía no hay reservas en este período.
         </p>
       ) : (
         <ul>
-          {visibleRows.map(({ id, name, detail, reservations }, index) => (
+          {visibleRows.map(({ key, name, detail, sales }, index) => (
             <li
-              key={id}
+              key={key}
               ref={index === VISIBLE_ROWS ? firstExtraRowRef : undefined}
               tabIndex={index === VISIBLE_ROWS ? -1 : undefined}
               className="flex flex-col gap-2 border-t border-track py-3.5 focus-visible:outline-2 focus-visible:outline-action sm:flex-row sm:items-center sm:gap-4"
@@ -58,9 +57,9 @@ export function ResultsBreakdown({ rows, country }) {
                 <p className="text-xs text-ink-muted">{detail}</p>
               </div>
               <div className="flex items-center gap-4">
-                <Bar ratio={reservations / maxReservations} />
+                <Bar ratio={sales / maxSales} />
                 <p className="min-w-32 text-right leading-tight font-bold">
-                  {formatReservations(reservations, country)}
+                  {formatReservations(sales, country)}
                 </p>
               </div>
             </li>

@@ -6,7 +6,8 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 
 - Spec Kit con integración Claude (`.specify/`, `.claude/skills/speckit-*`); constitución v1.0.1.
 - 001 ingreso y activación (4.0/4.1): cerrada (2026-12-21), conectada al backend real y probada por el usuario.
-- 002 vista compartida (5.x): `/r/demo-publico`, `/r/demo-pin` (PIN `482913`). No usar `git stash pop` (stash viejo).
+- 002 vista compartida (5.x): conectada al contrato del backend (su Phase 17) el 21-dic; mocks `/r/demo-publico`,
+  `/r/demo-pin` (PIN `482913`). Probada contra el backend con PIN y link público. No usar `git stash pop`.
 - 003 Mi panel, 004 Mis links, 005 Eventos, 006 Ventas, 007 Pagos y 008 Cuenta y equipo: hechas con mocks;
   se prueban con `panel@seeker.test`. Carga 2,9 s de 3 s en 4G (sin margen). Sus endpoints no existen
   todavía en el backend (404). Pendientes: 007 T043 (cuando cierre el backend) y 008 T041 (Figma, sin cuota).
@@ -36,7 +37,8 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - No agregar UI fuera de la spec o del diseño sin preguntar. No suponer el alcance por una pantalla.
 - Mocks importados dentro de `if (import.meta.env.VITE_USE_MOCKS === 'true')`; activarlos solo en
   `.env.development.local` (en `.env` o `.env.local` entran al build).
-- Vite no permite dos `npm run dev`: para probar aparte, compilar con mocks en otra carpeta y servirla.
+- Vite no permite dos `npm run dev` ni dos `preview`: para probar aparte, compilar en otra carpeta y servirla. Contra
+  la API, pasar `VITE_API_URL` al compilar (solo está en `.env.development.local`).
 - TanStack Query: `networkMode: 'always'`. React Hook Form: `setFocus` no anda después de `reset()`.
 - Funciones que no son componentes van en `src/utils/`, no en `components/`.
 - Playwright: instalar en el scratchpad y usar `chromium-1259` con `executablePath`.
@@ -46,5 +48,7 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 ## Próximos pasos
 
 - Elegir test runner (probablemente Vitest + Testing Library).
+- Cuando todo el portal esté conectado al backend, borrar los mocks de todas las features (decisión del usuario,
+  2026-12-21). Antes hay que enmendar la constitución (exige alternar mocks y API) y AGENTS.md.
 - Pedidos al backend: desplegar `feature-portal-afiliados` en develop; exigir razón social y RFC/CUIT al activar
   afiliados con comisión y factura; `datosCobroFaltantes` sin descifrar.

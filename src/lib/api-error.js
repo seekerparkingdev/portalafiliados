@@ -8,9 +8,18 @@ export class ApiError extends Error {
    *   codigo?: number | null,
    *   fieldErrors?: Record<string, string[]> | null,
    *   backendMessage?: string | null,
+   *   data?: Record<string, unknown> | null,
    * }} details
    */
-  constructor({ code, status, retryAfterSeconds, codigo = null, fieldErrors = null, backendMessage = null }) {
+  constructor({
+    code,
+    status,
+    retryAfterSeconds,
+    codigo = null,
+    fieldErrors = null,
+    backendMessage = null,
+    data = null,
+  }) {
     super(code)
     this.name = 'ApiError'
     this.code = code
@@ -22,6 +31,8 @@ export class ApiError extends Error {
     this.fieldErrors = fieldErrors
     // Texto del backend: no se muestra, salvo el caso de contraseña igual a la actual (D30).
     this.backendMessage = backendMessage
+    // Datos de un error que no son errores por campo, p. ej. el nombre del afiliado cuando falta el PIN.
+    this.data = data
   }
 }
 
@@ -46,14 +57,15 @@ function codeFromResponse(status, body) {
  */
 export function apiErrorFromResponse(status, body) {
   const data = body?.data
-  const isFieldErrors = data && typeof data === 'object' && !Array.isArray(data)
+  const isObject = data && typeof data === 'object' && !Array.isArray(data)
   return new ApiError({
     code: codeFromResponse(status, body),
     status,
     retryAfterSeconds: body?.retryAfterSeconds,
     codigo: typeof body?.codigo === 'number' ? body.codigo : null,
-    fieldErrors: status === 422 && isFieldErrors ? data : null,
+    fieldErrors: status === 422 && isObject ? data : null,
     backendMessage: typeof data === 'string' ? data : null,
+    data: status !== 422 && isObject ? data : null,
   })
 }
 

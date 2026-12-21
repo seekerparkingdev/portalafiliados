@@ -4,7 +4,7 @@
 
 **Creada**: 2026-12-17
 
-**Estado**: Construida con datos simulados: historias 1 a 4 (2026-12-17); falta conectar la API
+**Estado**: Construida con datos simulados: historias 1 a 4 (2026-12-17). Contrato del backend acordado el 2026-12-21 (sección 4); falta conectar la API
 
 **Pedido original**: "La 'Vista Compartida' es una página pública de solo lectura que muestra los resultados consolidados de un afiliado en la URL `seekerparking.<país>/r/<token>`, administrada (creada, regenerada o revocada) por un Admin Seeker. Puede ser pública o pedir un PIN de 6 dígitos; el admin decide si muestra la comisión (por defecto, no) y el valor generado, el período y el vencimiento. Tras 5 intentos fallidos desde una misma IP se bloquea 15 minutos. Nunca muestra datos personales de clientes ni detalle por reserva."
 
@@ -13,17 +13,28 @@
 ### Sesión 2026-12-17
 
 - P: ¿Cuánto dura el acceso después de ingresar el PIN? → R: Hasta cerrar la pestaña, con un máximo de 12 horas.
-- P: ¿Qué comisión se ve cuando el link la muestra? → R: La confirmada y, debajo, la que está por confirmar.
+- P: ¿Qué comisión se ve cuando el link la muestra? → R: ~~La confirmada y, debajo, la que está por confirmar.~~ Reemplazada el 2026-12-21: un solo monto.
 - P: ¿El bloqueo afecta a un link o a todos los abiertos desde la misma IP? → R: Solo a ese link; se cuenta por IP y por link.
 - P: ¿Cuándo se actualizan las cifras de una pestaña abierta? → R: Al volver a la pestaña y cada 5 minutos mientras está a la vista.
 - P: ¿Cómo se muestra un desglose largo? → R: Las 10 filas con más reservas y un botón "Ver todos" que despliega el resto.
-- P: ¿Qué pasa con el link de un afiliado en pausa? → R: Sigue abriendo hasta que se revoque o venza.
+- P: ¿Qué pasa con el link de un afiliado en pausa? → R: ~~Sigue abriendo hasta que se revoque o venza.~~ Reemplazada el 2026-12-21: deja de estar disponible.
 - P: ¿Qué se puede hacer en la pantalla del PIN durante el bloqueo? → R: Las casillas siguen activas y cada intento muestra el mismo mensaje. A los 15 minutos funciona sin recargar.
 - P: Si alguien acierta el PIN después de algunos fallos, ¿la cuenta vuelve a cero? → R: Sí. El bloqueo llega con 5 fallos seguidos.
 - P: ¿El desglose incluye venues y eventos sin reservas? → R: No. Solo los que tuvieron reservas en el período.
 - P: ¿Qué textos se usan donde el diseño no los trae? → R: "Todavía no hay reservas en este período.", "actualizado hace un momento" (menos de 1 minuto) y "Verificando…" en el botón.
 - P: ¿Qué se lee cuando las cifras tienen horas o días? → R: "hace 5 min", "hace 3 h" o "hace 2 días" ("hace 1 día" en singular).
 - P: ¿Cómo se reparte el error de conexión a pantalla completa? → R: Título "No pudimos conectarnos" y texto "Probá de nuevo.".
+
+### Sesión 2026-12-21
+
+Se comparó la página con el backend real (`backoffice-backend`, rama `feature-portal-afiliados`) y se ajustaron los dos lados.
+
+- P: ¿Qué contrato usa la página? → R: El del backend (`vistas-compartidas/{token}` y `…/desbloquear`), con sus nombres y formatos, sin traducirlos (sección 4).
+- P: ¿Qué comisión se ve cuando el link la muestra? → R: Un solo monto, como dice la documentación funcional (§11). No se separa lo que está por confirmar ni se muestra nada de pagos o liquidaciones.
+- P: ¿Qué pasa con el link de un afiliado en pausa, eliminado o en borrador? → R: Deja de estar disponible, como uno vencido, y vuelve a funcionar si Seeker reactiva al afiliado (decisión del backend del 2026-12-18).
+- P: ¿Cómo sabe la página si el link pide PIN? → R: Pide los resultados: con un link público llegan; con uno con PIN y sin acceso vigente, el backend responde que falta el PIN y envía solo el nombre del afiliado.
+- P: ¿Cuándo se calculan las cifras? → R: Al momento de cada pedido; "actualizado hace…" sale de la hora que envía el backend.
+- P: ¿De dónde sale el país del antetítulo? → R: De la moneda: cada país tiene su propia publicación del backend (MXN es México y ARS, Argentina).
 
 ## 1. Resumen y objetivo
 
@@ -62,12 +73,12 @@ Una persona abre un link sin PIN y ve directamente los resultados del afiliado.
 2. **Dado** un link que muestra el valor generado, **Cuando** se abren los resultados, **Entonces** aparecen Clicks, Personas registradas, Reservas y Valor generado.
 3. **Dado** un link que no muestra el valor generado, **Cuando** se abren los resultados, **Entonces** ese indicador no aparece, los demás ocupan el espacio y la página no recibe el dato.
 4. **Dado** un link con la comisión en su valor por defecto, **Cuando** se abren los resultados, **Entonces** no hay ninguna mención a la comisión y la página no recibe el dato.
-5. **Dado** un link que muestra la comisión, **Cuando** se abren los resultados, **Entonces** aparece el indicador "Comisión" con el monto confirmado y, debajo, "+ $X por confirmar", sin el porcentaje ni la base de cálculo. Si no hay nada por confirmar, esa línea no aparece.
+5. **Dado** un link que muestra la comisión, **Cuando** se abren los resultados, **Entonces** aparece el indicador "Comisión" con un solo monto, sin lo que está por confirmar, el porcentaje ni la base de cálculo.
 6. **Dado** un afiliado sin actividad en el período, **Cuando** se abren los resultados, **Entonces** los indicadores están en cero y el desglose dice "Todavía no hay reservas en este período.".
 7. **Dado** que falla la conexión, **Cuando** se piden los resultados, **Entonces** se muestra el error con la opción de reintentar.
 8. **Dado** un desglose de más de 10 filas, **Cuando** se abren los resultados, **Entonces** se ven las 10 con más reservas y "Ver todos", que despliega el resto.
 9. **Dado** que los resultados están a la vista, **Cuando** pasan 5 minutos o la persona vuelve a la pestaña, **Entonces** las cifras se actualizan sin recargar ni tapar la página.
-10. **Dado** un afiliado en pausa con un link vigente, **Cuando** se abre, **Entonces** funciona igual que siempre.
+10. **Dado** un afiliado en pausa con un link vigente, **Cuando** se abre, **Entonces** se ve el aviso de link no disponible (historia 4); si Seeker lo reactiva, el link vuelve a funcionar.
 
 ---
 
@@ -112,7 +123,7 @@ Tras 5 códigos incorrectos seguidos desde la misma dirección IP, el acceso se 
 
 ### Historia de usuario 4 - Abrir un link que ya no está disponible (Prioridad: P2)
 
-Una persona abre un link vencido, revocado, reemplazado o mal copiado y entiende qué hacer.
+Una persona abre un link vencido, revocado, reemplazado, mal copiado o de un afiliado en pausa y entiende qué hacer.
 
 **Por qué esta prioridad**: Evita un callejón sin salida y confirma que Seeker puede cortar el acceso.
 
@@ -121,7 +132,7 @@ Una persona abre un link vencido, revocado, reemplazado o mal copiado y entiende
 **Escenarios de aceptación**:
 
 1. **Dado** un link vencido, **Cuando** se abre, **Entonces** se ve «Este link ya no está disponible» y "Pedile a quien te lo compartió uno nuevo.".
-2. **Dado** un link revocado, reemplazado por uno nuevo o que nunca existió, **Cuando** se abre, **Entonces** se ve exactamente lo mismo, sin el nombre del afiliado ni el motivo.
+2. **Dado** un link revocado, reemplazado por uno nuevo, que nunca existió o de un afiliado en pausa, eliminado o en borrador, **Cuando** se abre, **Entonces** se ve exactamente lo mismo, sin el nombre del afiliado ni el motivo.
 3. **Dado** un link con PIN que está vencido, **Cuando** se abre, **Entonces** no se pide el PIN.
 4. **Dado** que el link deja de estar disponible mientras alguien ve los resultados, **Cuando** la página se actualiza (5 minutos como máximo si está a la vista), **Entonces** se reemplazan por el aviso.
 
@@ -141,7 +152,7 @@ Un Admin Seeker crea el link, decide qué muestra y puede regenerarlo o revocarl
 2. **Dado** un link vigente, **Cuando** el admin regenera el link, **Entonces** el anterior deja de funcionar de inmediato.
 3. **Dado** un link con PIN, **Cuando** el admin regenera el PIN, **Entonces** la dirección no cambia y solo sirve el PIN nuevo.
 4. **Dado** un link vigente, **Cuando** el admin lo revoca, **Entonces** deja de abrir de inmediato.
-5. **Dado** un link con accesos, **Cuando** se consulta su registro, **Entonces** figura cada intento con fecha, dirección IP y resultado.
+5. **Dado** un link con accesos, **Cuando** se consulta su registro, **Entonces** figura cada visita e intento con fecha, IP (guardada como hash) y resultado.
 
 ## 3. Mapeo de UI/UX (Figma)
 
@@ -182,77 +193,64 @@ Archivo: [Seeker Side Proyects - Ajustes](https://www.figma.com/design/yHBd8VwAz
 
 ## 4. Especificación de backend y APIs
 
-> **Propuesta, no acordada con el backend.** Se incluye porque el pedido la solicita. Este repositorio solo consume las tres operaciones del visitante. Los nombres se ajustan cuando exista el contrato real.
+> **Contrato del backend** (`backoffice-backend`, rama `feature-portal-afiliados`, `specs/001-portal-afiliado`), revisado y ajustado el 2026-12-21. Este repositorio solo consume las dos operaciones del visitante y usa sus nombres tal cual.
 
 ### Operaciones del visitante (las usa esta página)
 
-| Operación | Método y ruta | Envía | Recibe | Errores |
-|-----------|---------------|-------|--------|---------|
-| Consultar el link | `GET /shared-views/:token` | | `affiliateName`, `requiresPin` | `SHARED_VIEW_UNAVAILABLE` |
-| Validar el PIN | `POST /shared-views/:token/verify` | `pin` | `accessToken`, `expiresAt` | `PIN_INVALID`, `PIN_LOCKED`, `SHARED_VIEW_UNAVAILABLE` |
-| Consultar resultados | `GET /shared-views/:token/results` | `accessToken` en la cabecera, si lleva PIN | `SharedResults` | `PIN_REQUIRED`, `SHARED_VIEW_UNAVAILABLE` |
+Base `/api/admin/v1`. Ninguna lleva la sesión del portal. Todas las respuestas, también los errores, llegan con `X-Robots-Tag: noindex` y `Cache-Control: no-store, private`. Límite: 60 pedidos por minuto por IP.
 
-### Operaciones del Admin Seeker (backoffice)
+| Operación | Método y ruta | Envía | Recibe |
+|-----------|---------------|-------|--------|
+| Consultar el link y sus resultados | `GET vistas-compartidas/{token}` | Cabecera `X-Vista-Acceso` con el `access` de desbloquear, si el link pide PIN | Resultados (abajo) |
+| Validar el PIN | `POST vistas-compartidas/{token}/desbloquear` | `{ pin }` en el cuerpo | `{ access, expires_at }`: el acceso vale 12 h y deja de servir si se regenera el PIN o el link |
 
-| Operación | Método y ruta | Efecto |
-|-----------|---------------|--------|
-| Crear | `POST /admin/affiliates/:affiliateId/shared-view` | Genera el token y, si corresponde, el PIN |
-| Consultar o cambiar la configuración | `GET` / `PATCH /admin/affiliates/:affiliateId/shared-view` | No cambia el link |
-| Regenerar link | `POST …/shared-view/regenerate-link` | Token nuevo; el anterior deja de servir |
-| Regenerar PIN | `POST …/shared-view/regenerate-pin` | PIN nuevo; el link no cambia |
-| Revocar | `DELETE …/shared-view` | El link deja de abrir |
-| Consultar accesos | `GET …/shared-view/access-log` | Lista de intentos |
+Las respuestas llegan como `{ status, data, codigo }`; la página usa `data` y, en los errores, `codigo`.
 
-### Modelos de datos
-
-**SharedViewConfig** (backend)
+### Resultados (`data` del `GET`)
 
 | Campo | Tipo | Regla |
 |-------|------|-------|
-| `token` | texto | 22 caracteres o más, aleatorio, sin el nombre del afiliado |
-| `accessType` | `public` \| `pin` | |
-| `pin` | texto de 6 dígitos | Solo con `pin`; texto, para conservar los ceros iniciales |
-| `showCommission` | sí/no | Por defecto, no |
-| `showGeneratedValue` | sí/no | |
-| `period` | `current_month` \| `last_30_days` \| `fixed_range` | Con `fixed_range`, además `from` y `to` |
-| `expiresAt` | fecha | Opcional |
-| `revokedAt` | fecha y hora | Vacío mientras esté vigente |
+| `affiliate.name` | texto | |
+| `currency` | `MXN` \| `ARS` | Define el país del antetítulo y el formato de las cifras |
+| `period` | `type` (`current_month` \| `last_30_days` \| `fixed`), `date_from`, `date_to` | Fechas ya resueltas por el backend (AAAA-MM-DD) |
+| `updated_at` | `AAAA-MM-DD HH:MM:SS` | Hora del cálculo, sin zona horaria: es la hora del backend |
+| `kpis.clicks`, `kpis.registrations`, `kpis.sales` | enteros | Siempre. `sales` son las reservas (órdenes sin anular): se muestra como "Reservas" |
+| `kpis.generated_value` | número | **Ausente** si el link o el modo de comisión del afiliado no lo muestran |
+| `kpis.average_ticket` | número | Ausente como el anterior. La página no lo muestra: no está en el diseño |
+| `kpis.commission` | número | Un solo monto. **Ausente** si el link o el modo de comisión del afiliado no lo muestran |
+| `by_venue_event[]` | `venue { id, name }`, `event { id, name, date }` o `null`, `other_events`, `sales` y, como en `kpis`, `generated_value` y `commission` | Sin datos de clientes ni de reservas individuales. Llega ordenado por valor y puede traer filas con `sales` en 0: la página las ordena por reservas y deja afuera las que no tienen |
 
-**SharedResults** (lo que recibe la página)
-
-| Campo | Tipo | Regla |
-|-------|------|-------|
-| `affiliateName`, `country`, `currency` | texto | |
-| `period` | `type`, `from`, `to` | |
-| `updatedAt` | fecha y hora | |
-| `totals` | `clicks`, `registeredPeople`, `reservations` | |
-| `totals.generatedValue` | número | **Ausente** si la configuración no lo muestra |
-| `totals.commission` | `confirmed`, `pending` | **Ausente** si la configuración no la muestra |
-| `breakdown[]` | `id`, `name`, `detail`, `reservations` | Solo filas con reservas. Sin datos de clientes ni de reservas individuales |
-
-**SharedViewAccessLog** (backend): link, fecha y hora, dirección IP y resultado (`success`, `failure`, `locked` o `no_pin`). Nunca guarda el PIN ingresado.
+Cada fila del desglose se lee así: con `event`, el evento y debajo "<venue> · <fecha>"; sin `event` y con `other_events`, el venue y debajo "Otros eventos"; sin ninguno de los dos, el venue y debajo "Venue".
 
 ### Errores
 
-Formato, igual al de la spec 001: `{ "code": "PIN_LOCKED", "retryAfterSeconds": 900 }`.
+| HTTP | `codigo` | Cuándo | Qué ve la persona |
+|------|----------|--------|-------------------|
+| 401 | 19006 | Link con PIN sin acceso vigente (falta, venció o cambió el PIN). `data` trae solo `affiliate { name }` | El ingreso con PIN |
+| 422 | 19007 | PIN incorrecto, del primero al cuarto fallo seguido | "El código no es correcto." |
+| 429 | 19008 | Quinto fallo seguido, o cualquier intento durante los 15 minutos de bloqueo | "Demasiados intentos. Probá de nuevo en 15 minutos" |
+| 429 | — | Límite de pedidos por IP | Igual que el anterior en el ingreso con PIN; en los resultados, el error con reintento |
+| 404 | 19005 | Vencido, revocado, reemplazado, inexistente o de un afiliado en pausa, eliminado o en borrador | «Este link ya no está disponible» |
+| Sin conexión, 500 u otro | — | | "No pudimos conectarnos. Probá de nuevo." con reintento. A pantalla completa, la primera frase es el título |
 
-| Código | HTTP | Cuándo | Qué ve la persona |
-|--------|------|--------|-------------------|
-| `PIN_INVALID` | 403 | El PIN no coincide | "El código no es correcto." |
-| `PIN_REQUIRED` | 403 | Falta el acceso, venció o cambió el PIN | Vuelve al ingreso con PIN |
-| `PIN_LOCKED` | 429 | Quinto intento fallido seguido, o intento durante el bloqueo | "Demasiados intentos. Probá de nuevo en 15 minutos" |
-| `SHARED_VIEW_UNAVAILABLE` | 404 | Vencido, revocado, reemplazado o inexistente | «Este link ya no está disponible» |
-| Sin conexión u otro | — | | "No pudimos conectarnos. Probá de nuevo." con reintento. A pantalla completa, la primera frase es el título |
+El 401 no cierra la sesión del portal: estos pedidos nunca la llevan. Los casos del 404 comparten código y texto a propósito: distinguirlos le confirmaría a un extraño que el link existió.
 
-Vencido, revocado e inexistente comparten código y estado a propósito: distinguirlos le confirmaría a un extraño que el link existió.
+### Operaciones del Admin Seeker (backoffice, otro proyecto)
+
+`afiliados/{id}/vista-compartida`: `GET`, `POST` (crear), `PUT` (cambiar la configuración), `DELETE` (revocar), y `PATCH …/regenerar-link` y `PATCH …/regenerar-pin`.
+
+**Vista compartida** (backend): `token` de 32 caracteres al azar; acceso `public` o `pin`; PIN de 6 dígitos guardado cifrado; `show_commission` (por defecto, no) y `show_sales_value`; período `current_month`, `last_30_days` o `fixed` (con `date_from` y `date_to`); vencimiento opcional, al final del día; revocar es una baja lógica. Un afiliado tiene una sola vista vigente.
+
+**Registro de accesos** (backend): cada visita y cada intento de PIN, con fecha, IP como hash y resultado (`vista`, `pin_ok` o `pin_fallido`). Nunca guarda el PIN ingresado.
 
 ### Preguntas para el backend
 
-1. ¿Las cifras se calculan al momento o cada cierto tiempo? Define qué significa "actualizado hace 5 min".
-2. ¿La dirección `seekerparking.<país>/r/` sirve esta página, si el portal se publica en otro dominio?
-3. ¿Quién agrega el encabezado `noindex` en la respuesta de `/r/`? La página solo puede poner la etiqueta, que es más débil.
-4. ¿Hay además un límite de intentos por link? Con bloqueo solo por IP, alguien con muchas direcciones puede seguir probando.
-5. ¿Cuánto tiempo se conserva el registro con direcciones IP? Son datos personales; lo define legal.
+1. ~~¿Las cifras se calculan al momento o cada cierto tiempo?~~ Al momento (Aclaraciones, 2026-12-21).
+2. ¿La dirección `seekerparking.<país>/r/` sirve esta página, si el portal se publica en otro dominio? **Abierta**: además choca con `/r/[code]` de los links de cupones del sitio público (pregunta abierta en el backend).
+3. ~~¿Quién agrega el encabezado `noindex` en la respuesta de `/r/`?~~ Las respuestas de la API lo traen; la página pone la etiqueta y el servidor que sirve el HTML de `/r/` tiene que enviar el encabezado (pendiente antes de publicar).
+4. ~~¿Hay además un límite de intentos por link?~~ No: el bloqueo es por IP y por link, más 60 pedidos por minuto por IP.
+5. ¿Cuánto tiempo se conserva el registro de accesos? **Abierta**: lo define legal. La IP se guarda como hash.
+6. ¿El vencimiento ("hasta las 23:59") y los períodos usan la hora del país del afiliado? **Abierta**: hoy el backend usa la hora de Argentina también en México (ticket aparte en el backend).
 
 ## 5. Casos límite y manejo de excepciones
 
@@ -262,7 +260,7 @@ Vencido, revocado e inexistente comparten código y estado a propósito: disting
 - **Falla la conexión al validar el PIN**: se conservan los dígitos y la página no lo muestra como código incorrecto.
 - **Personas que comparten IP** (una oficina): comparten los intentos y el bloqueo del mismo link.
 - **Link público que pasa a tener PIN, o acceso que vence, con la página abierta**: en la siguiente actualización se pide el PIN.
-- **Vence hoy**: el link funciona hasta las 23:59 del país del afiliado.
+- **Vence hoy**: el link funciona hasta las 23:59 del país del afiliado (ver pregunta 6 de la sección 4).
 - **Rango fijo con fechas futuras o sin actividad**: se ven ceros, no un error.
 - **Primer día del mes con "Mes en curso"**: se ve el mes nuevo, aunque esté en cero.
 - **Desglose de 10 filas o menos**: no aparece "Ver todos".
@@ -294,7 +292,7 @@ Vencido, revocado e inexistente comparten código y estado a propósito: disting
 
 **Link no disponible**
 
-- **FR-010**: Con un link vencido, revocado, reemplazado o inexistente, DEBE mostrar «Este link ya no está disponible» y "Pedile a quien te lo compartió uno nuevo.", igual en todos los casos y sin nombrar al afiliado.
+- **FR-010**: Con un link vencido, revocado, reemplazado, inexistente o de un afiliado en pausa, eliminado o en borrador, DEBE mostrar «Este link ya no está disponible» y "Pedile a quien te lo compartió uno nuevo.", igual en todos los casos y sin nombrar al afiliado.
 - **FR-011**: Si el link deja de estar disponible mientras se ven los resultados, DEBE reemplazarlos por ese aviso en la siguiente actualización (FR-030).
 
 **Resultados**
@@ -302,7 +300,7 @@ Vencido, revocado e inexistente comparten código y estado a propósito: disting
 - **FR-012**: DEBE mostrar el afiliado, su país, el período y cuándo se actualizaron los datos ("actualizado hace un momento" si pasó menos de 1 minuto; minutos hasta 1 hora, horas hasta 1 día y después días).
 - **FR-013**: DEBE mostrar siempre Clicks, Personas registradas y Reservas.
 - **FR-014**: DEBE mostrar el Valor generado solo si el link lo permite.
-- **FR-015**: DEBE mostrar la comisión solo si el link lo permite, como monto confirmado y, debajo, el monto por confirmar cuando lo haya. Nunca muestra el porcentaje ni la base.
+- **FR-015**: DEBE mostrar la comisión solo si el link lo permite, en un solo monto, sin lo que está por confirmar ni datos de pagos o liquidaciones. Nunca muestra el porcentaje ni la base.
 - **FR-016**: Lo que el link no permite ver NO DEBE llegar al navegador.
 - **FR-017**: DEBE mostrar el desglose de los venues y eventos con reservas en el período, de mayor a menor cantidad de reservas, con una barra proporcional a la fila más alta. Con más de 10 filas, DEBE mostrar las 10 primeras y un botón "Ver todos" que despliega el resto.
 - **FR-018**: El período DEBE leerse según su tipo: el mes ("Octubre 2026"), "Últimos 30 días" o el rango de fechas. El visitante no lo puede cambiar.
@@ -323,7 +321,7 @@ Vencido, revocado e inexistente comparten código y estado a propósito: disting
 - **FR-026**: El token DEBE tener al menos 22 caracteres aleatorios y no contener datos del afiliado.
 - **FR-027**: Regenerar el link DEBE invalidar el anterior de inmediato. Revocarlo, también.
 - **FR-028**: Regenerar el PIN DEBE conservar la dirección y terminar los accesos abiertos con el PIN anterior.
-- **FR-029**: DEBE registrarse cada intento de acceso con fecha, dirección IP y resultado, sin guardar el PIN ingresado.
+- **FR-029**: DEBE registrarse cada visita e intento de acceso con fecha, IP (como hash) y resultado, sin guardar el PIN ingresado.
 
 ### Entidades clave
 
@@ -344,8 +342,8 @@ Vencido, revocado e inexistente comparten código y estado a propósito: disting
 
 ## 8. Supuestos
 
-- **Datos simulados**: como en la spec 001, se construye con respuestas simuladas hasta que exista la API.
-- **Nombre del afiliado antes del PIN**: se muestra, como en el diseño. Quien tenga el link sabe de qué afiliado es, aunque no tenga el PIN.
+- **Datos simulados**: se construyó con respuestas simuladas; se conecta con el contrato de la sección 4, y los datos simulados pasan a tener su misma forma.
+- **Nombre del afiliado antes del PIN**: se muestra, como en el diseño; el backend lo envía en la respuesta que pide el PIN. Quien tenga el link sabe de qué afiliado es, aunque no tenga el PIN.
 - **Mensaje del bloqueo**: es fijo, sin cuenta regresiva.
 - **Textos sin diseño**: "El código no es correcto." y "Demasiados intentos…" se reutilizan de la spec 001.
 - **Barra del desglose**: en el diseño no corresponde al total ni a la fila más alta; se usa la fila más alta como referencia.

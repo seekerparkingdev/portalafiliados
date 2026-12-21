@@ -16,9 +16,9 @@ El PIN es `482913`, salvo donde se indica.
 | Link | Caso |
 |------|------|
 | `/r/demo-publico` | Público, con valor generado y sin comisión; es el ejemplo del diseño |
-| `/r/demo-sin-valor` | Público, sin valor ni comisión; rango fijo; actualizado hace 3 h |
-| `/r/demo-comision` | Público, con valor y comisión; últimos 30 días y más de 10 filas |
-| `/r/demo-argentina` | Público, en pesos argentinos; actualizado hace 2 días |
+| `/r/demo-sin-valor` | Público, sin valor ni comisión; rango fijo |
+| `/r/demo-comision` | Público, con valor y comisión; últimos 30 días, más de 10 filas y una sin reservas |
+| `/r/demo-argentina` | Público, en pesos argentinos |
 | `/r/demo-sin-actividad` | Público, todo en cero |
 | `/r/demo-pin` | Con PIN |
 | `/r/demo-pin-ceros` | Con PIN `004821` |
@@ -26,20 +26,21 @@ El PIN es `482913`, salvo donde se indica.
 | `/r/demo-pasa-a-pin` | Público; pasa a pedir PIN en la primera actualización |
 | `/r/demo-se-revoca` | Público; deja de estar disponible en la primera actualización |
 | `/r/demo-vencido`, `/r/demo-revocado` | No disponibles |
+| `/r/demo-pausado` | Afiliado en pausa: no disponible |
 | `/r/demo-sin-conexion` | Error de conexión |
 | `/r/cualquier-otro` | Inexistente |
 
-En cada actualización, los clicks suben en 1, para poder verla.
+En cada actualización, los clicks suben en 1, para poder verla. "Actualizado hace…" se cuenta desde que llegaron las cifras (D11): con mocks o con el backend, al abrir dice "hace un momento".
 
 ## Escenarios
 
 | # | Pasos | Resultado esperado | Requisitos |
 |---|-------|--------------------|------------|
-| 1 | Abrir `demo-publico` sin sesión | Resultados directos, como el diseño 5.2: 4 indicadores, desglose, período y "actualizado hace 5 min" | FR-001, FR-002, FR-012, FR-013, FR-014 |
-| 2 | Abrir `demo-sin-valor` | 3 indicadores que ocupan toda la fila; el rango de fechas como período y "actualizado hace 3 h" | FR-014, FR-018 |
-| 3 | Abrir `demo-comision` | 5 indicadores; "Comisión" con "+ $X por confirmar"; "Últimos 30 días"; sin porcentaje | FR-015, FR-018 |
-| 4 | En `demo-comision`, elegir "Ver todos" | Pasa de 10 filas a todas, de mayor a menor; el foco queda en la primera fila nueva | FR-017, FR-023 |
-| 5 | Abrir `demo-argentina` | "Argentina", cifras con punto de miles y "actualizado hace 2 días" | FR-012, FR-020 |
+| 1 | Abrir `demo-publico` sin sesión | Resultados directos, como el diseño 5.2: 4 indicadores, desglose, período y "actualizado hace un momento", que pasa a "hace 1 min" al minuto | FR-001, FR-002, FR-012, FR-013, FR-014 |
+| 2 | Abrir `demo-sin-valor` | 3 indicadores que ocupan toda la fila; el rango de fechas como período | FR-014, FR-018 |
+| 3 | Abrir `demo-comision` | 5 indicadores; "Comisión" con un solo monto, sin "por confirmar"; "Últimos 30 días"; sin porcentaje | FR-015, FR-018 |
+| 4 | En `demo-comision`, elegir "Ver todos" | Pasa de 10 filas a todas, de mayor a menor, sin la que no tiene reservas; el foco queda en la primera fila nueva | FR-017, FR-023 |
+| 5 | Abrir `demo-argentina` | "Argentina" y cifras con punto de miles | FR-012, FR-020 |
 | 6 | Abrir `demo-sin-actividad` | Indicadores en 0 y "Todavía no hay reservas en este período." | FR-022 |
 | 7 | Abrir `demo-sin-conexion` y elegir "Reintentar" | Mensaje de error; vuelve a intentar | FR-022 |
 | 8 | Abrir `demo-pin` | Como el diseño 5.1; botón inactivo hasta los 6 dígitos y "Verificando…" al enviar | FR-003, FR-004 |
@@ -55,7 +56,7 @@ En cada actualización, los clicks suben en 1, para poder verla.
 | 18 | Adelantar el reloj 15 minutos e ingresar el PIN correcto | Resultados | FR-008 |
 | 19 | Repetir el bloqueo y, sin recargar, adelantar el reloj 5 minutos e intentar; después, otros 10 e ingresar el PIN correcto | Las casillas siguen activas y se repite el mensaje; a los 15 minutos del bloqueo, entra | FR-008 |
 | 20 | De cero, fallar 4 veces en `demo-pin`, ingresar bien, abrir el link en otra pestaña y fallar una vez | "El código no es correcto.", sin bloqueo | FR-008, SC-004 |
-| 21 | Abrir `demo-vencido`, `demo-revocado` y uno inexistente | El mismo aviso en los tres, sin nombre ni motivo | FR-010 |
+| 21 | Abrir `demo-vencido`, `demo-revocado`, `demo-pausado` y uno inexistente | El mismo aviso en los cuatro, sin nombre ni motivo | FR-010 |
 | 22 | En `demo-publico`, cambiar de pestaña y volver | Los clicks suben sin recargar ni tapar la página | FR-030 |
 | 23 | Dejar `demo-publico` a la vista 5 minutos | Los clicks suben | FR-030 |
 | 24 | En `demo-publico`, cortar la conexión, cambiar de pestaña y volver | Se conservan las cifras | FR-030 |
@@ -69,13 +70,17 @@ En cada actualización, los clicks suben en 1, para poder verla.
 
 ## Sin mocks
 
-Compilar con `VITE_USE_MOCKS=false` y una API de prueba:
+Con `VITE_USE_MOCKS=false` y el backend local (`backoffice-backend`, rama `feature-portal-afiliados`, con la Phase 17). Las vistas se crean desde el admin del backend (`afiliados/{id}/vista-compartida`) con un afiliado creado en ese mismo backend (ver MEMORY.md).
 
 | # | Comprobar | Requisitos |
 |---|-----------|------------|
-| 32 | Con sesión en el portal, los pedidos a `/shared-views` no llevan su token | FR-001 |
+| 32 | Con sesión en el portal, los pedidos a `/vistas-compartidas` no llevan su token; con permiso, llevan `X-Vista-Acceso` | FR-001 |
 | 33 | El código compilado no contiene los datos simulados | Constitución VI |
-| 34 | Si la API no envía valor ni comisión, la página funciona y no los menciona; si envía campos de más, no los muestra ni los conserva | FR-016, FR-019 |
+| 34 | Con valor y comisión apagados en la vista, la respuesta no los trae y la página no los menciona; los campos de más (`average_ticket`, valor y comisión por fila) no se muestran ni se conservan | FR-016, FR-019 |
+| 35 | Vista con PIN: sin permiso se ve el nombre y ninguna cifra; 4 PIN incorrectos dan "El código no es correcto." y el quinto, el bloqueo; el correcto durante el bloqueo, también | FR-003, FR-008 |
+| 36 | Regenerar el PIN desde el admin con los resultados abiertos y volver a la pestaña: pide el PIN | FR-006, FR-028 |
+| 37 | Regenerar el link, revocarlo o pausar al afiliado con los resultados abiertos y volver a la pestaña: aviso de no disponible | FR-010, FR-011 |
+| 38 | En las herramientas del navegador, las respuestas traen `X-Robots-Tag: noindex` y `Cache-Control: no-store` | FR-021 |
 
 ## Velocidad
 
@@ -83,7 +88,7 @@ Compilar con `VITE_USE_MOCKS=true`, servir con `npm run preview` y, en las herra
 
 | # | Pasos | Resultado esperado | Requisitos |
 |---|-------|--------------------|------------|
-| 35 | Abrir `demo-publico` y medir hasta ver los indicadores | Menos de 3 segundos, incluida la demora simulada. Se repite al conectar la API | SC-001 |
+| 39 | Abrir `demo-publico` y medir hasta ver los indicadores | Menos de 3 segundos, incluida la demora simulada. Se repite al conectar la API | SC-001 |
 
 Medido el 2026-12-17: 2,5 segundos. Con "4G lenta" tarda 4,9 segundos con los archivos comprimidos y 7,4 sin comprimir; queda fuera del criterio, que habla de una conexión móvil normal.
 

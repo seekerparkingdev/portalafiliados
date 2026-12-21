@@ -1,35 +1,23 @@
-import { useCallback } from 'react'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { getSharedView } from '../api/shared-view.api'
 
-/** @param {string} token */
-const getQueryKey = (token) => ['shared-view', token]
+const REFRESH_INTERVAL_MS = 5 * 60_000
 
 /**
- * Datos del link: de qué afiliado es y si pide PIN. No se conservan al salir.
- * @param {string} token
- * @param {{ isEnabled: boolean }} options
+ * Resultados del link o pedido de PIN (D1). Se actualiza cada 5 minutos mientras la pestaña está a
+ * la vista y siempre al volver a ella. Si una actualización falla, `data` conserva lo último.
+ *
+ * El permiso es parte de la clave: al cambiarlo se consulta de nuevo y no se mezclan respuestas.
+ * @param {{ token: string, access: string | null, isEnabled: boolean }} options
  */
-export function useSharedView(token, { isEnabled }) {
+export function useSharedView({ token, access, isEnabled }) {
   return useQuery({
-    queryKey: getQueryKey(token),
-    queryFn: () => getSharedView(token),
+    queryKey: ['shared-view', token, { access }],
+    queryFn: () => getSharedView({ token, access }),
     enabled: isEnabled,
+    refetchInterval: REFRESH_INTERVAL_MS,
+    // Por defecto, al volver no se pide nada si pasó menos de 1 minuto.
+    refetchOnWindowFocus: 'always',
     gcTime: 0,
   })
-}
-
-/**
- * Para cuando los resultados responden que hace falta el PIN: lo anota enseguida, así no se vuelven
- * a pedir sin permiso, y consulta el link otra vez.
- * @param {string} token
- */
-export function useRequirePin(token) {
-  const queryClient = useQueryClient()
-
-  return useCallback(() => {
-    const queryKey = getQueryKey(token)
-    queryClient.setQueryData(queryKey, (view) => view && { ...view, requiresPin: true })
-    queryClient.invalidateQueries({ queryKey })
-  }, [queryClient, token])
 }
