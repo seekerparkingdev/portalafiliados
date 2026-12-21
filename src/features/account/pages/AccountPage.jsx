@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { useLocation, useOutletContext } from 'react-router'
+import { useEffect, useState } from 'react'
+import { useLocation, useNavigate, useOutletContext } from 'react-router'
 import { Alert } from '@/components/Alert'
 import { CompanyCard } from '../components/CompanyCard'
 import { NotificationsCard } from '../components/NotificationsCard'
@@ -21,9 +21,22 @@ export default function AccountPage() {
 function Account() {
   const { affiliateId, affiliateName, country, sections, role } = useOutletContext()
   const location = useLocation()
-  // Si Seeker rechaza una acción por permiso, el aviso queda a la vista aunque cambie lo que se muestra.
+  const navigate = useNavigate()
+  // "Guardamos tus datos" se muestra una sola vez: se toma al entrar y se borra del historial, para que no
+  // vuelva al recargar ni al volver atrás (FR-011).
+  const [hasSaved] = useState(() => Boolean(location.state?.payoutDataSaved))
+  useEffect(() => {
+    if (location.state?.payoutDataSaved) navigate(location.pathname, { replace: true, state: null })
+  }, [location.state, location.pathname, navigate])
+  // Si Seeker rechaza una acción por permiso, el aviso queda a la vista aunque cambie lo que se muestra;
+  // se va si la persona vuelve a ser Admin (caso límite "Rol cambiado").
   const [hasLostPermission, setHasLostPermission] = useState(false)
   const isAdmin = role === 'admin'
+  const [wasAdmin, setWasAdmin] = useState(isAdmin)
+  if (wasAdmin !== isAdmin) {
+    setWasAdmin(isAdmin)
+    if (isAdmin) setHasLostPermission(false)
+  }
   const showsCompany = sections.payments
   // Finanzas y Lectura nunca piden el equipo (FR-002).
   const company = useCompany(affiliateId, showsCompany)
@@ -35,7 +48,7 @@ function Account() {
       company={company}
       country={country}
       canManage={role === 'admin' || role === 'finance'}
-      hasSaved={Boolean(location.state?.payoutDataSaved)}
+      hasSaved={hasSaved}
     />
   )
   const notificationsCard = <NotificationsCard affiliateId={affiliateId} preferences={preferences} />
@@ -50,7 +63,12 @@ function Account() {
   ) : (
     companyCard || notificationsCard
   )
-  const side = isAdmin ? [companyCard, notificationsCard] : [companyCard && notificationsCard]
+  const side = isAdmin
+    ? [
+        ['company', companyCard],
+        ['notifications', notificationsCard],
+      ]
+    : [['notifications', companyCard && notificationsCard]]
 
   return (
     <div className="flex flex-1 flex-col gap-5">
@@ -58,9 +76,9 @@ function Account() {
       {hasLostPermission && <Alert>No tenés permiso para hacer esto.</Alert>}
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-5">{main}</div>
-        {side.some(Boolean) && (
+        {side.some(([, card]) => card) && (
           <div className="flex min-w-0 flex-col gap-5">
-            {side.map((card, index) => card && <div key={index}>{card}</div>)}
+            {side.map(([key, card]) => card && <div key={key}>{card}</div>)}
           </div>
         )}
       </div>

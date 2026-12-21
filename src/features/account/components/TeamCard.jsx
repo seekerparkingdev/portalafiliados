@@ -39,6 +39,10 @@ function getErrorMessage(code, kind) {
  */
 export function TeamCard({ affiliateId, affiliateName, team, onPermissionLost }) {
   const [isInviting, setIsInviting] = useState(false)
+  const [confirmingId, setConfirmingId] = useState(/** @type {string | null} */ (null))
+  // Se marca al enviar y se libera al terminar: dos toques antes de que se actualice la pantalla no
+  // disparan dos acciones (FR-021).
+  const isSendingRef = useRef(false)
   const [message, setMessage] = useState(
     /** @type {{ variant: 'success' | 'error', text: string } | null} */ (null),
   )
@@ -61,38 +65,54 @@ export function TeamCard({ affiliateId, affiliateName, team, onPermissionLost })
   }
   /** @param {string} text */
   const showSuccess = (text) => setMessage({ variant: 'success', text })
+  /** Empieza una acción si no hay otra en curso; `onSettled` la libera. */
+  const start = () => {
+    if (pending || isSendingRef.current) return false
+    isSendingRef.current = true
+    setMessage(null)
+    return true
+  }
+  const onSettled = () => {
+    isSendingRef.current = false
+  }
+  /** La fila quitada pierde sus botones: el foco va a "+ Invitar usuario" o al título (FR-027). */
+  const focusAfterRemove = () =>
+    requestAnimationFrame(() => (inviteButtonRef.current ?? document.getElementById('team-title'))?.focus())
 
   /** @type {import('./MemberActions').TeamActions} */
   const actions = {
     pending,
+    confirmingId,
+    setConfirmingId,
     resend: (member) => {
-      if (pending) return
-      setMessage(null)
+      if (!start()) return
       resend.mutate(member.id, {
         onSuccess: () => showSuccess(`Le reenviamos la invitación a ${member.email}.`),
         onError: showError('resend'),
+        onSettled,
       })
     },
     changeRole: (member, role) => {
-      if (pending) return
-      setMessage(null)
+      if (!start()) return
       changeRole.mutate(
         { memberId: member.id, role },
         {
           onSuccess: (updated) => showSuccess(`Ahora ${updated.name} es ${ROLE_LABELS[updated.role]}.`),
           onError: showError('role'),
+          onSettled,
         },
       )
     },
-    remove: (member, onDone) => {
-      if (pending) return
-      setMessage(null)
+    remove: (member) => {
+      if (!start()) return
       remove.mutate(member.id, {
         onSuccess: () => {
-          onDone()
+          setConfirmingId(null)
           showSuccess(`${member.name} ya no tiene acceso a ${affiliateName}.`)
+          focusAfterRemove()
         },
         onError: showError('remove'),
+        onSettled,
       })
     },
   }

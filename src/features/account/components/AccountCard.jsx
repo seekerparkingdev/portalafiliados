@@ -17,7 +17,8 @@ export function AccountCard({ titleId, title, action, children }) {
       className="flex min-w-0 flex-col gap-3.5 rounded-card border border-line bg-white p-5 md:p-6"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id={titleId} className="text-17 font-bold">
+        {/* `tabIndex={-1}`: recibe el foco cuando desaparece lo que lo tenía (FR-027). */}
+        <h2 id={titleId} tabIndex={-1} className="text-17 font-bold outline-none">
           {title}
         </h2>
         {action}

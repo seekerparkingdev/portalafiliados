@@ -8,6 +8,8 @@ import { AccountCard, CardLoadError, CardLoading } from './AccountCard'
 /** Textos de Pagos (spec 007 A13 y A14), para que las dos secciones digan lo mismo (A2, A3). */
 const PENDING_NOTICE = 'Faltan tus datos para cobrar. Sin ellos no podemos pagarte.'
 const SAVED_NOTICE = 'Guardamos tus datos. Finanzas revisa tu constancia antes de tu primer pago.'
+/** La cuenta de cobro de cada país, para la nota de "Editar datos" (FR-008). */
+const BANK_ACCOUNT_NAME = { mx: 'la CLABE', ar: 'el CBU / CVU' }
 
 /**
  * "Datos de la empresa y cobro" (US1, US2): los datos y la cuenta enmascarada, o el aviso de que faltan.
@@ -20,6 +22,11 @@ const SAVED_NOTICE = 'Guardamos tus datos. Finanzas revisa tu constancia antes d
  */
 export function CompanyCard({ company, country, canManage, hasSaved }) {
   const [isEditNoticeShown, setIsEditNoticeShown] = useState(false)
+  // Se borra y se vuelve a escribir para que el lector de pantalla lo anuncie en cada clic (FR-008).
+  const showEditNotice = () => {
+    setIsEditNoticeShown(false)
+    requestAnimationFrame(() => setIsEditNoticeShown(true))
+  }
 
   let content
   if (company.isPending) {
@@ -64,7 +71,7 @@ export function CompanyCard({ company, country, canManage, hasSaved }) {
         )}
         {canManage && (
           <>
-            <Button variant="secondary" onClick={() => setIsEditNoticeShown(true)} className="w-full sm:w-auto sm:self-start">
+            <Button variant="secondary" onClick={showEditNotice} className="w-full sm:w-auto sm:self-start">
               Editar datos
             </Button>
             {/* Qué cambia "Editar datos" está pendiente de producto: muestra el aviso provisional (FR-008). */}
@@ -72,7 +79,7 @@ export function CompanyCard({ company, country, canManage, hasSaved }) {
               {isEditNoticeShown ? 'Estamos construyendo esta opción.' : ''}
             </p>
             <p className="text-xs text-ink-muted">
-              Cambiar la CLABE o el CBU pide confirmar por email y bloquea pagos por 24 h.
+              Cambiar {BANK_ACCOUNT_NAME[country]} pide confirmar por email y bloquea pagos por 24 h.
             </p>
           </>
         )}

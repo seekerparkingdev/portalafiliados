@@ -1,6 +1,11 @@
 import { ApiError } from '@/lib/api-error'
 import { useSessionStore } from '@/lib/session-store'
-import { createMockToken, getMockMemberships, MOCK_ACCOUNTS as ACCOUNTS } from '@/mocks/accounts'
+import {
+  createMockToken,
+  getMockMemberships,
+  MOCK_ACCOUNTS as ACCOUNTS,
+  resetMockSessionChanges,
+} from '@/mocks/accounts'
 import { simulateLatency } from '@/mocks/simulate-latency'
 import { hasLostAccess } from './affiliate-access.mock'
 import { readMockState, updateMockState } from './mock-state'
@@ -86,10 +91,12 @@ export async function login({ email: rawEmail, password }) {
   }
 
   updateMockState({ failedAttempts: { ...readMockState().failedAttempts, [email]: 0 } })
+  resetMockSessionChanges()
   return { token: createMockToken(account.user.id) }
 }
 
 export async function logout() {
+  resetMockSessionChanges()
   await simulateLatency()
 }
 

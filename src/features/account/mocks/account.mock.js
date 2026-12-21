@@ -1,5 +1,11 @@
 import { ApiError } from '@/lib/api-error'
-import { getMockSessionRole, getMockSessionUser, setMockSessionRole } from '@/mocks/accounts'
+import {
+  getMockSessionRole,
+  getMockSessionUser,
+  hasMockTeamAction,
+  markMockTeamAction,
+  setMockSessionRole,
+} from '@/mocks/accounts'
 import { findMockAffiliate } from '@/mocks/affiliates'
 import { parseExact } from '@/mocks/parse-exact'
 import { buildMockPayoutAccount, getMockFiscalData } from '@/mocks/payout-accounts'
@@ -29,8 +35,6 @@ const LARGE_TEAM_SIZE = 40
 const teams = new Map()
 /** @type {Map<string, import('../schemas/account.schema').NotificationPreferences>} */
 const preferences = new Map()
-/** Afiliados con una acción del equipo ya hecha ("Permiso quitado"). */
-const actedAffiliates = new Set()
 
 /**
  * El afiliado, la persona de la sesión y su rol; si no pertenece, `AFFILIATE_FORBIDDEN`.
@@ -142,7 +146,7 @@ function getTeamState(affiliateId) {
  */
 function getTeamStateForAction(affiliateId) {
   const state = getTeamState(affiliateId)
-  if (state.affiliate.behavior.teamRoleRevoked && actedAffiliates.has(affiliateId)) {
+  if (state.affiliate.behavior.teamRoleRevoked && hasMockTeamAction(affiliateId)) {
     setMockSessionRole(affiliateId, 'viewer')
     throw new ApiError({ code: 'FORBIDDEN_ROLE', status: 403 })
   }
@@ -187,7 +191,7 @@ function updateMember(affiliateId, memberId, change) {
   const { affiliate, items, save } = getTeamState(affiliateId)
   const found = items.find(({ id }) => id === memberId)
   const updated = { ...found, ...change(found, items, affiliate) }
-  actedAffiliates.add(affiliateId)
+  markMockTeamAction(affiliateId)
   save(items.map((item) => (item.id === memberId ? updated : item)))
   return parseExact(teamMemberSchema, updated)
 }
@@ -245,7 +249,7 @@ export async function inviteMember(affiliateId, { name, email, role }) {
   }
   const invited = member(`invitacion-${Date.now()}`, name.trim(), normalizedEmail, role, 'invitation_pending')
   save([...items, invited])
-  actedAffiliates.add(affiliateId)
+  markMockTeamAction(affiliateId)
   return parseExact(teamMemberSchema, invited)
 }
 

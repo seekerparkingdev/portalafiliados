@@ -179,3 +179,18 @@ Fase 1 ─► Fase 2 ─► Historia 1 ─┬─► Historia 2
 - [X] T039 Agregar un afiliado simulado "Permiso quitado" en `src/mocks/affiliates.js` (Admin para `panel@seeker.test`) cuyo rol pase a Lectura después de la primera acción del equipo: `getMockSessionRole` y las membresías de `/me` simuladas lo reflejan, y las acciones siguientes responden `FORBIDDEN_ROLE`; sumarlo a la tabla de `quickstart.md`, según FR-031 (partial)
 - [X] T040 Con Playwright y el build con mocks, completar los datos en "Datos para cobrar pendientes" desde Cuenta y equipo y buscar la CLABE, el RFC completos y porcentajes en `localStorage`, `sessionStorage` y la consola; confirmar que con Finanzas y Lectura no se pide `/team`, según SC-004 y T033 (partial)
 - [ ] T041 **En espera de la cuota de Figma**. Repetir la comparación con el diseño (nodo 6047:10319) a 1440 px con la captura del Figma cuando vuelva la cuota, y anotar en `plan.md` → "Diferencias con el diseño" lo que no coincida, según T032 (partial)
+
+## Fase 10: Correcciones de la revisión del PR
+
+Hallazgos de las revisiones de código, React y seguridad del PR #1 (2026-12-21).
+
+- [X] T042 En `src/features/account/components/MemberActions.jsx`, el selector de rol no se desactiva mientras hay una acción en curso: usa `aria-disabled` e ignora el cambio, para que el foco siga en el selector, según FR-027 y FR-021 (partial)
+- [X] T043 En `src/features/account/components/TeamCard.jsx`, después de "Sí, quitar" llevar el foco a "+ Invitar usuario" (o al título del equipo si el formulario está abierto), según FR-027 (partial)
+- [X] T044 En `TeamCard.jsx` y `MemberActions.jsx`, guardar en `TeamCard` qué confirmación de "Quitar" está abierta, para que la tabla y las tarjetas muestren la misma si cambia el ancho, según FR-027 y FR-026 (partial)
+- [X] T045 En `TeamCard.jsx`, bloquear las acciones con una referencia que se marca al enviar y se libera al terminar, para que un doble toque no dispare dos acciones, según FR-021 (partial)
+- [X] T046 En `src/features/account/pages/AccountPage.jsx`, mostrar "Guardamos tus datos…" una sola vez: tomarlo del estado de la navegación al entrar y limpiarlo del historial, según FR-011 (partial)
+- [X] T047 En `AccountPage.jsx`, quitar "No tenés permiso para hacer esto." cuando la persona vuelve a ser Admin, y usar claves fijas para las tarjetas de la columna lateral, según el caso límite "Rol cambiado mientras está en la pantalla" (partial)
+- [X] T048 En `src/features/account/components/CompanyCard.jsx`, nombrar en la nota solo la cuenta del país (CLABE o CBU / CVU) y volver a anunciar el aviso provisional de "Editar datos" en cada clic, según FR-008 (contradicts)
+- [X] T049 En `src/features/account/components/NotificationsCard.jsx`, nombrar en el error el aviso que no se guardó, según FR-029 (partial)
+- [X] T050 En `src/mocks/accounts.js`, `src/features/account/mocks/account.mock.js` y `src/features/auth/mocks/auth.mock.js`, borrar el rol cambiado y las acciones de "Permiso quitado" al ingresar y al cerrar sesión, para que el caso se pueda repetir, según FR-031 (partial)
+- [X] T051 Verificar con Playwright en 5173: foco del selector y después de quitar, confirmación al pasar de 375 a 1024 px, aviso de guardado al recargar, "Permiso quitado" dos veces seguidas y la nota en México y Argentina; lint y build

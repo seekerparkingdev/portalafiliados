@@ -11,6 +11,15 @@ const NOTIFICATIONS = [
 ]
 
 /**
+ * Error que nombra el aviso que no se guardó (FR-029).
+ * @param {Record<string, boolean> | undefined} change
+ */
+function getSaveErrorMessage(change) {
+  const failed = NOTIFICATIONS.find(({ key }) => change && key in change)
+  return failed ? `No pudimos guardar «${failed.label}». Probá de nuevo.` : 'No pudimos guardar tus avisos. Probá de nuevo.'
+}
+
+/**
  * "Notificaciones" para los tres roles (US5): cada interruptor se guarda al momento (FR-029).
  * @param {{
  *   affiliateId: string,
@@ -52,7 +61,7 @@ export function NotificationsCard({ affiliateId, preferences }) {
 
   return (
     <AccountCard titleId="notifications-title" title="Notificaciones">
-      {update.isError && <Alert>No pudimos guardar tus avisos. Probá de nuevo.</Alert>}
+      {update.isError && <Alert>{getSaveErrorMessage(update.variables)}</Alert>}
       {content}
     </AccountCard>
   )

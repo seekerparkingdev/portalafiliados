@@ -132,7 +132,7 @@ Cada persona del afiliado elige qué emails quiere recibir de Seeker.
 ### Casos límite
 
 - **Cambio de afiliado**: los datos, el equipo y los permisos pasan a los del afiliado nuevo; el rol puede ser otro.
-- **Rol cambiado mientras está en la pantalla**: si el sistema de Seeker rechaza una acción porque la persona ya no tiene permiso, ve "No tenés permiso para hacer esto." y la pantalla se actualiza con lo que su rol puede ver.
+- **Rol cambiado mientras está en la pantalla**: si el sistema de Seeker rechaza una acción porque la persona ya no tiene permiso, ve "No tenés permiso para hacer esto." y la pantalla se actualiza con lo que su rol puede ver. Si después vuelve a ser Admin, el aviso se va.
 - **Acceso quitado mientras está en la pantalla**: se comporta como cuando se pierde el acceso a un afiliado en el resto del portal (spec 003).
 - **Invitación a un email con cuenta de Seeker**: se invita igual; al abrir el enlace, la persona va al ingreso (spec 001, FR-020).
 - **Invitación con el email o el rol equivocado**: no se puede cancelar ni corregir; queda en la lista hasta que venza, y se invita de nuevo con los datos correctos.
@@ -161,10 +161,10 @@ Cada persona del afiliado elige qué emails quiere recibir de Seeker.
 
 - **FR-006**: DEBE mostrar los datos tal como los entrega el sistema de Seeker: en México, Razón social, RFC, Régimen fiscal, Cuenta de cobro ("CLABE terminada en <4 dígitos>") y Constancia fiscal (nombre del archivo); en Argentina, Razón social, CUIT, Condición frente al IVA, Cuenta de cobro ("CBU / CVU terminado en <4 dígitos>") y Constancia (nombre del archivo).
 - **FR-007**: La cuenta de cobro NUNCA DEBE mostrarse completa; RFC y CUIT se muestran como los entregue el sistema de Seeker.
-- **FR-008**: Con los datos cargados, Admin y Finanzas DEBEN ver "Editar datos" y la nota "Cambiar la CLABE o el CBU pide confirmar por email y bloquea pagos por 24 h.", como el diseño. Hasta que se defina qué cambia, "Editar datos" DEBE mostrar el aviso provisional que usa el portal para lo pendiente y NO DEBE cambiar ningún dato.
+- **FR-008**: Con los datos cargados, Admin y Finanzas DEBEN ver "Editar datos" y la nota del diseño con la cuenta del país: "Cambiar la CLABE pide confirmar por email y bloquea pagos por 24 h." en México y "Cambiar el CBU / CVU pide…" en Argentina. Hasta que se defina qué cambia, "Editar datos" DEBE mostrar el aviso provisional que usa el portal para lo pendiente, anunciarlo cada vez que se pulsa, y NO DEBE cambiar ningún dato.
 - **FR-009**: Qué datos se pueden cambiar desde "Editar datos" queda pendiente de producto; cambiar la CLABE / CBU se hace desde Pagos (spec 007, FR-022).
 - **FR-010**: Mientras la cuenta nueva espera confirmación o dentro de las 24 h, DEBE mostrar que los pagos están en espera y hasta cuándo, según lo que entregue el sistema de Seeker, igual que Pagos.
-- **FR-011**: Con los datos pendientes, en lugar de los datos DEBE decir que faltan y, para Admin y Finanzas, ofrecer "Completar datos para cobrar", que abre el mismo formulario que Pagos (spec 007, FR-024). Al guardar o cancelar, DEBE volver a Cuenta y equipo; al guardar, con un aviso de que se guardaron.
+- **FR-011**: Con los datos pendientes, en lugar de los datos DEBE decir que faltan y, para Admin y Finanzas, ofrecer "Completar datos para cobrar", que abre el mismo formulario que Pagos (spec 007, FR-024). Al guardar o cancelar, DEBE volver a Cuenta y equipo; al guardar, con un aviso de que se guardaron, que se muestra una sola vez (no vuelve al recargar ni al volver atrás).
 - **FR-012**: La CLABE (18 dígitos), el CBU / CVU (22 dígitos), el RFC y el CUIT completos que escriba la persona en "Completar datos para cobrar" se validan como en la activación (spec 001) y NO DEBEN guardarse en el navegador ni aparecer en registros (spec 001, FR-025).
 
 **Equipo**
@@ -189,12 +189,12 @@ Cada persona del afiliado elige qué emails quiere recibir de Seeker.
 **Celular y accesibilidad**
 
 - **FR-026**: Debajo de 768 px, el equipo DEBE mostrarse como una tarjeta por persona con todos sus datos y acciones, y todo DEBE ir en una columna. La página no DEBE desplazarse horizontalmente entre 320 y 1440 px.
-- **FR-027**: Formularios, confirmaciones, botones y enlaces DEBEN poder usarse con teclado y lector de pantalla, con áreas táctiles de al menos 44 px en el celular. Las acciones de cada fila DEBEN nombrar a la persona para lectores de pantalla.
+- **FR-027**: Formularios, confirmaciones, botones y enlaces DEBEN poder usarse con teclado y lector de pantalla, con áreas táctiles de al menos 44 px en el celular. Las acciones de cada fila DEBEN nombrar a la persona para lectores de pantalla. Al cambiar el rol, el foco DEBE quedar en el selector; al quitar el acceso, DEBE ir a un lugar estable de la tarjeta del equipo. Una confirmación abierta DEBE seguir abierta si cambia el ancho de la pantalla.
 
 **Notificaciones**
 
 - **FR-028**: Los tres roles DEBEN ver "Notificaciones" con "Resumen semanal de resultados" ("Los lunes por email."), "Avisos de pagos y facturas" y "Links por vencer" ("7 días antes."), cada uno con un interruptor en el estado que entregue el sistema de Seeker, como el diseño.
-- **FR-029**: Cambiar un interruptor DEBE guardarse al momento, solo para la persona y el afiliado elegido. Mientras se guarda, ese interruptor NO DEBE poder cambiarse otra vez; si falla, DEBE volver a su estado anterior y avisar que no se pudo guardar.
+- **FR-029**: Cambiar un interruptor DEBE guardarse al momento, solo para la persona y el afiliado elegido. Mientras se guarda, ese interruptor NO DEBE poder cambiarse otra vez; si falla, DEBE volver a su estado anterior y avisar que no se pudo guardar. El aviso de error DEBE nombrar el aviso que no se guardó.
 - **FR-030**: Los interruptores DEBEN anunciar su nombre y si están prendidos o apagados a los lectores de pantalla y poder usarse con teclado.
 
 **Datos simulados**

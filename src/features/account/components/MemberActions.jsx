@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useRef } from 'react'
 import { ROLE_LABELS, ROLE_OPTIONS } from '../utils/account-format'
 
 const LINK_CLASS =
@@ -9,9 +9,12 @@ const LINK_CLASS =
  * @typedef {Object} TeamActions
  * @property {(member: import('../schemas/account.schema').TeamMember) => void} resend
  * @property {(member: import('../schemas/account.schema').TeamMember, role: import('../schemas/account.schema').Role) => void} changeRole
- * @property {(member: import('../schemas/account.schema').TeamMember, onDone: () => void) => void} remove
+ * @property {(member: import('../schemas/account.schema').TeamMember) => void} remove
  * @property {{ memberId: string, kind: 'resend' | 'role' | 'remove', role?: string } | null} pending
  *   La acción que se está enviando: mientras tanto, ninguna fila acepta otra (FR-021).
+ * @property {string | null} confirmingId
+ *   La persona con la confirmación de "Quitar" abierta: la tabla y las tarjetas muestran la misma (FR-027).
+ * @property {(memberId: string | null) => void} setConfirmingId
  */
 
 /** Activa y no es quien usa el portal: se le cambia el rol y se le quita el acceso (FR-018, FR-019). */
@@ -31,9 +34,10 @@ export function MemberRole({ member, actions, isFullWidth = false }) {
       aria-label={`Rol de ${member.name}`}
       // Mientras se guarda muestra el rol elegido; si falla, vuelve al que confirme Seeker.
       value={isSaving ? pending.role : member.role}
-      disabled={isBusy}
-      onChange={({ target }) => actions.changeRole(member, /** @type {any} */ (target.value))}
-      className={`min-h-11 cursor-pointer rounded-field border border-line-field bg-white px-2 text-base text-ink disabled:cursor-progress disabled:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-action md:text-sm ${isFullWidth ? 'w-full' : 'max-w-full'}`}
+      // Sin `disabled`: así el foco sigue en el selector mientras se guarda (FR-027).
+      aria-disabled={isBusy || undefined}
+      onChange={({ target }) => !isBusy && actions.changeRole(member, /** @type {any} */ (target.value))}
+      className={`min-h-11 cursor-pointer rounded-field border border-line-field bg-white px-2 text-base text-ink aria-disabled:cursor-progress aria-disabled:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-action md:text-sm ${isFullWidth ? 'w-full' : 'max-w-full'}`}
     >
       {ROLE_OPTIONS.map(({ value, label }) => (
         <option key={value} value={value}>
@@ -50,12 +54,12 @@ export function MemberRole({ member, actions, isFullWidth = false }) {
  * @param {{ member: import('../schemas/account.schema').TeamMember, actions: TeamActions }} props
  */
 export function MemberActions({ member, actions }) {
-  const [isConfirming, setIsConfirming] = useState(false)
   const removeRef = useRef(/** @type {HTMLButtonElement | null} */ (null))
   const cancelRef = useRef(/** @type {HTMLButtonElement | null} */ (null))
   const { pending } = actions
   const isBusy = pending !== null
   const isOwnAction = pending?.memberId === member.id
+  const isConfirming = actions.confirmingId === member.id
 
   if (member.status === 'invitation_pending' || member.status === 'invitation_expired') {
     const isResending = isOwnAction && pending.kind === 'resend'
@@ -74,7 +78,7 @@ export function MemberActions({ member, actions }) {
   if (!isEditable(member)) return null
 
   const closeConfirm = () => {
-    setIsConfirming(false)
+    actions.setConfirmingId(null)
     requestAnimationFrame(() => removeRef.current?.focus())
   }
 
@@ -87,7 +91,7 @@ export function MemberActions({ member, actions }) {
           <button
             type="button"
             aria-disabled={isBusy || undefined}
-            onClick={() => !isBusy && actions.remove(member, () => setIsConfirming(false))}
+            onClick={() => !isBusy && actions.remove(member)}
             className={`${LINK_CLASS} text-danger! hover:text-danger!`}
           >
             {isRemoving ? 'Quitando…' : 'Sí, quitar'}
@@ -114,7 +118,7 @@ export function MemberActions({ member, actions }) {
       aria-disabled={isBusy || undefined}
       onClick={() => {
         if (isBusy) return
-        setIsConfirming(true)
+        actions.setConfirmingId(member.id)
         // El foco va a "Cancelar", la opción que no cambia nada.
         requestAnimationFrame(() => cancelRef.current?.focus())
       }}

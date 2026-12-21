@@ -78,5 +78,5 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 
 ## Próximos pasos
 
-- Pagos 007: convergencia (2026-12-21); T042 hecha ("RFC que no coincide"); T043 queda para cuando cierre el backend (pedido 8 de su `contracts/api.md`). Cuenta y equipo (008): convergencia hecha (T037–T040); T041 (comparar con la captura del Figma) cuando vuelva la cuota.
+- Pagos 007: convergencia (2026-12-21); T042 hecha ("RFC que no coincide"); T043 queda para cuando cierre el backend (pedido 8 de su `contracts/api.md`). Cuenta y equipo (008): convergencia hecha (T037–T040) y correcciones de la revisión del PR #1 (T042–T051); T041 (comparar con la captura del Figma) cuando vuelva la cuota.
 - Elegir test runner (probablemente Vitest + Testing Library).

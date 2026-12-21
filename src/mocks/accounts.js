@@ -110,6 +110,20 @@ export const createMockToken = (userId) => `${TOKEN_PREFIX}${userId}`
  * @type {Map<string, 'admin' | 'finance' | 'viewer'>}
  */
 const changedRoles = new Map()
+/** Afiliados con una acción del equipo ya hecha en esta sesión ("Permiso quitado", spec 008). */
+const teamActions = new Set()
+
+/** Anota una acción del equipo en un afiliado. @param {string} affiliateId */
+export const markMockTeamAction = (affiliateId) => teamActions.add(affiliateId)
+
+/** Si ya hubo una acción del equipo en el afiliado en esta sesión. @param {string} affiliateId */
+export const hasMockTeamAction = (affiliateId) => teamActions.has(affiliateId)
+
+/** Borra los roles cambiados y las acciones anotadas, al ingresar y al cerrar sesión: el caso se repite. */
+export function resetMockSessionChanges() {
+  changedRoles.clear()
+  teamActions.clear()
+}
 
 /**
  * Las membresías de una persona con los roles que cambiaron en esta pestaña.
