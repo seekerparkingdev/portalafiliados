@@ -53,6 +53,7 @@ Reglas:
 5. La cuenta de cobro con su estado y `holdUntil`, y la confirmación por email del cambio.
 6. El aviso por persona y la marca de pago visto.
 7. Error 403 sin «Comisión y pagos» y para Lectura en las operaciones que cambian datos.
+8. Además de `otherOpenCount`, cuántas de esas otras abiertas esperan factura y cuántas solo esperan el pago, para decir "por facturar" o "por cobrar" (plan A7, tarea T043; decidido el 2026-12-21 hacerlo cuando cierre el backend).
 
 ## Equivalencia con el backend
 

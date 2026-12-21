@@ -30,6 +30,7 @@ Son los de las specs 003 a 006; esta feature agrega los marcados como nuevos (A2
 | Datos para cobrar pendientes (nuevo) | "Completar datos para cobrar" y el aviso junto a la subida; el formulario en `/pagos/datos-para-cobrar` |
 | Cuenta en espera (nuevo) | "Pagos en espera hasta el …" |
 | Factura que no coincide (nuevo) | Al subir: "El monto de la factura no coincide con la liquidación ($20,855.00)." |
+| RFC que no coincide (nuevo) | Al subir: "El RFC de la factura no coincide." ("El CUIT de la factura no coincide." con `VITE_COUNTRY=ar`) |
 | Sin comisión | Pagos en la navegación y con montos, aunque Mi panel no tenga "Tus pagos" |
 | Secciones apagadas | Pagos no aparece; `/pagos` y `/pagos/datos-para-cobrar` llevan a `/panel` |
 | En pausa | Pagos igual que siempre |
@@ -40,7 +41,7 @@ Son los de las specs 003 a 006; esta feature agrega los marcados como nuevos (A2
 ## Escenarios
 
 1. **Historia 1**: abrir cada afiliado de estado y comparar etiqueta, barra, textos y montos con [data-model.md](./data-model.md) (`SettlementStatus`). Liverpool contra el Figma (nodo 5357:26369) a 1440 px.
-2. **Historia 2**: en Liverpool, "Copiar datos" y pegar en un editor (un dato por línea). Subir un PDF y un XML: pasa a "En revisión". Probar solo el PDF, un archivo de 11 MB y un `.png`: avisa antes de enviar. En "Factura que no coincide", el aviso del monto. Reemplazar en "Factura en revisión". Repetir con `VITE_COUNTRY=ar`.
+2. **Historia 2**: en Liverpool, "Copiar datos" y pegar en un editor (un dato por línea). Subir un PDF y un XML: pasa a "En revisión". Probar solo el PDF, un archivo de 11 MB y un `.png`: avisa antes de enviar. En "Factura que no coincide", el aviso del monto; en "RFC que no coincide", el del RFC. Reemplazar en "Factura en revisión". Repetir con `VITE_COUNTRY=ar`.
 3. **Historia 3**: en "Listas largas", recorrer las páginas ("Mostrando 13–24 de …"). Descargar un comprobante. En "Por evento", elegir otra abierta: la tarjeta y la dirección (`?liquidacion=`) cambian; "Atrás" no vuelve a la anterior.
 4. **Historia 4**: "Actualizar datos bancarios" con una CLABE válida, con espacios y con 17 dígitos. Después del guardado, el aviso de 24 h. En "Datos para cobrar pendientes", completar el formulario y volver a `/pagos`.
 5. **Historia 5**: "Sin ventas", "Sin conexión", "Secciones apagadas", "En pausa" y "Sin comisión".

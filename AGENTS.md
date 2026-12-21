@@ -5,7 +5,7 @@ de venta de estacionamiento por venue y evento, siguen sus ventas y comisiones, 
 facturas, pagos y su equipo. Este repo es **solo frontend**; el backend vive en otro proyecto.
 
 Módulos: ingreso y activación (4.0–4.1) · panel (4.2) · links (4.3) · eventos (4.7) ·
-ventas (4.4) · pagos y facturas (4.5) · cuenta y equipo (4.6) · móvil (4.8) · vista compartida
+ventas (4.4) · pagos y facturas (4.5) · móvil (4.6) · cuenta y equipo (4.8) · vista compartida
 con PIN `/r/:token` (5.x). El detalle de cada pantalla vive en `specs/<feature>/spec.md`.
 
 ## Stack y estructura

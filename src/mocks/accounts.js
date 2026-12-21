@@ -106,6 +106,36 @@ export const MOCK_ACCOUNTS = [
 export const createMockToken = (userId) => `${TOKEN_PREFIX}${userId}`
 
 /**
+ * Roles cambiados mientras la pestaña está abierta ("Permiso quitado", spec 008), por persona y afiliado.
+ * @type {Map<string, 'admin' | 'finance' | 'viewer'>}
+ */
+const changedRoles = new Map()
+/** Afiliados con una acción del equipo ya hecha en esta sesión ("Permiso quitado", spec 008). */
+const teamActions = new Set()
+
+/** Anota una acción del equipo en un afiliado. @param {string} affiliateId */
+export const markMockTeamAction = (affiliateId) => teamActions.add(affiliateId)
+
+/** Si ya hubo una acción del equipo en el afiliado en esta sesión. @param {string} affiliateId */
+export const hasMockTeamAction = (affiliateId) => teamActions.has(affiliateId)
+
+/** Borra los roles cambiados y las acciones anotadas, al ingresar y al cerrar sesión: el caso se repite. */
+export function resetMockSessionChanges() {
+  changedRoles.clear()
+  teamActions.clear()
+}
+
+/**
+ * Las membresías de una persona con los roles que cambiaron en esta pestaña.
+ * @param {{ id: string, memberships: { affiliateId: string, affiliateName: string, role: string }[] }} user
+ */
+export const getMockMemberships = (user) =>
+  user.memberships.map((membership) => ({
+    ...membership,
+    role: changedRoles.get(`${user.id}:${membership.affiliateId}`) ?? membership.role,
+  }))
+
+/**
  * Rol de la persona de la sesión en un afiliado, o `undefined` si no pertenece.
  * @param {string} affiliateId
  * @returns {'admin' | 'finance' | 'viewer' | undefined}
@@ -113,5 +143,29 @@ export const createMockToken = (userId) => `${TOKEN_PREFIX}${userId}`
 export function getMockSessionRole(affiliateId) {
   const { token } = useSessionStore.getState()
   const account = MOCK_ACCOUNTS.find(({ user }) => token === createMockToken(user.id))
-  return account?.user.memberships.find((membership) => membership.affiliateId === affiliateId)?.role
+  if (!account) return undefined
+  return getMockMemberships(account.user).find((membership) => membership.affiliateId === affiliateId)?.role
+}
+
+/**
+ * Cambia el rol de la persona de la sesión en un afiliado, como si lo hubiera cambiado otro Admin.
+ * @param {string} affiliateId
+ * @param {'admin' | 'finance' | 'viewer'} role
+ */
+export function setMockSessionRole(affiliateId, role) {
+  const { token } = useSessionStore.getState()
+  const account = MOCK_ACCOUNTS.find(({ user }) => token === createMockToken(user.id))
+  if (account) changedRoles.set(`${account.user.id}:${affiliateId}`, role)
+}
+
+/**
+ * Persona de la sesión, sin sus afiliados, o `undefined` si no hay sesión simulada (spec 008 D14).
+ * @returns {{ id: string, name: string, email: string } | undefined}
+ */
+export function getMockSessionUser() {
+  const { token } = useSessionStore.getState()
+  const account = MOCK_ACCOUNTS.find(({ user }) => token === createMockToken(user.id))
+  if (!account) return undefined
+  const { id, name, email } = account.user
+  return { id, name, email }
 }

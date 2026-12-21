@@ -2,6 +2,12 @@ import { ApiError } from '@/lib/api-error'
 import { getMockSessionRole } from '@/mocks/accounts'
 import { findMockAffiliate } from '@/mocks/affiliates'
 import { parseExact } from '@/mocks/parse-exact'
+import {
+  buildMockPayoutAccount,
+  PAYOUT_HOLD_MS,
+  saveMockFiscalData,
+  saveMockPayoutAccount,
+} from '@/mocks/payout-accounts'
 import { SCOPES } from '@/mocks/scopes'
 import { simulateLatency } from '@/mocks/simulate-latency'
 import { addDays, addMonths, getMonthStart, getToday } from '@/utils/period'
@@ -43,7 +49,6 @@ const MINIMUM_AMOUNT = { mx: 500, ar: 50_000 }
 const ACCUMULATED_AMOUNT = { mx: 380, ar: 31_200 }
 /** El pago sale unos días después del cierre. */
 const DAYS_TO_PAY = 20
-const HOLD_MS = 24 * 60 * 60 * 1000
 
 /** Datos de Seeker para facturar, como placeholders del diseño (pendientes en el documento funcional). */
 const SEEKER_BILLING = {
@@ -57,9 +62,9 @@ const REJECTION_REASON =
   'El RFC del receptor no es el de Seeker. Emití la factura a nombre de la razón social de Datos para facturar.'
 
 /**
- * Lo que cambia mientras la pestaña está abierta: facturas subidas, cuenta nueva y pagos vistos.
- * Nunca guarda la cuenta completa: solo sus últimos 4 dígitos (FR-025).
- * @type {Map<string, { invoices: Record<string, string>, account?: object, seenPayment?: boolean }>}
+ * Lo que cambia mientras la pestaña está abierta: facturas subidas y pagos vistos. La cuenta nueva vive
+ * en `src/mocks/payout-accounts.js`, que comparte con Cuenta y equipo (spec 008 D6).
+ * @type {Map<string, { invoices: Record<string, string>, seenPayment?: boolean }>}
  */
 const mockState = new Map()
 
@@ -397,30 +402,11 @@ export async function getReceipt(affiliateId, settlementId) {
   })
 }
 
-/**
- * @param {import('@/mocks/affiliates').MockAffiliate} affiliate
- */
-function buildAccount({ affiliateId, access, behavior }) {
-  const kind = access.country === 'ar' ? 'cbu' : 'clabe'
-  const saved = getState(affiliateId).account
-  if (saved) return { kind, ...saved }
-  if (behavior.payoutDataPending) return { status: 'pending', kind, lastDigits: null, holdUntil: null }
-  if (behavior.accountOnHold) {
-    return {
-      status: 'on_hold',
-      kind,
-      lastDigits: '7310',
-      holdUntil: new Date(Date.now() + HOLD_MS * 0.8).toISOString(),
-    }
-  }
-  return { status: 'active', kind, lastDigits: '4821', holdUntil: null }
-}
-
 /** @param {string} affiliateId */
 export async function getPayoutAccount(affiliateId) {
   await simulateLatency()
   const { affiliate } = getPaymentsAffiliate(affiliateId)
-  return parseExact(payoutAccountSchema, buildAccount(affiliate))
+  return parseExact(payoutAccountSchema, buildMockPayoutAccount(affiliate))
 }
 
 /**
@@ -434,12 +420,12 @@ export async function updatePayoutAccount(affiliateId, form) {
   assertCanManage(canManage)
   const account = form.clabe ?? form.cbu
   if (!account) throw new ApiError({ code: 'VALIDATION_ERROR', status: 422 })
-  getState(affiliate.affiliateId).account = {
+  saveMockPayoutAccount(affiliate.affiliateId, {
     status: 'awaiting_confirmation',
     lastDigits: account.slice(-4),
-    holdUntil: new Date(Date.now() + HOLD_MS).toISOString(),
-  }
-  return parseExact(payoutAccountSchema, buildAccount(affiliate))
+    holdUntil: new Date(Date.now() + PAYOUT_HOLD_MS).toISOString(),
+  })
+  return parseExact(payoutAccountSchema, buildMockPayoutAccount(affiliate))
 }
 
 /**
@@ -452,11 +438,11 @@ export async function savePayoutData(affiliateId, form) {
   const { affiliate, canManage } = getPaymentsAffiliate(affiliateId)
   assertCanManage(canManage)
   const account = 'clabe' in form ? form.clabe : form.cbu
-  getState(affiliate.affiliateId).account = {
+  saveMockPayoutAccount(affiliate.affiliateId, {
     status: 'active',
     lastDigits: account.slice(-4),
     holdUntil: null,
-  }
+  })
 
   const common = {
     legalName: form.legalName,
@@ -464,6 +450,13 @@ export async function savePayoutData(affiliateId, form) {
     taxCertificateName: form.taxCertificate.name,
     status: 'in_review',
   }
+  // Cuenta y equipo los muestra después (spec 008 D6), con el RFC o CUIT enmascarado.
+  saveMockFiscalData(affiliate.affiliateId, {
+    legalName: common.legalName,
+    taxId: common.taxIdMasked,
+    taxRegime: 'cbu' in form ? form.vatCondition : form.taxRegime,
+    taxCertificateName: common.taxCertificateName,
+  })
   if ('cbu' in form) {
     return argentinaPayoutDataSummarySchema.parse({
       ...common,

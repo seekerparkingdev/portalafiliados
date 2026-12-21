@@ -11,6 +11,11 @@ export function useUpdateBankAccount(affiliateId) {
     /** @param {{ clabe: string } | { cbu: string }} form */
     mutationFn: (form) => updatePayoutAccount(affiliateId, form),
     gcTime: 0,
-    onSettled: () => queryClient.invalidateQueries({ queryKey: ['payout-account', affiliateId] }),
+    // ['company', id] es la consulta de Cuenta y equipo: se nombra sin importar esa feature (spec 008 D5).
+    onSettled: () => {
+      for (const key of ['payout-account', 'company']) {
+        queryClient.invalidateQueries({ queryKey: [key, affiliateId] })
+      }
+    },
   })
 }

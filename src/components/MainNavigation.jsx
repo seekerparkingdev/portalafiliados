@@ -8,9 +8,10 @@ const FOCUS_RING = 'focus-visible:outline-2 focus-visible:-outline-offset-2 focu
  */
 const VARIANTS = {
   header: {
-    list: 'flex items-center gap-1',
+    // Entre 768 y 1023 px entran seis secciones con menos espacio entre ellas (spec 008, plan).
+    list: 'flex items-center lg:gap-1',
     link: (isActive) =>
-      `flex min-h-11 items-center rounded-lg px-3 text-15 font-semibold whitespace-nowrap ${isActive ? 'bg-nav-active text-ink' : 'text-ink-note hover:text-ink'}`,
+      `flex min-h-11 items-center rounded-lg px-2 text-15 lg:px-3 font-semibold whitespace-nowrap ${isActive ? 'bg-nav-active text-ink' : 'text-ink-note hover:text-ink'}`,
   },
   bottom: {
     list: 'grid auto-cols-fr grid-flow-col',

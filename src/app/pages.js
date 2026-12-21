@@ -12,6 +12,7 @@ export const EventsPage = lazy(() => import('@/features/events/pages/EventsPage'
 export const LinksPage = lazy(() => import('@/features/links/pages/LinksPage'))
 export const SalesPage = lazy(() => import('@/features/sales/pages/SalesPage'))
 export const PaymentsPage = lazy(() => import('@/features/payments/pages/PaymentsPage'))
+export const AccountPage = lazy(() => import('@/features/account/pages/AccountPage'))
 export const PayoutDataPage = lazy(() => import('@/features/payments/pages/PayoutDataPage'))
 export const NotFoundPage = lazy(() => import('@/app/NotFoundPage'))
 export const SectionPlaceholderPage = lazy(() => import('@/app/SectionPlaceholderPage'))

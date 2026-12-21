@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
+import { Link } from 'react-router'
 import { ROLE_LABELS } from '@/config/roles'
 import { getInitials, getProfileName } from './profile-name'
 
@@ -9,12 +10,14 @@ const FOCUS_RING =
 const PROFILE_TONES = ['bg-avatar text-action', 'bg-avatar-alt text-avatar-alt-ink']
 
 /**
- * Menú de la cuenta: perfil actual, cambio de afiliado (si hay más de uno) y cierre de sesión.
+ * Menú de la cuenta: perfil actual, cambio de afiliado (si hay más de uno) y cierre de sesión. Con
+ * `accountLink`, un enlace debajo del perfil solo en el celular (spec 008 D13).
  * @param {{
  *   user: import('../schemas/auth.schema').User,
  *   selectedAffiliateId: string,
  *   onSelectAffiliate: (affiliateId: string) => void,
  *   onLogout: () => void,
+ *   accountLink?: { to: string, label: string },
  * }} props
  */
 export function AccountMenu({
@@ -22,6 +25,7 @@ export function AccountMenu({
   selectedAffiliateId,
   onSelectAffiliate,
   onLogout,
+  accountLink,
 }) {
   const [isOpen, setIsOpen] = useState(false)
   const containerRef = useRef(null)
@@ -103,6 +107,16 @@ export function AccountMenu({
               <p className="text-10 font-medium text-ink-muted">{ROLE_LABELS[current.role]}</p>
             </div>
           </div>
+
+          {accountLink && (
+            <Link
+              to={accountLink.to}
+              onClick={() => setIsOpen(false)}
+              className={`-my-1 flex min-h-11 items-center border-b border-line-field text-13 font-semibold text-action md:hidden ${FOCUS_RING}`}
+            >
+              {accountLink.label}
+            </Link>
+          )}
 
           {user.memberships.length > 1 && (
             <div className="flex flex-col gap-3 border-b border-line-field pb-1">
