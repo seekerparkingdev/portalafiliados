@@ -47,14 +47,14 @@ function LoadError({ onRetry, isRetrying }) {
  * muestra" del plan.
  */
 export default function SalesPage() {
-  const { affiliateId } = useOutletContext()
+  const { id: affiliateId } = useOutletContext().affiliate
   // Al cambiar de afiliado, la página se vuelve a crear y los filtros vuelven al inicio.
   return <SalesDetail key={affiliateId} />
 }
 
 function SalesDetail() {
-  const { affiliateId, country, currency, sharesLinks, canChooseOrigin: seesAllSales, commissionMode } =
-    useOutletContext()
+  const { affiliate, country, can_choose_origin: seesAllSales, commission_mode: commissionMode } = useOutletContext()
+  const { id: affiliateId, currency, shares_links: sharesLinks } = affiliate
   const canChooseOrigin = sharesLinks && seesAllSales
   const showsCommission = commissionMode !== 'none'
   const today = getToday(country)

@@ -76,7 +76,7 @@ const RECEIPT_EXTENSIONS = { 'application/pdf': 'pdf', 'image/jpeg': 'jpg', 'ima
 
 /**
  * `comprobante-<afiliado>-<período>.<pdf|jpg|png>` (plan A21).
- * @param {{ affiliateId: string, period: import('../schemas/payments.schema').Period, type: string }} input
+ * @param {{ affiliateId: number, period: import('../schemas/payments.schema').Period, type: string }} input
  */
 export function getReceiptFileName({ affiliateId, period, type }) {
   const periodPart =

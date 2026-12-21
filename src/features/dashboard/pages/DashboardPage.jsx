@@ -83,8 +83,9 @@ const toEventRows = (events, { country, currency }) =>
 /** Mi panel (4.2 y 4.6). La configuración del afiliado llega por el contexto de la ruta. */
 export default function DashboardPage() {
   const access = useOutletContext()
-  const { affiliateId, affiliateName, country, currency, sharesLinks, canChooseOrigin } = access
-  const { isPaused, commissionMode } = access
+  const { country, can_choose_origin: canChooseOrigin, commission_mode: commissionMode } = access
+  const { id: affiliateId, name: affiliateName, currency, shares_links: sharesLinks, paused: isPaused } =
+    access.affiliate
 
   // Fijos desde que se abre el panel: el resumen (saludo, link y pagos) no depende de los filtros.
   const [initialFilters] = useState(() => getInitialFilters(country, canChooseOrigin))

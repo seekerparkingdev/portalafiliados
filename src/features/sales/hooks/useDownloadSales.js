@@ -5,7 +5,7 @@ import { getSalesExport } from '../api/sales.api'
 /**
  * Descarga el CSV de todas las reservas de los filtros, armado por el servidor, y lo guarda como
  * `ventas-<afiliado>-<desde>-<hasta>.csv` (D8, FR-020).
- * @param {string} affiliateId
+ * @param {number} affiliateId
  */
 export function useDownloadSales(affiliateId) {
   return useMutation({

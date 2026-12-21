@@ -3,7 +3,7 @@ import { useTeamMutation } from './useTeamMutation'
 
 /**
  * Invita a una persona al equipo (FR-015, FR-016).
- * @param {string} affiliateId
+ * @param {number} affiliateId
  */
 export function useInviteMember(affiliateId) {
   return useTeamMutation(

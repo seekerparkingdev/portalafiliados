@@ -42,13 +42,14 @@ function LoadError({ onRetry, isRetrying }) {
  * del plan.
  */
 export default function EventsPage() {
-  const { affiliateId } = useOutletContext()
+  const { id: affiliateId } = useOutletContext().affiliate
   // Al cambiar de afiliado, la página se vuelve a crear y los filtros vuelven al inicio (E23).
   return <EventsSummary key={affiliateId} />
 }
 
 function EventsSummary() {
-  const { affiliateId, country, currency, sections } = useOutletContext()
+  const { affiliate, country, sections } = useOutletContext()
+  const { id: affiliateId, currency } = affiliate
   const [filters, setFilters] = useState(INITIAL_FILTERS)
   const events = useAffiliateEvents(affiliateId, {
     status: filters.status,
@@ -136,14 +137,14 @@ function EventsSummary() {
                   totals={data.totals}
                   country={country}
                   currency={currency}
-                  canOpenSales={sections.sales}
+                  canOpenSales={sections.reservation_detail}
                 />
                 <EventCards
                   events={data.events}
                   totals={data.totals}
                   country={country}
                   currency={currency}
-                  canOpenSales={sections.sales}
+                  canOpenSales={sections.reservation_detail}
                 />
                 <p className="text-xs leading-snug text-ink-muted">
                   Solo aparecen eventos de tu alcance.{' '}
@@ -151,7 +152,7 @@ function EventsSummary() {
                     ? 'Los montos incluyen service charge y no incluyen extras ni seguros.'
                     : 'Los montos no incluyen service charge, extras ni seguros.'}
                   {/* Sin «Detalle por reserva» los eventos no enlazan a Ventas (spec 006 FR-002, A9). */}
-                  {sections.sales && ' Clic en un evento → Ventas filtradas por ese evento.'}
+                  {sections.reservation_detail && ' Clic en un evento → Ventas filtradas por ese evento.'}
                 </p>
               </div>
             )}

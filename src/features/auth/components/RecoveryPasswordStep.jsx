@@ -9,7 +9,7 @@ import { AuthCard } from './AuthCard'
 import { PasswordRequirements } from './PasswordRequirements'
 
 /**
- * Crea la contraseña nueva.
+ * Crea la contraseña nueva (FR-034). No avisa del cierre de otras sesiones: el backend no las cierra.
  * @param {{
  *   headingRef: import('react').Ref<HTMLHeadingElement>,
  *   email: string,
@@ -34,7 +34,7 @@ export function RecoveryPasswordStep({
     formState: { errors, isValid, touchedFields },
   } = useForm({
     resolver: zodResolver(recoveryPasswordSchema),
-    defaultValues: { password: '', passwordConfirmation: '' },
+    defaultValues: { password: '', password_confirmation: '' },
     // Avisa al salir del campo y, desde entonces, al escribir.
     mode: 'onTouched',
   })
@@ -53,7 +53,7 @@ export function RecoveryPasswordStep({
             aria-describedby={requirementsId}
             {...register('password', {
               // La repetición depende de este campo: se vuelve a comprobar si ya se completó.
-              onChange: () => touchedFields.passwordConfirmation && trigger('passwordConfirmation'),
+              onChange: () => touchedFields.password_confirmation && trigger('password_confirmation'),
             })}
           />
           <PasswordRequirements id={requirementsId} password={password} />
@@ -61,23 +61,19 @@ export function RecoveryPasswordStep({
         <PasswordField
           label="Repetir contraseña"
           autoComplete="new-password"
-          error={errors.passwordConfirmation?.message}
-          {...register('passwordConfirmation')}
+          error={errors.password_confirmation?.message}
+          {...register('password_confirmation')}
         />
         <Button
           type="submit"
           isDisabled={!isValid}
           isLoading={isSubmitting}
           loadingLabel="Guardando…"
-          className={errors.passwordConfirmation ? '' : 'mt-4'}
+          className={errors.password_confirmation ? '' : 'mt-4'}
         >
           Guardar contraseña
         </Button>
       </form>
-      <p className="mt-4 text-xs leading-normal text-ink-muted">
-        Es la contraseña de tu cuenta de Seeker. Al guardarla se cierran las sesiones abiertas en
-        otros dispositivos.
-      </p>
     </AuthCard>
   )
 }

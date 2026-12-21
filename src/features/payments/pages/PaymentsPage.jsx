@@ -48,13 +48,14 @@ function LoadError({ title, onRetry, isRetrying }) {
  * tabla "Qué se muestra" del plan.
  */
 export default function PaymentsPage() {
-  const { affiliateId } = useOutletContext()
+  const { id: affiliateId } = useOutletContext().affiliate
   // Al cambiar de afiliado, la página se vuelve a crear: nada del anterior queda a la vista.
   return <Payments key={affiliateId} />
 }
 
 function Payments() {
-  const { affiliateId, country, currency } = useOutletContext()
+  const { affiliate, country } = useOutletContext()
+  const { id: affiliateId, currency } = affiliate
   const money = { country, currency }
   const location = useLocation()
   const navigate = useNavigate()

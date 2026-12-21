@@ -3,7 +3,7 @@ import { useTeamMutation } from './useTeamMutation'
 
 /**
  * Cambia el rol de una persona activa (FR-018, FR-020).
- * @param {string} affiliateId
+ * @param {number} affiliateId
  */
 export function useChangeMemberRole(affiliateId) {
   return useTeamMutation(

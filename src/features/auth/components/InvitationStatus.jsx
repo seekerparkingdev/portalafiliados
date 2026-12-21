@@ -26,10 +26,11 @@ const MESSAGES = {
  *   onRenew: () => void,
  *   isRenewing: boolean,
  *   isRenewed: boolean,
+ *   isRenewalBlocked?: boolean,
  *   renewalErrorMessage?: string,
- * }} props
+ * }} props `isRenewalBlocked`: ya se pidió hace poco y hay que esperar (FR-021).
  */
-export function InvitationStatus({ status, onRenew, isRenewing, isRenewed, renewalErrorMessage }) {
+export function InvitationStatus({ status, onRenew, isRenewing, isRenewed, isRenewalBlocked = false, renewalErrorMessage }) {
   const { title, description } = MESSAGES[status]
 
   if (status !== 'expired') {
@@ -48,7 +49,7 @@ export function InvitationStatus({ status, onRenew, isRenewing, isRenewed, renew
       {isRenewed ? (
         <RenewalConfirmation />
       ) : (
-        <Button onClick={onRenew} isLoading={isRenewing} loadingLabel="Pidiendo…">
+        <Button onClick={onRenew} isLoading={isRenewing} isDisabled={isRenewalBlocked} loadingLabel="Pidiendo…">
           Pedir nueva invitación
         </Button>
       )}

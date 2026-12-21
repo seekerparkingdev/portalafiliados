@@ -2,13 +2,13 @@ import { useEffect } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { getAffiliateLinks } from '../api/links.api'
 
-/** @param {string} affiliateId */
+/** @param {number} affiliateId */
 export const getAffiliateLinksKey = (affiliateId) => ['affiliate-links', affiliateId]
 
 /**
  * Links del afiliado (FR-004). Si la sección se apagó con la sesión abierta, vuelve a consultar la
  * configuración del afiliado: `AffiliateAccessGate` ve la sección apagada y lleva a `/panel` (FR-001).
- * @param {string} affiliateId
+ * @param {number} affiliateId
  */
 export function useAffiliateLinks(affiliateId) {
   const queryClient = useQueryClient()

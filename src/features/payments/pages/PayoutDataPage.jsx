@@ -9,6 +9,7 @@ import { PAYOUT_DATA_DEFAULTS, payoutCountry } from '@/config/payout-country'
 import { usePayoutAccount } from '../hooks/usePayoutAccount'
 import { useSavePayoutData } from '../hooks/useSavePayoutData'
 import { useSettlements } from '../hooks/useSettlements'
+import { payoutDataFormSchema } from '../schemas/payments.schema'
 
 /** Desde Cuenta y equipo se vuelve ahí; desde cualquier otro lado, a Pagos (spec 008 D5). */
 const RETURN_PATHS = new Set(['/cuenta'])
@@ -27,7 +28,7 @@ const getErrorMessage = (code) =>
  * (A14, FR-024). Solo Admin y Finanzas, y solo con los datos pendientes; si no, vuelve a donde vino.
  */
 export default function PayoutDataPage() {
-  const { affiliateId } = useOutletContext()
+  const { id: affiliateId } = useOutletContext().affiliate
   const returnPath = getReturnPath(useLocation().state?.returnTo)
   const settlements = useSettlements(affiliateId, 1)
   const account = usePayoutAccount(affiliateId)
@@ -38,10 +39,13 @@ export default function PayoutDataPage() {
   return <PayoutDataForm affiliateId={affiliateId} returnPath={returnPath} />
 }
 
-/** @param {{ affiliateId: string, returnPath: string }} props */
+/** @param {{ affiliateId: number, returnPath: string }} props */
 function PayoutDataForm({ affiliateId, returnPath }) {
   const navigate = useNavigate()
-  const form = useForm({ resolver: zodResolver(payoutCountry.schema), defaultValues: PAYOUT_DATA_DEFAULTS })
+  const form = useForm({
+    resolver: zodResolver(payoutDataFormSchema),
+    defaultValues: { legal_name: '', tax_id: '', ...PAYOUT_DATA_DEFAULTS },
+  })
   const save = useSavePayoutData(affiliateId)
 
   const submit = form.handleSubmit((values) =>
@@ -61,7 +65,7 @@ function PayoutDataForm({ affiliateId, returnPath }) {
         onSubmit={submit}
         className="flex max-w-2xl flex-col gap-4 rounded-card border border-line bg-white p-5 md:p-6"
       >
-        <PayoutDataFields form={form} />
+        <PayoutDataFields form={form} withCompanyFields />
         {save.isError && <Alert>{getErrorMessage(save.error?.code)}</Alert>}
         <div className="flex flex-col gap-2.5 pt-2 sm:flex-row">
           <Button type="submit" size="lg" className="sm:flex-1" isLoading={save.isPending} loadingLabel="Guardando…">

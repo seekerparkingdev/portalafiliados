@@ -13,13 +13,14 @@ import { useTeam } from '../hooks/useTeam'
  * dónde: tablas "Qué se muestra" y "Ubicación" del plan.
  */
 export default function AccountPage() {
-  const { affiliateId } = useOutletContext()
+  const { id: affiliateId } = useOutletContext().affiliate
   // Al cambiar de afiliado, la página se vuelve a crear: nada del anterior queda a la vista.
   return <Account key={affiliateId} />
 }
 
 function Account() {
-  const { affiliateId, affiliateName, country, sections, role } = useOutletContext()
+  const { affiliate, country, sections, role } = useOutletContext()
+  const { id: affiliateId, name: affiliateName } = affiliate
   const location = useLocation()
   const navigate = useNavigate()
   // "Guardamos tus datos" se muestra una sola vez: se toma al entrar y se borra del historial, para que no

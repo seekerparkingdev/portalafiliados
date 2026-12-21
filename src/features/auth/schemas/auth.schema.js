@@ -10,19 +10,33 @@ export const loginFormSchema = z.object({
   remember: z.boolean(),
 })
 
-/** Roles: Admin, Finanzas y Lectura. */
-export const membershipSchema = z.object({
-  affiliateId: z.string(),
-  affiliateName: z.string(),
-  role: z.enum(['admin', 'finance', 'viewer']),
+/** Roles del backend: Admin, Finanzas y Lectura. */
+export const roleSchema = z.enum(['admin', 'finance', 'read'])
+
+/** Respuesta de `POST login`, sin el envoltorio `{ status, data, codigo }`. */
+export const loginResponseSchema = z.object({
+  message: z.string(),
+  token: z.string().min(1),
 })
 
-export const userSchema = z.object({
-  id: z.string(),
-  name: z.string(),
+/** Persona de la sesión, igual en la lista de afiliados y en `me`. */
+export const sessionUserSchema = z.object({
+  id: z.number().int(),
+  first_name: z.string().nullable(),
+  last_name: z.string().nullable(),
   email: z.email(),
-  memberships: z.array(membershipSchema),
 })
+
+/** Lista de `GET portal-afiliados/afiliados`. */
+export const affiliateListSchema = z.array(
+  z.object({
+    id: z.number().int(),
+    name: z.string().min(1),
+    role: roleSchema,
+    paused: z.boolean(),
+    user: sessionUserSchema,
+  }),
+)
 
 /**
  * @typedef {Object} LoginForm
@@ -31,17 +45,22 @@ export const userSchema = z.object({
  * @property {boolean} remember
  */
 
+/** @typedef {'admin' | 'finance' | 'read'} Role */
+
 /**
- * @typedef {Object} Membership
- * @property {string} affiliateId
- * @property {string} affiliateName
- * @property {'admin' | 'finance' | 'viewer'} role
+ * @typedef {Object} SessionUser
+ * @property {number} id
+ * @property {string | null} first_name
+ * @property {string | null} last_name
+ * @property {string} email
  */
 
 /**
- * @typedef {Object} User
- * @property {string} id
+ * Afiliado al que pertenece la persona, con su rol en él.
+ * @typedef {Object} AffiliateListItem
+ * @property {number} id
  * @property {string} name
- * @property {string} email
- * @property {Membership[]} memberships
+ * @property {Role} role
+ * @property {boolean} paused
+ * @property {SessionUser} user
  */

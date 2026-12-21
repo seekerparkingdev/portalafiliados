@@ -3,8 +3,8 @@ import { renewInvitation } from '../api/invitations.api'
 
 /**
  * Pide una invitación nueva, que llega por email.
- * @param {string} token
+ * @param {{ token: string, email: string }} link
  */
-export function useRenewInvitation(token) {
-  return useMutation({ mutationFn: () => renewInvitation(token) })
+export function useRenewInvitation({ token, email }) {
+  return useMutation({ mutationFn: () => renewInvitation({ token, email }) })
 }

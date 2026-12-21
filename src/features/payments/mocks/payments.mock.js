@@ -1,3 +1,4 @@
+import { env } from '@/config/env'
 import { ApiError } from '@/lib/api-error'
 import { getMockSessionRole } from '@/mocks/accounts'
 import { findMockAffiliate } from '@/mocks/affiliates'
@@ -68,7 +69,7 @@ const REJECTION_REASON =
  */
 const mockState = new Map()
 
-/** @param {string} affiliateId */
+/** @param {number} affiliateId */
 function getState(affiliateId) {
   if (!mockState.has(affiliateId)) mockState.set(affiliateId, { invoices: {} })
   return mockState.get(affiliateId)
@@ -86,7 +87,7 @@ function getNoise(text) {
 
 /**
  * Sin «Comisión y pagos» no se entrega nada (FR-001); además, el permiso y las fallas simuladas.
- * @param {string} affiliateId
+ * @param {number} affiliateId
  */
 function getPaymentsAffiliate(affiliateId) {
   const affiliate = findMockAffiliate(affiliateId)
@@ -99,7 +100,7 @@ function getPaymentsAffiliate(affiliateId) {
     throw new ApiError({ code: 'NETWORK_ERROR' })
   }
   // Admin y Finanzas; Lectura solo ve (FR-003).
-  return { affiliate, canManage: role !== 'viewer' }
+  return { affiliate, canManage: role !== 'read' }
 }
 
 /** @param {boolean} canManage */
@@ -305,7 +306,7 @@ const hasUnseenPayment = (affiliate) =>
   affiliate.behavior.settlement === 'paid' && !getState(affiliate.affiliateId).seenPayment
 
 /**
- * @param {string} affiliateId
+ * @param {number} affiliateId
  * @param {number} page
  */
 export async function getSettlements(affiliateId, page) {
@@ -338,7 +339,7 @@ export async function getSettlements(affiliateId, page) {
 }
 
 /**
- * @param {string} affiliateId
+ * @param {number} affiliateId
  * @param {string} settlementId
  */
 export async function getSettlement(affiliateId, settlementId) {
@@ -351,7 +352,7 @@ export async function getSettlement(affiliateId, settlementId) {
 
 /**
  * Valida la factura como lo haría el servidor (FR-016) y la deja en revisión. No guarda los archivos.
- * @param {string} affiliateId
+ * @param {number} affiliateId
  * @param {string} settlementId
  * @param {import('../schemas/payments.schema').InvoiceForm} form
  */
@@ -388,7 +389,7 @@ export async function uploadInvoice(affiliateId, settlementId, form) {
 
 /**
  * Comprobante de pago simulado: un PDF mínimo.
- * @param {string} affiliateId
+ * @param {number} affiliateId
  * @param {string} settlementId
  */
 export async function getReceipt(affiliateId, settlementId) {
@@ -402,7 +403,7 @@ export async function getReceipt(affiliateId, settlementId) {
   })
 }
 
-/** @param {string} affiliateId */
+/** @param {number} affiliateId */
 export async function getPayoutAccount(affiliateId) {
   await simulateLatency()
   const { affiliate } = getPaymentsAffiliate(affiliateId)
@@ -411,7 +412,7 @@ export async function getPayoutAccount(affiliateId) {
 
 /**
  * Cambia la cuenta: queda esperando la confirmación por email y los pagos, 24 h en espera (FR-022).
- * @param {string} affiliateId
+ * @param {number} affiliateId
  * @param {{ clabe?: string, cbu?: string }} form
  */
 export async function updatePayoutAccount(affiliateId, form) {
@@ -430,14 +431,14 @@ export async function updatePayoutAccount(affiliateId, form) {
 
 /**
  * Completa los datos para cobrar pendientes y devuelve el resumen enmascarado (spec 001).
- * @param {string} affiliateId
- * @param {import('@/utils/payout-data.schema').AnyPayoutDataForm} form
+ * @param {number} affiliateId
+ * @param {import('../schemas/payments.schema').PayoutDataForm} form Con los nombres del backend.
  */
 export async function savePayoutData(affiliateId, form) {
   await simulateLatency()
   const { affiliate, canManage } = getPaymentsAffiliate(affiliateId)
   assertCanManage(canManage)
-  const account = 'clabe' in form ? form.clabe : form.cbu
+  const account = form.bank_account
   saveMockPayoutAccount(affiliate.affiliateId, {
     status: 'active',
     lastDigits: account.slice(-4),
@@ -445,22 +446,22 @@ export async function savePayoutData(affiliateId, form) {
   })
 
   const common = {
-    legalName: form.legalName,
-    taxIdMasked: `${form.taxId.slice(0, 3)}${'•'.repeat(Math.max(0, form.taxId.length - 4))}${form.taxId.slice(-1)}`,
-    taxCertificateName: form.taxCertificate.name,
+    legalName: form.legal_name,
+    taxIdMasked: `${form.tax_id.slice(0, 3)}${'•'.repeat(Math.max(0, form.tax_id.length - 4))}${form.tax_id.slice(-1)}`,
+    taxCertificateName: form.tax_certificate.name,
     status: 'in_review',
   }
   // Cuenta y equipo los muestra después (spec 008 D6), con el RFC o CUIT enmascarado.
   saveMockFiscalData(affiliate.affiliateId, {
     legalName: common.legalName,
     taxId: common.taxIdMasked,
-    taxRegime: 'cbu' in form ? form.vatCondition : form.taxRegime,
+    taxRegime: form.tax_condition,
     taxCertificateName: common.taxCertificateName,
   })
-  if ('cbu' in form) {
+  if (env.country === 'ar') {
     return argentinaPayoutDataSummarySchema.parse({
       ...common,
-      vatCondition: form.vatCondition,
+      vatCondition: form.tax_condition,
       cbuMasked: `•••• •••• •••• •••• ••${account.slice(-4)}`,
     })
   }
@@ -472,7 +473,7 @@ export async function savePayoutData(affiliateId, form) {
 
 /**
  * Punto de "Pagos": factura por subir, rechazada o pago no visto; nunca para Lectura (FR-033).
- * @param {string} affiliateId
+ * @param {number} affiliateId
  */
 export async function getPaymentsAttention(affiliateId) {
   await simulateLatency()
@@ -485,7 +486,7 @@ export async function getPaymentsAttention(affiliateId) {
   })
 }
 
-/** @param {string} affiliateId */
+/** @param {number} affiliateId */
 export async function markPaymentsSeen(affiliateId) {
   await simulateLatency()
   getPaymentsAffiliate(affiliateId)

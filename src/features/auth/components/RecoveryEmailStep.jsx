@@ -9,7 +9,7 @@ import { AuthCard } from './AuthCard'
 import { TextAction } from './TextAction'
 
 /**
- * Pide el email al que se envía el código.
+ * Pide el email al que se envía el link (FR-029).
  * @param {{
  *   headingRef: import('react').Ref<HTMLHeadingElement>,
  *   defaultEmail: string,
@@ -38,7 +38,7 @@ export function RecoveryEmailStep({
     <AuthCard
       headingRef={headingRef}
       title="¿Olvidaste tu contraseña?"
-      description="Escribí el email de tu cuenta y te enviaremos un código de 6 dígitos para crear una contraseña nueva."
+      description="Escribí el email de tu cuenta y te enviaremos un link para crear una contraseña nueva."
     >
       <form noValidate onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
         {errorMessage && <Alert>{errorMessage}</Alert>}
@@ -56,7 +56,7 @@ export function RecoveryEmailStep({
           loadingLabel="Enviando…"
           className={errors.email ? '' : 'mt-4'}
         >
-          Enviarme el código
+          Enviarme el link
         </Button>
       </form>
       <TextAction as={Link} to="/ingresar">

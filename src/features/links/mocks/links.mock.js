@@ -33,7 +33,7 @@ const LINK_SETTINGS = {
 const QR_FAILS_ID = 'nuevo'
 const STORY_FAILS_ID = 'expo'
 
-/** @param {string} affiliateId */
+/** @param {number} affiliateId */
 function getAffiliate(affiliateId) {
   const affiliate = findMockAffiliate(affiliateId)
   if (!affiliate) throw new ApiError({ code: 'AFFILIATE_FORBIDDEN', status: 403 })
@@ -99,7 +99,7 @@ function getShareMessage({ kind, name, venueName, url, discountText }) {
  * Todos los links del afiliado, ordenados como FR-008.
  * @param {import('@/mocks/affiliates').MockAffiliate} affiliate
  */
-function buildLinks({ affiliateId, affiliateName, access, behavior }) {
+function buildLinks({ key, affiliateName, access, behavior }) {
   if (behavior.noLinks) return []
 
   const today = getToday(access.country)
@@ -127,7 +127,7 @@ function buildLinks({ affiliateId, affiliateName, access, behavior }) {
       expiresAt: linkExpiresAt,
       status,
       attribution: settings.tracking ? 'tracking' : 'commission',
-      ...getTotals(`${affiliateId}-${id}`, { weight, neverSold: behavior.neverSold }),
+      ...getTotals(`${key}-${id}`, { weight, neverSold: behavior.neverSold }),
       shareMessage: getShareMessage({ kind, name, venueName, url, discountText }),
     }
   }
@@ -136,13 +136,13 @@ function buildLinks({ affiliateId, affiliateName, access, behavior }) {
     id: 'main',
     kind: 'main',
     name: affiliateName,
-    url: getMainLinkUrl(affiliateId),
+    url: getMainLinkUrl(key),
     weight: 1.5,
   })
   const venueLinks = scope.venues
     .filter(({ hasLink = true }) => hasLink)
     .map(({ id, name, weight }) =>
-      toLink({ id, kind: 'venue', name, url: getScopeLinkUrl(affiliateId, id), weight }),
+      toLink({ id, kind: 'venue', name, url: getScopeLinkUrl(key, id), weight }),
     )
   const eventLinks = scope.events
     .filter(({ hasLink = true }) => hasLink)
@@ -156,7 +156,7 @@ function buildLinks({ affiliateId, affiliateName, access, behavior }) {
         venueName: venueNames[venueId],
         dateFrom,
         dateTo,
-        url: getScopeLinkUrl(affiliateId, id),
+        url: getScopeLinkUrl(key, id),
         weight,
         // El link de un evento vence cuando termina.
         expiresAt: dateTo,
@@ -171,7 +171,7 @@ function buildLinks({ affiliateId, affiliateName, access, behavior }) {
 }
 
 /**
- * @param {string} affiliateId
+ * @param {number} affiliateId
  * @returns {Promise<import('../schemas/links.schema').AffiliateLinks>}
  */
 export async function getAffiliateLinks(affiliateId) {
@@ -188,7 +188,7 @@ export async function getAffiliateLinks(affiliateId) {
 /**
  * QR o historia de un link.
  * @param {{
- *   affiliateId: string,
+ *   affiliateId: number,
  *   linkId: string,
  *   file: import('../schemas/links.schema').LinkFile,
  * }} request

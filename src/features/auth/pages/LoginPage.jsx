@@ -27,7 +27,7 @@ export default function LoginPage() {
           onSubmit={(form) => login.mutate(form)}
           isSubmitting={login.isPending}
           onDismissError={login.reset}
-          errorCode={login.error?.code ?? (login.isError ? 'UNKNOWN_ERROR' : undefined)}
+          error={login.error}
         />
       </AuthCard>
     </CenteredLayout>

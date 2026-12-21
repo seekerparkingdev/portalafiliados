@@ -1,5 +1,6 @@
 import { z } from 'zod'
-import { cbuSchema, clabeSchema } from '@/utils/payout-data.schema'
+import { payoutCountry } from '@/config/payout-country'
+import { cbuSchema, clabeSchema, legalNameSchema } from '@/utils/payout-data.schema'
 
 // Contrato: specs/007-affiliate-payments/data-model.md. Zod descarta los campos que no están aquí; en los
 // mocks, `parseExact` los rechaza. Nunca llegan porcentajes, bases ni forma de cálculo de la comisión
@@ -143,6 +144,15 @@ export const clabeFormSchema = z.object({ clabe: clabeSchema })
 export const cbuFormSchema = z.object({ cbu: cbuSchema })
 
 /**
+ * "Completar datos para cobrar": los campos de la activación (nombres del backend) más la razón social y el
+ * RFC o CUIT, del país de la publicación.
+ */
+export const payoutDataFormSchema = payoutCountry.schema.extend({
+  legal_name: legalNameSchema,
+  tax_id: payoutCountry.taxIdSchema,
+})
+
+/**
  * @typedef {'awaiting_invoice' | 'in_review' | 'rejected' | 'ready' | 'paid' | 'accumulated'} SettlementStatus
  */
 
@@ -214,3 +224,7 @@ export const cbuFormSchema = z.object({ cbu: cbuSchema })
  */
 
 /** @typedef {{ pdf: File, xml?: File }} InvoiceForm */
+
+/**
+ * @typedef {import('@/utils/payout-data.schema').PayoutFieldsForm & { legal_name: string, tax_id: string }} PayoutDataForm
+ */

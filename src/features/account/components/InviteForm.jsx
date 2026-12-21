@@ -14,7 +14,7 @@ const SEND_ERROR = 'No pudimos enviar la invitación. Revisá tu conexión y pro
 /**
  * "Invitar usuario" en la misma tarjeta del equipo: nombre, email y rol (A6, FR-015, FR-016).
  * @param {{
- *   affiliateId: string,
+ *   affiliateId: number,
  *   onInvited: (member: import('../schemas/account.schema').TeamMember) => void,
  *   onCancel: () => void,
  *   onPermissionLost: () => void,

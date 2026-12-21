@@ -1,18 +1,20 @@
-import { apiClient } from '@/lib/api-client'
+import { apiClient, unwrap } from '@/lib/api-client'
+import { affiliateListSchema, loginResponseSchema } from '../schemas/auth.schema'
 
-// Contrato propuesto: specs/001-portal-access/contracts/api.md
+// Contrato del backend: specs/001-portal-access/contracts/api.md
 
 /**
  * @param {{ email: string, password: string }} credentials
- * @returns {Promise<{ token: string }>}
+ * @returns {Promise<string>} Token de la sesión.
  */
 export async function login(credentials) {
   if (import.meta.env.VITE_USE_MOCKS === 'true') {
     const mock = await import('../mocks/auth.mock')
-    return mock.login(credentials)
+    return loginResponseSchema.parse((await mock.login(credentials)).data).token
   }
-  const { data } = await apiClient.post('/auth/login', credentials)
-  return data
+  // El login responde sin envoltorio: { message, token }.
+  const { data } = await apiClient.post('/login', credentials)
+  return loginResponseSchema.parse(data).token
 }
 
 /**
@@ -24,15 +26,14 @@ export async function logout(token) {
     const mock = await import('../mocks/auth.mock')
     return mock.logout()
   }
-  await apiClient.post('/auth/logout', null, { headers: { Authorization: `Bearer ${token}` } })
+  await apiClient.get('/destroyToken', { headers: { Authorization: `Bearer ${token}` } })
 }
 
-/** @returns {Promise<import('../schemas/auth.schema').User>} */
-export async function getMe() {
+/** @returns {Promise<import('../schemas/auth.schema').AffiliateListItem[]>} */
+export async function getAffiliates() {
   if (import.meta.env.VITE_USE_MOCKS === 'true') {
     const mock = await import('../mocks/auth.mock')
-    return mock.getMe()
+    return affiliateListSchema.parse(unwrap(await mock.getAffiliates()))
   }
-  const { data } = await apiClient.get('/auth/me')
-  return data
+  return affiliateListSchema.parse(unwrap(await apiClient.get('/portal-afiliados/afiliados')))
 }

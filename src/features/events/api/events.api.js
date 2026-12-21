@@ -5,7 +5,7 @@ import { eventsSummarySchema } from '../schemas/events.schema'
 
 /**
  * Eventos y totales del afiliado para el estado y el venue elegidos (D4).
- * @param {string} affiliateId
+ * @param {number} affiliateId
  * @param {import('../schemas/events.schema').EventsQuery} query
  * @returns {Promise<import('../schemas/events.schema').EventsSummary>}
  */

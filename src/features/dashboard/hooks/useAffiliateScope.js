@@ -3,7 +3,7 @@ import { getAffiliateScope } from '../api/dashboard.api'
 
 /**
  * Venues y eventos del alcance del afiliado, para los filtros (FR-008).
- * @param {string} affiliateId
+ * @param {number} affiliateId
  */
 export function useAffiliateScope(affiliateId) {
   return useQuery({

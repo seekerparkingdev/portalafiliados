@@ -4,7 +4,7 @@ import { useSectionDisabled } from './useSectionDisabled'
 
 /**
  * Una liquidación elegida en el historial o con `?liquidacion=` (D1, D3). Sin id no pide nada.
- * @param {string} affiliateId
+ * @param {number} affiliateId
  * @param {string | null} settlementId
  */
 export function useSettlement(affiliateId, settlementId) {

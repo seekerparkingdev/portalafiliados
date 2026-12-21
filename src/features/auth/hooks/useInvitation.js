@@ -6,12 +6,12 @@ const INVITATION_KEY = 'invitation'
 /**
  * Datos del enlace. No se vuelven a pedir durante la activación, porque el enlace queda usado al
  * terminar el paso 1, y no se conservan al salir.
- * @param {string} token
+ * @param {{ token: string, email: string }} link
  */
-export function useInvitation(token) {
+export function useInvitation({ token, email }) {
   return useQuery({
-    queryKey: [INVITATION_KEY, token],
-    queryFn: () => getInvitation(token),
+    queryKey: [INVITATION_KEY, token, email],
+    queryFn: () => getInvitation({ token, email }),
     staleTime: Infinity,
     gcTime: 0,
   })

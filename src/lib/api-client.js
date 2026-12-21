@@ -6,6 +6,14 @@ import { useSessionStore } from '@/lib/session-store'
 /** Única instancia de Axios del proyecto. */
 export const apiClient = axios.create({ baseURL: env.apiUrl })
 
+/**
+ * Devuelve `data` de una respuesta del backend (`{ status, data, codigo }`), venga de la API o de un mock.
+ * @template T
+ * @param {{ data: { data: T } }} response
+ * @returns {T}
+ */
+export const unwrap = (response) => response.data.data
+
 apiClient.interceptors.request.use((config) => {
   // La vista compartida es pública: con skipSession nunca viaja la sesión del portal.
   if (config.skipSession) return config

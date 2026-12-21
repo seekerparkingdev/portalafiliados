@@ -13,14 +13,12 @@ const SELECTOR_PATH = '/elegir-afiliado'
 
 /**
  * Afiliado que corresponde usar: el elegido, si la persona todavía pertenece a él, o el único que tiene.
- * @param {import('@/features/auth/schemas/auth.schema').Membership[]} memberships
- * @param {string | null} selectedAffiliateId
+ * @param {import('@/features/auth/schemas/auth.schema').AffiliateListItem[]} affiliates
+ * @param {number | null} selectedAffiliateId
  */
-function resolveAffiliateId(memberships, selectedAffiliateId) {
-  if (memberships.some(({ affiliateId }) => affiliateId === selectedAffiliateId)) {
-    return selectedAffiliateId
-  }
-  return memberships.length === 1 ? memberships[0].affiliateId : null
+function resolveAffiliateId(affiliates, selectedAffiliateId) {
+  if (affiliates.some(({ id }) => id === selectedAffiliateId)) return selectedAffiliateId
+  return affiliates.length === 1 ? affiliates[0].id : null
 }
 
 /** Protege las secciones privadas. Reglas en specs/001-portal-access/contracts/routes.md. */
@@ -33,7 +31,7 @@ export function ProtectedRoute() {
   useAffiliateAccess()
   const isOnSelector = Boolean(useMatch(SELECTOR_PATH))
 
-  const affiliateId = resolveAffiliateId(me.data?.memberships ?? [], selectedAffiliateId)
+  const affiliateId = resolveAffiliateId(me.data ?? [], selectedAffiliateId)
   const mustUpdateAffiliate =
     hasSession && Boolean(me.data) && affiliateId !== selectedAffiliateId
 

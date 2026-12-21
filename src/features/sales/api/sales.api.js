@@ -4,7 +4,7 @@ import { salesPageSchema, salesScopeSchema } from '../schemas/sales.schema'
 // Contrato propuesto: specs/006-affiliate-sales/contracts/api.md. El servidor filtra, ordena, pagina y
 // calcula los totales (D5).
 
-/** @param {string} affiliateId */
+/** @param {number} affiliateId */
 const affiliateUrl = (affiliateId) => `/affiliates/${encodeURIComponent(affiliateId)}`
 
 /**
@@ -24,7 +24,7 @@ function toParams({ dateFrom, dateTo, venueId, eventId, origin, status }) {
 
 /**
  * Una página de reservas con los totales de los filtros (D4).
- * @param {string} affiliateId
+ * @param {number} affiliateId
  * @param {import('../schemas/sales.schema').SalesQuery} query
  * @returns {Promise<import('../schemas/sales.schema').SalesPage>}
  */
@@ -41,7 +41,7 @@ export async function getAffiliateSales(affiliateId, query) {
 
 /**
  * Venues y eventos del alcance, para los filtros. Misma operación que Mi panel (D6).
- * @param {string} affiliateId
+ * @param {number} affiliateId
  * @returns {Promise<import('../schemas/sales.schema').SalesScope>}
  */
 export async function getSalesScope(affiliateId) {
@@ -55,7 +55,7 @@ export async function getSalesScope(affiliateId) {
 
 /**
  * CSV con todas las reservas de los filtros, armado por el servidor (D8).
- * @param {string} affiliateId
+ * @param {number} affiliateId
  * @param {Omit<import('../schemas/sales.schema').SalesQuery, 'page'>} filters
  * @returns {Promise<Blob>}
  */

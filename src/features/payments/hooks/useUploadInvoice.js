@@ -6,7 +6,7 @@ const REFRESH_CODES = new Set(['INVOICE_LOCKED', 'FORBIDDEN_ROLE'])
 
 /**
  * Sube o reemplaza la factura de una liquidación (D5, D6, FR-016).
- * @param {string} affiliateId
+ * @param {number} affiliateId
  * @param {string} settlementId
  */
 export function useUploadInvoice(affiliateId, settlementId) {

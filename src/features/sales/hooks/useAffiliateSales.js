@@ -7,7 +7,7 @@ import { getAffiliateSales } from '../api/sales.api'
  * conservan los anteriores, como Eventos. Si Seeker apagó «Detalle por reserva» con la sesión abierta,
  * vuelve a consultar la configuración del afiliado: `AffiliateAccessGate` ve la sección apagada y lleva
  * a `/panel` (FR-003).
- * @param {string} affiliateId
+ * @param {number} affiliateId
  * @param {import('../schemas/sales.schema').SalesQuery} query
  * @param {{ enabled?: boolean }} [options] Sin `enabled`, espera (p. ej. al evento de la dirección).
  */

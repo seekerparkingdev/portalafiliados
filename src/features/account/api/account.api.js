@@ -9,18 +9,18 @@ import {
 // Contrato propuesto: specs/008-account-team/contracts/api.md. El servidor filtra por el afiliado de la
 // sesión, ordena el equipo y valida los permisos (research D2, D8).
 
-/** @param {string} affiliateId */
+/** @param {number} affiliateId */
 const affiliateUrl = (affiliateId) => `/affiliates/${encodeURIComponent(affiliateId)}`
 
 /**
- * @param {string} affiliateId
+ * @param {number} affiliateId
  * @param {string} memberId
  */
 const memberUrl = (affiliateId, memberId) => `${affiliateUrl(affiliateId)}/team/${encodeURIComponent(memberId)}`
 
 /**
  * Datos de la empresa y cobro, con la cuenta enmascarada (D4).
- * @param {string} affiliateId
+ * @param {number} affiliateId
  * @returns {Promise<import('../schemas/account.schema').Company>}
  */
 export async function getCompany(affiliateId) {
@@ -34,7 +34,7 @@ export async function getCompany(affiliateId) {
 
 /**
  * Equipo del afiliado, ya ordenado. Solo Admin (D2, D8).
- * @param {string} affiliateId
+ * @param {number} affiliateId
  * @returns {Promise<import('../schemas/account.schema').Team>}
  */
 export async function getTeam(affiliateId) {
@@ -48,7 +48,7 @@ export async function getTeam(affiliateId) {
 
 /**
  * Invita a una persona con nombre, email y rol (D7).
- * @param {string} affiliateId
+ * @param {number} affiliateId
  * @param {import('../schemas/account.schema').InviteForm} form
  * @returns {Promise<import('../schemas/account.schema').TeamMember>}
  */
@@ -63,7 +63,7 @@ export async function inviteMember(affiliateId, form) {
 
 /**
  * Reenvía una invitación pendiente o vencida (D7).
- * @param {string} affiliateId
+ * @param {number} affiliateId
  * @param {string} memberId
  * @returns {Promise<import('../schemas/account.schema').TeamMember>}
  */
@@ -78,7 +78,7 @@ export async function resendInvitation(affiliateId, memberId) {
 
 /**
  * Cambia el rol de una persona activa (D7).
- * @param {string} affiliateId
+ * @param {number} affiliateId
  * @param {string} memberId
  * @param {import('../schemas/account.schema').Role} role
  * @returns {Promise<import('../schemas/account.schema').TeamMember>}
@@ -94,7 +94,7 @@ export async function changeMemberRole(affiliateId, memberId, role) {
 
 /**
  * Quita el acceso de una persona activa: queda desactivada (D7).
- * @param {string} affiliateId
+ * @param {number} affiliateId
  * @param {string} memberId
  * @returns {Promise<import('../schemas/account.schema').TeamMember>}
  */
@@ -109,7 +109,7 @@ export async function removeMember(affiliateId, memberId) {
 
 /**
  * Avisos por email de la persona en el afiliado (D9).
- * @param {string} affiliateId
+ * @param {number} affiliateId
  * @returns {Promise<import('../schemas/account.schema').NotificationPreferences>}
  */
 export async function getNotificationPreferences(affiliateId) {
@@ -123,7 +123,7 @@ export async function getNotificationPreferences(affiliateId) {
 
 /**
  * Cambia un solo aviso (D9).
- * @param {string} affiliateId
+ * @param {number} affiliateId
  * @param {Partial<import('../schemas/account.schema').NotificationPreferences>} change
  * @returns {Promise<import('../schemas/account.schema').NotificationPreferences>}
  */

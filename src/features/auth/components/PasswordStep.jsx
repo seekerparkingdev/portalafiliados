@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { Alert } from '@/components/Alert'
@@ -6,7 +7,7 @@ import { CheckboxField } from '@/components/CheckboxField'
 import { PasswordField } from '@/components/PasswordField'
 import { TextField } from '@/components/TextField'
 import { LEGAL_LINKS } from '@/config/legal-links'
-import { passwordStepSchema } from '../schemas/invitation.schema'
+import { PASSWORD_STEP_FIELD_MESSAGES, passwordStepSchema } from '../schemas/invitation.schema'
 import { RenewalConfirmation } from './RenewalConfirmation'
 import { StepHeading } from './StepHeading'
 
@@ -22,15 +23,18 @@ function LegalLink({ href, children }) {
 }
 
 /**
- * Paso 1: crear la contraseña.
+ * Paso 1: crear la contraseña. `fieldErrors` son los campos que rechazó el backend (422): se marcan con el
+ * texto del portal.
  * @param {{
  *   email: string,
  *   onSubmit: (form: import('../schemas/invitation.schema').PasswordStepForm) => void,
  *   isSubmitting: boolean,
  *   errorMessage?: string,
+ *   fieldErrors?: Record<string, string[]> | null,
  *   onRenew: () => void,
  *   isRenewing: boolean,
  *   isRenewed: boolean,
+ *   isRenewalBlocked?: boolean,
  *   renewalErrorMessage?: string,
  * }} props
  */
@@ -39,19 +43,28 @@ export function PasswordStep({
   onSubmit,
   isSubmitting,
   errorMessage,
+  fieldErrors,
   onRenew,
   isRenewing,
   isRenewed,
+  isRenewalBlocked = false,
   renewalErrorMessage,
 }) {
   const {
     register,
     handleSubmit,
+    setError,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(passwordStepSchema),
-    defaultValues: { password: '', passwordConfirmation: '', acceptedTerms: false },
+    defaultValues: { password: '', password_confirmation: '', accepts_terms: false },
   })
+
+  useEffect(() => {
+    for (const [field, message] of Object.entries(PASSWORD_STEP_FIELD_MESSAGES)) {
+      if (fieldErrors?.[field]) setError(field, { message }, { shouldFocus: true })
+    }
+  }, [fieldErrors, setError])
 
   return (
     <>
@@ -82,8 +95,8 @@ export function PasswordStep({
           label="Repetir contraseña"
           placeholder="Escribila de nuevo"
           autoComplete="new-password"
-          error={errors.passwordConfirmation?.message}
-          {...register('passwordConfirmation')}
+          error={errors.password_confirmation?.message}
+          {...register('password_confirmation')}
         />
         <CheckboxField
           label={
@@ -95,8 +108,8 @@ export function PasswordStep({
               y el <LegalLink href={LEGAL_LINKS.privacyNotice}>aviso de privacidad</LegalLink>.
             </span>
           }
-          error={errors.acceptedTerms?.message}
-          {...register('acceptedTerms')}
+          error={errors.accepts_terms?.message}
+          {...register('accepts_terms')}
         />
         {errorMessage && <Alert>{errorMessage}</Alert>}
         <Button type="submit" size="lg" isLoading={isSubmitting} loadingLabel="Creando tu cuenta…">
@@ -111,8 +124,8 @@ export function PasswordStep({
           ¿El enlace venció?{' '}
           <button
             type="button"
-            onClick={() => !isRenewing && onRenew()}
-            aria-disabled={isRenewing || undefined}
+            onClick={() => !isRenewing && !isRenewalBlocked && onRenew()}
+            aria-disabled={isRenewing || isRenewalBlocked || undefined}
             className="cursor-pointer rounded-field py-1 underline hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action aria-disabled:cursor-progress"
           >
             {isRenewing ? 'Pidiendo…' : 'Pedí uno nuevo.'}

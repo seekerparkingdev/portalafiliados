@@ -39,7 +39,7 @@ export function buildMockPayoutAccount({ affiliateId, access, behavior }) {
 
 /**
  * Guarda la cuenta nueva del afiliado (solo los últimos 4 dígitos).
- * @param {string} affiliateId
+ * @param {number} affiliateId
  * @param {{ status: 'active' | 'awaiting_confirmation' | 'on_hold', lastDigits: string, holdUntil: string | null }} account
  */
 export function saveMockPayoutAccount(affiliateId, account) {
@@ -48,7 +48,7 @@ export function saveMockPayoutAccount(affiliateId, account) {
 
 /**
  * Guarda los datos fiscales completados desde el portal, con el RFC o CUIT ya enmascarado.
- * @param {string} affiliateId
+ * @param {number} affiliateId
  * @param {{ legalName: string, taxId: string, taxRegime: string, taxCertificateName: string }} fiscalData
  */
 export function saveMockFiscalData(affiliateId, fiscalData) {
@@ -57,6 +57,6 @@ export function saveMockFiscalData(affiliateId, fiscalData) {
 
 /**
  * Datos fiscales completados desde el portal, si los hay.
- * @param {string} affiliateId
+ * @param {number} affiliateId
  */
 export const getMockFiscalData = (affiliateId) => savedFiscalData.get(affiliateId)

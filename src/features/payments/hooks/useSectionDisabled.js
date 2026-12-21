@@ -4,7 +4,7 @@ import { useQueryClient } from '@tanstack/react-query'
 /**
  * Si Seeker apagó «Comisión y pagos» con la sesión abierta, vuelve a consultar la configuración del
  * afiliado: `AffiliateAccessGate` ve la sección apagada y lleva a `/panel` (FR-002).
- * @param {string} affiliateId
+ * @param {number} affiliateId
  * @param {unknown} error
  */
 export function useSectionDisabled(affiliateId, error) {

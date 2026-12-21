@@ -42,7 +42,7 @@ function getNoise(text) {
   return (value >>> 0) / 4294967296
 }
 
-/** @param {string} affiliateId */
+/** @param {number} affiliateId */
 function getAffiliate(affiliateId) {
   const affiliate = findMockAffiliate(affiliateId)
   if (!affiliate) throw new ApiError({ code: 'AFFILIATE_FORBIDDEN', status: 403 })
@@ -107,7 +107,7 @@ const compareEvents = (a, b) =>
   (a.status === 'finished' ? b.dateTo.localeCompare(a.dateTo) : a.dateFrom.localeCompare(b.dateFrom))
 
 /**
- * @param {string} affiliateId
+ * @param {number} affiliateId
  * @param {import('../schemas/events.schema').EventsQuery} query
  * @returns {Promise<import('../schemas/events.schema').EventsSummary>}
  */

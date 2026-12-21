@@ -6,7 +6,7 @@ const STORAGE_KEY = "seeker-partners:session";
  * @typedef {Object} Session
  * @property {string | null} token
  * @property {boolean} remember Define si la sesión sobrevive al cierre del navegador.
- * @property {string | null} selectedAffiliateId
+ * @property {number | null} selectedAffiliateId Id numérico del afiliado (el del backend).
  */
 
 /** @type {Session} */
@@ -22,7 +22,11 @@ function readSession() {
     // La de esta pestaña va primero: puede haber otra recordada, de otra persona.
     const saved =
       sessionStorage.getItem(STORAGE_KEY) ?? localStorage.getItem(STORAGE_KEY);
-    return saved ? { ...EMPTY_SESSION, ...JSON.parse(saved) } : EMPTY_SESSION;
+    if (!saved) return EMPTY_SESSION;
+    const session = { ...EMPTY_SESSION, ...JSON.parse(saved) };
+    // Un afiliado guardado con el formato anterior (texto) se descarta: se vuelve a elegir.
+    if (!Number.isInteger(session.selectedAffiliateId)) session.selectedAffiliateId = null;
+    return session;
   } catch {
     return EMPTY_SESSION;
   }
@@ -57,12 +61,12 @@ export const useSessionStore = create((set, get) => {
 
   return {
     ...readSession(),
-    /** @param {{ token: string, remember?: boolean, selectedAffiliateId?: string | null }} session */
+    /** @param {{ token: string, remember?: boolean, selectedAffiliateId?: number | null }} session */
     startSession: ({ token, remember = false, selectedAffiliateId = null }) => {
       clearStoredSession();
       save({ token, remember, selectedAffiliateId });
     },
-    /** @param {string | null} selectedAffiliateId */
+    /** @param {number | null} selectedAffiliateId */
     selectAffiliate: (selectedAffiliateId) => {
       const { token, remember } = get();
       save({ token, remember, selectedAffiliateId });

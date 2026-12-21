@@ -3,11 +3,11 @@ import { affiliateScopeSchema, dashboardSchema } from '../schemas/dashboard.sche
 
 // Contrato propuesto: specs/003-affiliate-dashboard/contracts/api.md
 
-/** @param {string} affiliateId */
+/** @param {number} affiliateId */
 const affiliateUrl = (affiliateId) => `/affiliates/${encodeURIComponent(affiliateId)}`
 
 /**
- * @param {string} affiliateId
+ * @param {number} affiliateId
  * @returns {Promise<import('../schemas/dashboard.schema').AffiliateScope>}
  */
 export async function getAffiliateScope(affiliateId) {
@@ -21,7 +21,7 @@ export async function getAffiliateScope(affiliateId) {
 
 /**
  * @param {{
- *   affiliateId: string,
+ *   affiliateId: number,
  *   filters: import('../schemas/dashboard.schema').DashboardFilters,
  * }} request Los filtros sin valor no se envían.
  * @returns {Promise<import('../schemas/dashboard.schema').Dashboard>}

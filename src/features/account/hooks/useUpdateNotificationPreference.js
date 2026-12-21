@@ -3,7 +3,7 @@ import { updateNotificationPreference } from '../api/account.api'
 
 /**
  * Cambia un aviso: envía un solo campo y guarda la respuesta en la caché (D9, FR-029).
- * @param {string} affiliateId
+ * @param {number} affiliateId
  */
 export function useUpdateNotificationPreference(affiliateId) {
   const queryClient = useQueryClient()

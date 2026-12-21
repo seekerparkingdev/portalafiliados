@@ -4,24 +4,23 @@ import { getProfileName } from './profile-name'
 /**
  * Lista de afiliados para elegir con cuál trabajar.
  * @param {{
- *   userName: string,
- *   memberships: import('../schemas/auth.schema').Membership[],
- *   onSelect: (affiliateId: string) => void,
+ *   affiliates: import('../schemas/auth.schema').AffiliateListItem[],
+ *   onSelect: (affiliateId: number) => void,
  * }} props
  */
-export function AffiliateList({ userName, memberships, onSelect }) {
+export function AffiliateList({ affiliates, onSelect }) {
   return (
     <ul className="flex flex-col gap-4">
-      {memberships.map(({ affiliateId, affiliateName, role }) => (
-        <li key={affiliateId}>
+      {affiliates.map(({ id, name, role, user }) => (
+        <li key={id}>
           <button
             type="button"
-            onClick={() => onSelect(affiliateId)}
+            onClick={() => onSelect(id)}
             className="flex min-h-16 w-full cursor-pointer items-center justify-between gap-3 rounded-button border border-line-field bg-white px-3 py-3 text-left transition-colors hover:border-action hover:bg-dropzone focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
           >
             <span className="flex min-w-0 flex-col gap-1">
               <span className="text-sm leading-tight font-semibold wrap-anywhere">
-                {getProfileName(userName, affiliateName)}
+                {getProfileName(user, name)}
               </span>
               <span className="text-xs leading-tight font-medium text-ink-muted">
                 {ROLE_LABELS[role]}

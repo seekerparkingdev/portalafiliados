@@ -6,7 +6,7 @@ import { getReceiptFileName } from '../utils/settlement-format'
 /**
  * Descarga el comprobante de pago y lo guarda como `comprobante-<afiliado>-<período>.<pdf|jpg|png>`
  * (A21, D12, FR-020).
- * @param {string} affiliateId
+ * @param {number} affiliateId
  */
 export function useDownloadReceipt(affiliateId) {
   return useMutation({

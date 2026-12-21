@@ -49,13 +49,13 @@ export const SCOPES = { short: SHORT_SCOPE, long: LONG_SCOPE, empty: { venues: [
 
 /**
  * Link principal del afiliado: lleva a todos sus venues.
- * @param {string} affiliateId
+ * @param {string} affiliateKey Clave del afiliado simulado (`ocesa`), no su id.
  */
-export const getMainLinkUrl = (affiliateId) => `https://skr.link/${affiliateId}`
+export const getMainLinkUrl = (affiliateKey) => `https://skr.link/${affiliateKey}`
 
 /**
  * Link de un venue o evento del alcance.
- * @param {string} affiliateId
+ * @param {string} affiliateKey Clave del afiliado simulado (`ocesa`), no su id.
  * @param {string} id
  */
-export const getScopeLinkUrl = (affiliateId, id) => `https://skr.link/${affiliateId}-${id}`
+export const getScopeLinkUrl = (affiliateKey, id) => `https://skr.link/${affiliateKey}-${id}`

@@ -11,7 +11,7 @@ import { PORTAL_SECTIONS } from '@/app/sections'
  */
 export function CurrentNavigation({ variant }) {
   const { data: access } = useAffiliateAccess()
-  const hasPaymentsAttention = usePaymentsAttention(access?.affiliateId, Boolean(access?.sections.payments))
+  const hasPaymentsAttention = usePaymentsAttention(access?.affiliate.id, Boolean(access?.sections.payments))
   if (!access) return null
 
   const sections = PORTAL_SECTIONS.filter(

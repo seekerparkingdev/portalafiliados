@@ -6,7 +6,7 @@ import { useSectionDisabled } from './useSectionDisabled'
 /**
  * La liquidación de la tarjeta y una página del historial (D3). Mientras llega otra página se conserva
  * la anterior; si falla, la tarjeta sigue con los últimos datos y el error reemplaza solo la tabla.
- * @param {string} affiliateId
+ * @param {number} affiliateId
  * @param {number} page
  */
 export function useSettlements(affiliateId, page) {
@@ -17,7 +17,7 @@ export function useSettlements(affiliateId, page) {
   })
 
   const [last, setLast] = useState(
-    /** @type {{ affiliateId: string, data: import('../schemas/payments.schema').SettlementsPage } | undefined} */ (undefined),
+    /** @type {{ affiliateId: number, data: import('../schemas/payments.schema').SettlementsPage } | undefined} */ (undefined),
   )
   if (result.data && !result.isPlaceholderData && result.data !== last?.data) {
     setLast({ affiliateId, data: result.data })

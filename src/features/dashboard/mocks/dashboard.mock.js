@@ -16,7 +16,7 @@ const SALES_WINDOW_DAYS = 90
 // En memoria: el caso "Falla al filtrar" vuelve a empezar al recargar.
 const loadedDashboards = new Set()
 
-/** @param {string} affiliateId */
+/** @param {number} affiliateId */
 function getAffiliate(affiliateId) {
   const affiliate = findMockAffiliate(affiliateId)
   if (!affiliate) throw new ApiError({ code: 'AFFILIATE_FORBIDDEN', status: 403 })
@@ -28,7 +28,7 @@ function getAffiliate(affiliateId) {
  * @param {import('@/mocks/affiliates').MockAffiliate} affiliate
  * @param {string} today
  */
-function buildCatalog({ affiliateId, behavior }, today) {
+function buildCatalog({ key, behavior }, today) {
   const scope = SCOPES[behavior.scope ?? 'short']
 
   const events = scope.events.map(({ startsIn, days, ...event }) => {
@@ -47,7 +47,7 @@ function buildCatalog({ affiliateId, behavior }, today) {
       to: dateTo,
     })),
   ]
-  const toLink = ({ id, hasLink = true }) => (hasLink ? getScopeLinkUrl(affiliateId, id) : undefined)
+  const toLink = ({ id, hasLink = true }) => (hasLink ? getScopeLinkUrl(key, id) : undefined)
 
   return { venues: scope.venues, events, sources, toLink }
 }
@@ -76,7 +76,7 @@ const compareEvents = (a, b) =>
   (a.dateFrom ?? '9999').localeCompare(b.dateFrom ?? '9999')
 
 /**
- * @param {string} affiliateId
+ * @param {number} affiliateId
  * @returns {Promise<import('../schemas/dashboard.schema').AffiliateScope>}
  */
 export async function getAffiliateScope(affiliateId) {
@@ -92,7 +92,7 @@ export async function getAffiliateScope(affiliateId) {
 
 /**
  * @param {{
- *   affiliateId: string,
+ *   affiliateId: number,
  *   filters: import('../schemas/dashboard.schema').DashboardFilters,
  * }} request
  * @returns {Promise<import('../schemas/dashboard.schema').Dashboard>}
@@ -153,8 +153,8 @@ export async function getDashboard({ affiliateId, filters }) {
     // "Sin links asignados": comparte links pero todavía no tiene ninguno, tampoco el principal.
     mainLink: access.sharesLinks && !behavior.noLinks
       ? {
-          url: getMainLinkUrl(affiliateId),
-          code: `${affiliateId.replaceAll('-', '').toUpperCase()}10`,
+          url: getMainLinkUrl(affiliate.key),
+          code: `${affiliate.key.replaceAll('-', '').toUpperCase()}10`,
           discount: access.isPaused ? undefined : { type: 'percentage', value: 10 },
         }
       : undefined,

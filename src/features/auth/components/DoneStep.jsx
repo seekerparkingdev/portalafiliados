@@ -4,11 +4,35 @@ import { Button } from '@/components/Button'
 import { payoutCountry } from '@/config/payout-country'
 import { StepHeading } from './StepHeading'
 
-/** @param {{ summary: import('@/utils/payout-data.schema').AnyPayoutDataSummary }} props */
-function PayoutSummary({ summary }) {
+const { taxId, taxCondition, bankAccount, certificateSummaryLabel } = payoutCountry
+
+/**
+ * Filas del resumen: RFC o CUIT enmascarados en pantalla; la cuenta, como llega (FR-017, FR-038). La
+ * constancia, con el nombre del archivo elegido o "cargada" si ya estaba (A5).
+ * @param {import('@/utils/payout-data.schema').PayoutDataResponse} summary
+ * @param {string | undefined} certificateName
+ */
+function getSummaryRows(summary, certificateName) {
+  const conditionName = summary.tax_conditions.find(({ id }) => id === summary.tax_condition)?.name
+  return [
+    { label: 'Razón social', value: summary.legal_name },
+    { label: taxId.label, value: summary.tax_id && payoutCountry.maskTaxId(summary.tax_id) },
+    payoutCountry.summaryShowsTaxCondition && { label: taxCondition.label, value: conditionName },
+    { label: bankAccount.label, value: summary.bank_account },
+    { label: certificateSummaryLabel, value: certificateName ?? (summary.tax_certificate ? 'cargada' : null) },
+  ].filter((row) => row && row.value)
+}
+
+/**
+ * @param {{
+ *   summary: import('@/utils/payout-data.schema').PayoutDataResponse,
+ *   certificateName?: string,
+ * }} props
+ */
+function PayoutSummary({ summary, certificateName }) {
   return (
     <dl className="flex flex-col gap-3 text-sm">
-      {payoutCountry.getSummaryRows(summary).map(({ label, value }) => (
+      {getSummaryRows(summary, certificateName).map(({ label, value }) => (
         <div key={label} className="flex flex-col gap-x-4 sm:flex-row">
           <dt className={`shrink-0 text-ink-muted ${payoutCountry.summaryLabelClass}`}>{label}</dt>
           <dd className="min-w-0 font-semibold wrap-anywhere">{value}</dd>
@@ -36,13 +60,14 @@ function PanelLink({ className }) {
  * Último paso: cuenta lista.
  * @param {{
  *   payoutStatus: PayoutStatus,
- *   summary?: import('@/utils/payout-data.schema').AnyPayoutDataSummary | null,
+ *   summary?: import('@/utils/payout-data.schema').PayoutDataResponse | null,
+ *   certificateName?: string,
  *   isReadOnly?: boolean,
  *   onLoadPayoutData: () => void,
  *   headingRef?: import('react').Ref<HTMLHeadingElement>,
- * }} props `summary` llega solo con `saved`.
+ * }} props `summary` (la respuesta del guardado) y `certificateName` llegan solo con `saved`.
  */
-export function DoneStep({ payoutStatus, summary, isReadOnly = false, onLoadPayoutData, headingRef }) {
+export function DoneStep({ payoutStatus, summary, certificateName, isReadOnly = false, onLoadPayoutData, headingRef }) {
   const details = {
     saved: ' Esto es lo que quedó guardado.',
     notRequired: isReadOnly ? ' Tenés acceso de solo lectura.' : '',
@@ -59,7 +84,7 @@ export function DoneStep({ payoutStatus, summary, isReadOnly = false, onLoadPayo
         <>
           <section className="flex flex-col gap-4 lg:mt-4 rounded-card border border-line bg-white p-5">
             <h3 className="text-base leading-tight font-bold">Datos para cobrar</h3>
-            <PayoutSummary summary={summary} />
+            <PayoutSummary summary={summary} certificateName={certificateName} />
           </section>
           <Alert variant="warning">{payoutCountry.reviewNotice}</Alert>
           <PanelLink className={payoutCountry.doneActionClass} />

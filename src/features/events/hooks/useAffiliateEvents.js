@@ -6,7 +6,7 @@ import { getAffiliateEvents } from '../api/events.api'
  * Eventos y totales para los filtros elegidos (D4). Mientras llegan los nuevos se conservan los
  * anteriores, como Mi panel. Si la sección se apagó con la sesión abierta, vuelve a consultar la
  * configuración del afiliado: `AffiliateAccessGate` ve la sección apagada y lleva a `/panel` (FR-001).
- * @param {string} affiliateId
+ * @param {number} affiliateId
  * @param {import('../schemas/events.schema').EventsQuery} query
  */
 export function useAffiliateEvents(affiliateId, { status, venueId }) {

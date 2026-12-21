@@ -47,7 +47,8 @@ function openWhatsApp(message) {
  * roles ven lo mismo (FR-002). Qué se muestra: tabla "Qué se muestra" del plan.
  */
 export default function LinksPage() {
-  const { affiliateId, country, currency, isPaused } = useOutletContext()
+  const { affiliate, country } = useOutletContext()
+  const { id: affiliateId, currency, paused: isPaused } = affiliate
   const links = useAffiliateLinks(affiliateId)
   const isSectionDisabled = links.error?.code === 'SECTION_DISABLED'
   const now = useNow()

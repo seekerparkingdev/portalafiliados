@@ -58,7 +58,7 @@ const pick = (items, noise) => items[Math.floor(noise * items.length)]
 /** @param {number} amount */
 const roundCents = (amount) => Math.round(amount * 100) / 100
 
-/** @param {string} affiliateId */
+/** @param {number} affiliateId */
 function getAffiliate(affiliateId) {
   const affiliate = findMockAffiliate(affiliateId)
   if (!affiliate) throw new ApiError({ code: 'AFFILIATE_FORBIDDEN', status: 403 })
@@ -67,7 +67,7 @@ function getAffiliate(affiliateId) {
 
 /**
  * Sin «Detalle por reserva» no se entrega nada (FR-003); además, las fallas simuladas.
- * @param {string} affiliateId
+ * @param {number} affiliateId
  */
 function getSalesAffiliate(affiliateId) {
   const affiliate = getAffiliate(affiliateId)
@@ -266,7 +266,7 @@ function getTotals(sales, { showsOrigin, showsAmount, showsCommission }) {
 
 /**
  * Una página de reservas con los totales de los filtros (`contracts/api.md`).
- * @param {string} affiliateId
+ * @param {number} affiliateId
  * @param {import('../schemas/sales.schema').SalesQuery} query
  * @returns {Promise<import('../schemas/sales.schema').SalesPage>}
  */
@@ -293,7 +293,7 @@ export async function getAffiliateSales(affiliateId, { page, ...filters }) {
 
 /**
  * Venues y eventos del alcance (misma operación que Mi panel, D6).
- * @param {string} affiliateId
+ * @param {number} affiliateId
  * @returns {Promise<import('../schemas/sales.schema').SalesScope>}
  */
 export async function getSalesScope(affiliateId) {
@@ -317,7 +317,7 @@ const STATUS_TEXTS = { pending: 'Por confirmar', confirmed: 'Confirmada', cancel
 
 /**
  * CSV con todas las reservas de los filtros, como lo armaría el servidor (D8, `contracts/api.md`).
- * @param {string} affiliateId
+ * @param {number} affiliateId
  * @param {Omit<import('../schemas/sales.schema').SalesQuery, 'page'>} filters
  * @returns {Promise<Blob>}
  */

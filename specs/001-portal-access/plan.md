@@ -1,8 +1,8 @@
 # Plan de implementación: Ingreso al portal y activación de cuenta
 
-**Rama**: `001-portal-access` | **Fecha**: 2026-12-16 | **Spec**: [spec.md](./spec.md)
+**Rama**: `001-portal-access` | **Fecha**: 2026-12-16 | **Spec**: [spec.md](./spec.md) | **Estado**: implementado y probado contra el backend local (2026-12-21)
 
-**Entrada**: `specs/001-portal-access/spec.md` e indicación del usuario: "Solo maquetación con mocks. No maquetar todavía las pantallas pendientes de diseño." Actualizado el mismo día: "Actualizar el plan con la historia 6, solo maquetación con mocks" y "Agregar los datos para cobrar de Argentina (FR-036 a FR-039), solo maquetación con mocks". El 2026-12-17: "Actualizar con las variantes por rol de la activación (FR-018, FR-019 y FR-044 a FR-046), solo maquetación con mocks, conservando el plan actual".
+**Entrada**: `specs/001-portal-access/spec.md` e indicación del usuario: "Solo maquetación con mocks. No maquetar todavía las pantallas pendientes de diseño." Actualizado el mismo día: "Actualizar el plan con la historia 6, solo maquetación con mocks" y "Agregar los datos para cobrar de Argentina (FR-036 a FR-039), solo maquetación con mocks". El 2026-12-17: "Actualizar con las variantes por rol de la activación (FR-018, FR-019 y FR-044 a FR-046), solo maquetación con mocks, conservando el plan actual". El 2026-12-21: alinear con el backend real (sesión de aclaraciones de esa fecha) y "respetar lo que devuelve el backend: si el backend devuelve `name` y el mock tiene `nombre`, el mock pasa a tener `name`".
 
 ## Resumen
 
@@ -14,23 +14,26 @@ Maquetar el login (4.0) y la activación de cuenta (4.1) con datos simulados, m�
 
 **Actualización (variantes por rol)**: la activación pasa a tener dos o tres pasos según la invitación, y "Listo" cambia según lo que pasó con los datos para cobrar (D22 a D24). Reemplaza el aviso provisional, que impedía activar la cuenta a Lectura y a los afiliados con datos ya cargados. No hacen falta dependencias ni carpetas nuevas.
 
+**Actualización (backend real, 2026-12-21)**: el portal pasa a hablar con `backoffice-backend` (D25 a D30, abajo). Mocks, esquemas, hooks y pantallas usan los nombres y formatos del backend; la capa `api/` solo desenvuelve `{ status, data, codigo }` y arma los errores. Cambian el ingreso (sin bloqueo, cuenta o afiliado suspendido), la activación (paso 2 con razón social y RFC/CUIT de solo lectura, catálogos del backend, invitación con token y email en la dirección) y la recuperación (link por email en lugar de código). La sesión del afiliado (`me`) cambia de nombres y eso toca a todas las features que la leen. Lo que depende de cambios pedidos al backend se construye contra la forma propuesta en [contracts/api.md](./contracts/api.md) y se prueba con mocks hasta que exista. No hacen falta dependencias ni carpetas nuevas.
+
 ### Qué se maqueta y qué no
 
 | Parte | En este plan |
 |-------|--------------|
-| Login, errores y bloqueo | Sí |
+| Login y errores, con cuenta o afiliado suspendido | Sí. El bloqueo por intentos se retiró (FR-004) |
 | Activación de 3 pasos, con "Completar después" y "Cargar datos ahora" | Sí |
 | Activación de 2 pasos: Lectura, y Admin o Finanzas con datos ya cargados (FR-019, FR-044) | Sí |
 | Datos para cobrar que otra persona cargó mientras tanto (FR-046) | Sí, simulado; lo detecta el backend |
 | Datos para cobrar y resumen de Argentina | Sí |
 | Elegir el país en pantalla, o dos países en una misma publicación | **No**: lo define la configuración |
 | Enlace vencido, usado o inválido | Sí, con el estilo de la tarjeta "Invitación vencida" |
-| Aviso en el login para invitado con cuenta de Seeker | Sí, resuelto con el estilo actual |
+| Aviso en el login para quien ya creó su contraseña con otra invitación (FR-020) | Sí, resuelto con el estilo actual |
 | Responsivo | Sí |
 | Selector de afiliado y mensaje para quien no tiene ninguno | Sí |
 | Menú del encabezado: cambiar de afiliado y cerrar sesión | Sí, sin los enlaces de navegación |
-| Recuperar contraseña: email, código, contraseña nueva y confirmación | Sí |
-| Emails del código y del aviso de cambio | **No**: los envía el backend |
+| Recuperar contraseña: email, "Revisá tu email", contraseña nueva desde el link y confirmación | Sí |
+| Email con el link de recuperación | **No**: lo envía el backend |
+| Cambios en `backoffice-backend` (pedidos de [contracts/api.md](./contracts/api.md)) | **No**: van en ese repo, con su propio flujo |
 | Panel (4.2) | Solo un destino provisional con el nombre del afiliado |
 
 Ya no quedan pantallas con aviso provisional.
@@ -51,9 +54,9 @@ Ya no quedan pantallas con aviso provisional.
 
 **Rendimiento**: cada página se carga por separado; los mocks no entran en el código que descarga el usuario cuando están apagados
 
-**Restricciones**: sin backend; sin guardar contraseñas, códigos, enlaces, RFC, CLABE, CUIT ni CBU / CVU en el navegador (FR-025)
+**Restricciones**: el backend es `backoffice-backend` (`/api/admin/v1`), JWT de 9 horas; sin guardar contraseñas, enlaces, RFC, CLABE, CUIT ni CBU / CVU en el navegador (FR-025)
 
-**Configuración**: `VITE_USE_MOCKS`, `VITE_API_URL` y `VITE_COUNTRY`; quedan fijas al compilar, así que hay un build por país
+**Configuración**: `VITE_USE_MOCKS`, `VITE_API_URL` y `VITE_COUNTRY`; quedan fijas al compilar, así que hay un build por país. `VITE_API_URL` incluye el prefijo `/api/admin/v1`; en desarrollo vale `/api/admin/v1` y Vite reenvía `/api` al backend local (D27)
 
 **Alcance**: 4 pantallas con diseño (login, selector de afiliado, activación en sus dos países y recuperar contraseña, con sus estados), el menú de la cuenta y 1 panel provisional
 
@@ -85,7 +88,7 @@ specs/001-portal-access/
 ├── data-model.md
 ├── quickstart.md
 ├── contracts/
-│   ├── api.md        # Propuesta de endpoints que simulan los mocks
+│   ├── api.md        # Contrato real del backend y pedidos pendientes
 │   └── routes.md     # Rutas y quién puede verlas
 ├── checklists/requirements.md
 └── tasks.md          # Lo crea /speckit-tasks
@@ -188,6 +191,8 @@ La primera entrega son los pasos 1 y 2.
 
 Hechos los 11 pasos.
 
+12. **Backend real (2026-12-21)**: cliente HTTP y errores; ingreso, afiliados y sesión del afiliado con los nombres del backend, y sus usos en las demás features; activación con la invitación nueva y los catálogos del backend; recuperación con link; mocks con la forma del backend; prueba contra el backend local con `VITE_USE_MOCKS=false`.
+
 ## Cambios en lo ya construido
 
 | Qué | Dónde |
@@ -227,15 +232,47 @@ Los datos que México envía y recibe no cambian.
 
 No cambian los esquemas: `role` y `requiresPayoutData` ya vienen en la invitación. Con datos guardados, "Listo" se ve igual que hoy.
 
+## Decisiones del backend real (2026-12-21)
+
+| # | Decisión | Motivo |
+|---|----------|--------|
+| D25 | Los nombres y formatos del backend se usan en mocks, esquemas, hooks y pantallas: `id` numérico, `first_name`, `role: read`, `shares_links`, `reservation_detail`, `tax_condition`, `bank_account`… | Decisión del usuario: no mantener dos vocabularios ni una traducción |
+| D26 | `apiClient` devuelve el cuerpo tal cual; una función `unwrap` de `src/lib/api-client.js` saca `data` de `{ status, data, codigo }`. `api-error.js` arma el error con el estado HTTP, `codigo` y, en un 422, los errores por campo. El login no tiene envoltorio | Es la forma de todas las respuestas del backend |
+| D27 | En desarrollo, `server.proxy` de Vite reenvía `/api` al backend local (variable `VITE_API_PROXY`, solo para `npm run dev`) | Evita configurar CORS en el backend para probar |
+| D28 | El país sigue saliendo de `VITE_COUNTRY`: el backend no lo manda. El hook de la sesión del afiliado lo agrega a lo que leen las features | Cada instancia del backend atiende un país, igual que cada publicación del portal |
+| D29 | Lo que dependía de cambios pedidos al backend se construye contra el contrato y se prueba con mocks. Desde el 2026-12-21 los cambios están hechos en `feature-portal-afiliados`: se prueba también contra el backend local (T153) | Avanzar sin bloquearse, sin código fantasma |
+| D30 | Los mensajes que dependen del backend se eligen por estado HTTP y `codigo`. Única excepción: «contraseña igual a la actual», que solo se distingue por el texto del 422 de `reset-password`. No se pide un `codigo` porque ese endpoint lo comparte el backoffice (decisión del 2026-12-21) | Regla del contrato |
+| D31 | Los mocks devuelven la respuesta completa del backend (`{ status, data, codigo }`) y fallan con el mismo error que la API real, con ayuda de `src/mocks/backend-response.js`. La capa `api/` aplica `unwrap` y el esquema Zod a las dos fuentes | Decisión del usuario (2026-12-21): el mock prueba exactamente lo que devuelve el backend y se borra cuando la API esté conectada |
+| D32 | Las features 003 a 008 todavía comparan los errores con los códigos de texto de sus contratos propuestos. Con la API real, `code` vale el `codigo` del backend: cada una lo alinea cuando se conecte | Fuera del alcance de 001; anotado para no perderlo |
+
+## Cambios por el backend real (2026-12-21)
+
+| Qué | Dónde |
+|-----|-------|
+| Base `/api/admin/v1`, `unwrap` y errores con `codigo` y campos | `api-client.js`, `api-error.js`, `env.js`, `.env.example`, `vite.config.js` |
+| Ingreso `POST login`, cierre `GET destroyToken`, lista `GET portal-afiliados/afiliados` en lugar de `/auth/me` | `auth.api.js`, `auth.schema.js`, `auth.mock.js`, `useLogin.js`, `useMe.js`, `useLogout.js` |
+| Sin bloqueo; mensajes de cuenta y afiliado suspendidos (FR-047) | `LoginForm.jsx`, `auth.mock.js` |
+| Selector y menú con `name`, `role` y `user.first_name` | `AffiliateList.jsx`, `AccountMenu.jsx`, `profile-name.js`, `SelectAffiliatePage.jsx`, `src/app/CurrentAccountMenu.jsx`, `src/app/ProtectedRoute.jsx`, `src/config/roles.js` |
+| Sesión del afiliado `GET portal-afiliados/{id_afiliado}/me` con sus nombres, más el país de `VITE_COUNTRY` (D28) | `affiliate-access.api.js`, `affiliate-access.schema.js`, `affiliate-access.mock.js`, `src/app/AffiliateAccessGate.jsx`, los hooks que la leen en `account`, `events`, `links`, `payments` y `sales`, y `src/mocks/affiliates.js` y `src/mocks/accounts.js` |
+| Invitación con `token` y `email` de la dirección; estados por HTTP y `codigo`; `needs_password`, `asks_billing_data`, `legal_name`, `tax_id` | `src/app/router.jsx`, `ActivationPage.jsx`, `invitations.api.js`, `invitation.schema.js`, `invitations.mock.js`, `useInvitation.js`, `useCloseOtherSession.js` |
+| Activar con `password_confirmation` y `accepts_terms`; sin contraseña si `needs_password` es `false` y luego al ingreso con aviso | `PasswordStep.jsx`, `useActivateAccount.js`, `invitations.api.js`, `LoginPage.jsx` |
+| Paso 2 con razón social y RFC/CUIT de solo lectura y campos `tax_condition`, `bank_account`, `tax_certificate`; catálogos del backend; 409 → FR-046 | `PayoutDataStep.jsx`, `payout-data.api.js`, `payout-data.mock.js`, `src/utils/payout-data.schema.js`, `src/config/payout-country.js`, `src/config/tax-regimes.js`, `src/config/vat-conditions.js` |
+| Resumen de "Listo" desde la respuesta de `datos-cobro`, con RFC/CUIT enmascarados en pantalla | `DoneStep.jsx` |
+| Invitación nueva con `token` y `email` | `useRenewInvitation.js`, `invitations.api.js`, `RenewalConfirmation.jsx` |
+| Recuperación con link: pantalla de email y "Revisá tu email" con reenviar; página nueva desde el link que lo comprueba al abrir; error de contraseña igual a la actual | `password-recovery.api.js`, `password-recovery.schema.js`, `password-recovery.mock.js`, `ForgotPasswordPage.jsx`, `RecoveryEmailStep.jsx`, `RecoveryPasswordStep.jsx`, `RecoveryDoneStep.jsx`, `useRequestRecoveryCode.js` (pasa a `useRequestRecoveryLink.js`), página nueva `ResetPasswordPage.jsx`, `src/app/pages.js` |
+| Quedan sin uso: casillas del código, su paso y su verificación. No se borran: se van a usar más adelante (decisión del usuario, 2026-12-21). Nada los importa | `src/components/CodeField.jsx`, `RecoveryCodeStep.jsx`, `useVerifyRecoveryCode.js` |
+
+Los catálogos de `tax-regimes.js` y `vat-conditions.js` toman los valores del backend: México pasa a 9 regímenes y Argentina suma Consumidor final y cambia `monotributo` por `monotax`. Pagos (007) y Cuenta y equipo (008) usan los mismos catálogos y la misma forma de los datos para cobrar; su ajuste completo va en sus specs, pero lo que se rompa al cambiar estos archivos se corrige acá para que el build pase.
+
 ## Agregados: aprobados por el usuario (2026-12-16)
 
 No están en la spec ni en el diseño, y hacen falta para completar la historia 6.
 
 | # | Agregado | Motivo |
 |---|----------|--------|
-| A1 | Al terminar la espera, el texto pasa a ser el botón "Reenviar código" | El diseño solo mostraba la cuenta regresiva; el 2026-12-16 se sumó el botón, en gris, al estado de código vencido |
+| A1 | Al terminar la espera, el texto pasa a ser el botón "Reenviar código" (desde 2026-12-21, "Reenviar link") | El diseño solo mostraba la cuenta regresiva; el 2026-12-16 se sumó el botón, en gris, al estado de código vencido |
 | A2 | Requisito de contraseña sin cumplir: el mismo ícono en gris | El diseño solo muestra los tres cumplidos |
-| A3 | Textos mientras se procesa: "Enviando…", "Verificando…", "Guardando…" | Mismo criterio que el login y la activación |
+| A3 | Textos mientras se procesa: "Enviando…", "Verificando…", "Guardando…" (desde 2026-12-21, "Verificando…" se usa al comprobar el link) | Mismo criterio que el login y la activación |
 
 ## Agregado de Argentina: aprobado por el usuario (2026-12-16)
 
@@ -244,6 +281,12 @@ El diseño de Argentina no incluye los mensajes de error. Siguen el mismo criter
 | # | Agregado | Textos |
 |---|----------|--------|
 | A4 | Errores del paso 2 en Argentina | "El CUIT tiene 11 dígitos", "Elegí tu condición frente al IVA", "El CBU o CVU tiene 22 dígitos". Razón social y constancia usan los textos que ya existen |
+
+## Agregado del paso 2 con datos ya cargados: aprobado por el usuario (2026-12-21)
+
+| # | Agregado | Textos |
+|---|----------|--------|
+| A5 | En el paso 2, los datos para cobrar que ya cargó Seeker se muestran como campos deshabilitados, en su lugar del formulario, igual que la razón social y el RFC (o CUIT); si falta alguno de los dos, en su lugar va el aviso «Tus datos fiscales serán completados por Seeker antes de tu primera liquidación» (2026-12-21, documento funcional; antes, texto sin campo), y en "Listo" la constancia ya cargada figura como "cargada" | "Régimen fiscal: 601 · General de Ley Personas Morales" (o "Condición frente al IVA: …"), "CLABE: •••• 4821" (o "CBU / CVU: …"), "Constancia de situación fiscal: cargada" (o "Constancia de inscripción en ARCA: cargada") |
 
 ## Aprobado por el usuario (2026-12-16)
 
@@ -258,6 +301,16 @@ El diseño de Argentina no incluye los mensajes de error. Siguen el mismo criter
 
 Las variantes por rol no suman agregados: el texto de FR-046, que no está en el diseño, ya quedó en la spec.
 
+## Aprobado por el usuario (2026-12-21)
+
+- Cambiar los esquemas y el contrato de datos de la sesión del afiliado (`me`), que leen las features 003 a 008 (D25).
+- `src/components/CodeField.jsx`, `RecoveryCodeStep.jsx` y `useVerifyRecoveryCode.js` no se borran: quedan sin usar porque se van a usar más adelante.
+- Pedir una invitación nueva antes de tiempo (429) muestra su propio mensaje y deshabilita la acción durante la espera (10 minutos con `codigo` 19018; un minuto sin `codigo`), contada desde la respuesta porque el backend no dice cuánto falta. La espera vive en memoria: al recargar, el backend la sigue aplicando (FR-021).
+
+No hay agregados nuevos: los textos nuevos (FR-034, FR-047 y la recuperación con link) ya están en la spec.
+
 ## Complejidad
 
-No hay desviaciones que justificar.
+| Desviación | Por qué | Alternativa descartada |
+|------------|---------|------------------------|
+| Principio VI: los `.mock.js` de 001 devuelven `{ status, data, codigo }`, no la estructura exacta del esquema Zod; el esquema valida `data` después de `unwrap` (D31) | Que el mock responda igual que el backend real y pruebe también el desenvuelto; se borra al conectar la API | Mocks que devuelven solo `data` |

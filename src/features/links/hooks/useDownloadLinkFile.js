@@ -19,7 +19,7 @@ export const isLinkUnavailable = (error) => error?.code === 'LINK_UNAVAILABLE' |
 /**
  * Descarga el QR o la historia de un link y lo guarda con un nombre que lo identifica (D6, FR-015,
  * FR-019). Si el link ya no se puede compartir, vuelve a consultar la lista para mostrar su estado.
- * @param {string} affiliateId
+ * @param {number} affiliateId
  */
 export function useDownloadLinkFile(affiliateId) {
   const queryClient = useQueryClient()

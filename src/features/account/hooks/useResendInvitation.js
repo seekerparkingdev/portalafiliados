@@ -3,7 +3,7 @@ import { useTeamMutation } from './useTeamMutation'
 
 /**
  * Reenvía una invitación pendiente o vencida (FR-017).
- * @param {string} affiliateId
+ * @param {number} affiliateId
  */
 export function useResendInvitation(affiliateId) {
   return useTeamMutation(

@@ -2,7 +2,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { getDashboard } from '../api/dashboard.api'
 
 /**
- * @param {string} affiliateId
+ * @param {number} affiliateId
  * @param {import('../schemas/dashboard.schema').DashboardFilters} filters
  */
 const createDashboardQuery = (affiliateId, filters) => ({
@@ -18,7 +18,7 @@ const createDashboardQuery = (affiliateId, filters) => ({
  *
  * Si falla una actualización y ya hay cifras de esos filtros, se conservan y no se informa el error.
  * @param {{
- *   affiliateId: string,
+ *   affiliateId: number,
  *   initialFilters: import('../schemas/dashboard.schema').DashboardFilters,
  *   filters: import('../schemas/dashboard.schema').DashboardFilters,
  * }} options

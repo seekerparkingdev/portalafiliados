@@ -1,19 +1,17 @@
 import { ApiError } from '@/lib/api-error'
+import { mockError, mockResponse } from '@/mocks/backend-response'
 import { simulateLatency } from '@/mocks/simulate-latency'
-import { recoveryGrantSchema } from '../schemas/password-recovery.schema'
-import { clearLoginLock, findActiveAccount } from './auth.mock'
+import { findActiveAccount } from './auth.mock'
 
-const DEMO_CODE = '482913'
-const MAX_FAILED_ATTEMPTS = 5
-const VALIDITY_MS = 10 * 60 * 1000
+// Respuestas de `usuarios/*` de la recuperación, con la forma del backend (contracts/api.md). El link de
+// demostración es /restablecer-contrasena?token=demo-reset&email=<email con cuenta>.
 
-// Solo en memoria: al recargar se empieza de nuevo (FR-025).
-/** @type {{ email: string, expiresAt: number, failedAttempts: number } | null} */
-let sentCode = null
-/** @type {{ resetToken: string, email: string, expiresAt: number } | null} */
-let grant = null
+const DEMO_TOKEN = 'demo-reset'
+// La contraseña de demostración es la actual de todas las cuentas: guardarla da «igual a la actual».
+const CURRENT_PASSWORD = 'Seeker2026demo'
 
-const createExpiredError = () => new ApiError({ code: 'RECOVERY_CODE_EXPIRED', status: 410 })
+// Solo en memoria: al recargar, `demo-reset` vuelve a servir (FR-025).
+let isDemoTokenRevoked = false
 
 /** Espera como la red y falla si el navegador está sin conexión. */
 async function simulateRequest() {
@@ -21,56 +19,47 @@ async function simulateRequest() {
   if (!navigator.onLine) throw new ApiError({ code: 'NETWORK_ERROR' })
 }
 
-/**
- * Responde igual exista o no la cuenta. Cada envío anula el código anterior.
- * @param {{ email: string }} request
- */
-export async function requestRecoveryCode({ email }) {
-  await simulateRequest()
-
-  const account = findActiveAccount(email)
-  if (account?.failsWith) throw new ApiError(account.failsWith)
-
-  sentCode = { email, expiresAt: Date.now() + VALIDITY_MS, failedAttempts: 0 }
-  grant = null
+/** Igual que el backend: un 422 con texto si el link no sirve. @param {{ email: string, token: string }} link */
+function assertValidLink({ email, token }) {
+  const account = findActiveAccount(email ?? '')
+  if (!account) mockError(422, 'El enlace no es válido o ya fue utilizado.')
+  if (token !== DEMO_TOKEN || isDemoTokenRevoked) mockError(422, 'El enlace no es válido.')
 }
 
 /**
- * @param {{ email: string, code: string }} verification
- * @returns {Promise<import('../schemas/password-recovery.schema').RecoveryGrant>}
+ * Igual que `POST usuarios/forgot-password`: 200 siempre, exista o no la cuenta. Pedir otro link anula el
+ * anterior, también `demo-reset` hasta recargar.
+ * @param {{ email: string, origin: 'portal' }} request
  */
-export async function verifyRecoveryCode({ email, code }) {
+export async function requestRecoveryLink({ email }) {
   await simulateRequest()
+  if (findActiveAccount(email)?.failsWith === 'network') throw new ApiError({ code: 'NETWORK_ERROR' })
+  isDemoTokenRevoked = true
+  return mockResponse('Si el email existe, recibirás un enlace para restablecer tu contraseña.')
+}
 
-  if (sentCode?.email !== email || Date.now() > sentCode.expiresAt) throw createExpiredError()
-
-  if (code !== DEMO_CODE || !findActiveAccount(email)) {
-    sentCode.failedAttempts += 1
-    if (sentCode.failedAttempts < MAX_FAILED_ATTEMPTS) {
-      throw new ApiError({ code: 'RECOVERY_CODE_INVALID', status: 400 })
-    }
-    sentCode = null
-    throw createExpiredError()
-  }
-
-  sentCode = null
-  grant = {
-    resetToken: `mock-reset:${Date.now()}`,
-    email,
-    expiresAt: Date.now() + VALIDITY_MS,
-  }
-  return recoveryGrantSchema.parse({ resetToken: grant.resetToken })
+/** Igual que `POST usuarios/verify-reset-token`. @param {{ email: string, token: string }} link */
+export async function verifyResetLink(link) {
+  await simulateRequest()
+  assertValidLink(link)
+  return mockResponse('Token válido.')
 }
 
 /**
- * No guarda la contraseña: se sigue ingresando con la de demostración.
- * @param {{ resetToken: string, password: string }} change
+ * Igual que `POST usuarios/reset-password`. No guarda la contraseña: se sigue ingresando con la de
+ * demostración, y el link queda usado hasta recargar.
+ * @param {{ email: string, token: string, password: string, password_confirmation: string }} change
  */
-export async function resetPassword({ resetToken }) {
+export async function resetPassword(change) {
   await simulateRequest()
+  assertValidLink(change)
+  if (change.password === CURRENT_PASSWORD) mockError(422, 'La nueva contraseña no puede ser igual a la actual.')
+  isDemoTokenRevoked = true
+  return mockResponse('Tu contraseña fue actualizada correctamente.')
+}
 
-  if (grant?.resetToken !== resetToken || Date.now() > grant.expiresAt) throw createExpiredError()
-
-  clearLoginLock(grant.email)
-  grant = null
+/** Sin uso: el backend ya no verifica códigos. La conserva el api para useVerifyRecoveryCode.js. */
+export async function verifyRecoveryCode() {
+  await simulateRequest()
+  throw new ApiError({ code: 'RECOVERY_CODE_EXPIRED', status: 410 })
 }

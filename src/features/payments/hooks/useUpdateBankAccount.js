@@ -3,7 +3,7 @@ import { updatePayoutAccount } from '../api/payments.api'
 
 /**
  * Cambia la CLABE o el CBU / CVU. `gcTime: 0`: la cuenta escrita no queda en la caché (D10, FR-025).
- * @param {string} affiliateId
+ * @param {number} affiliateId
  */
 export function useUpdateBankAccount(affiliateId) {
   const queryClient = useQueryClient()

@@ -13,15 +13,15 @@ const PROFILE_TONES = ['bg-avatar text-action', 'bg-avatar-alt text-avatar-alt-i
  * Menú de la cuenta: perfil actual, cambio de afiliado (si hay más de uno) y cierre de sesión. Con
  * `accountLink`, un enlace debajo del perfil solo en el celular (spec 008 D13).
  * @param {{
- *   user: import('../schemas/auth.schema').User,
- *   selectedAffiliateId: string,
- *   onSelectAffiliate: (affiliateId: string) => void,
+ *   affiliates: import('../schemas/auth.schema').AffiliateListItem[],
+ *   selectedAffiliateId: number,
+ *   onSelectAffiliate: (affiliateId: number) => void,
  *   onLogout: () => void,
  *   accountLink?: { to: string, label: string },
  * }} props
  */
 export function AccountMenu({
-  user,
+  affiliates,
   selectedAffiliateId,
   onSelectAffiliate,
   onLogout,
@@ -52,11 +52,12 @@ export function AccountMenu({
     }
   }, [isOpen])
 
-  const current = user.memberships.find(({ affiliateId }) => affiliateId === selectedAffiliateId)
+  const current = affiliates.find(({ id }) => id === selectedAffiliateId)
   if (!current) return null
 
-  const initials = getInitials(user.name)
-  const currentName = getProfileName(user.name, current.affiliateName)
+  const { user } = current
+  const initials = getInitials(user)
+  const currentName = getProfileName(user, current.name)
 
   const handleBlur = ({ relatedTarget }) => {
     if (relatedTarget && !containerRef.current?.contains(relatedTarget)) setIsOpen(false)
@@ -118,20 +119,20 @@ export function AccountMenu({
             </Link>
           )}
 
-          {user.memberships.length > 1 && (
+          {affiliates.length > 1 && (
             <div className="flex flex-col gap-3 border-b border-line-field pb-1">
               <p id={listTitleId} className="text-xs leading-tight font-semibold text-ink-muted">
                 Otros perfiles de afiliado
               </p>
               <ul aria-labelledby={listTitleId} className="max-h-64 overflow-y-auto">
-                {user.memberships.map(({ affiliateId, affiliateName, role }, index) => {
-                  const isCurrent = affiliateId === selectedAffiliateId
+                {affiliates.map(({ id, name, role }, index) => {
+                  const isCurrent = id === selectedAffiliateId
                   return (
-                    <li key={affiliateId}>
+                    <li key={id}>
                       <button
                         type="button"
                         aria-current={isCurrent || undefined}
-                        onClick={() => handleSelect(affiliateId)}
+                        onClick={() => handleSelect(id)}
                         className={`flex min-h-8 w-full cursor-pointer items-center gap-2 rounded-xs px-1 py-2 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-action ${isCurrent ? 'bg-line-field/35' : 'hover:bg-dropzone'}`}
                       >
                         <span
@@ -141,7 +142,7 @@ export function AccountMenu({
                           {initials}
                         </span>
                         <span className="min-w-0 flex-1 text-xs leading-tight font-medium wrap-anywhere">
-                          {getProfileName(user.name, affiliateName)}{' '}
+                          {getProfileName(user, name)}{' '}
                           <span className="text-10 text-ink-muted">· {ROLE_LABELS[role]}</span>
                         </span>
                         {isCurrent && (

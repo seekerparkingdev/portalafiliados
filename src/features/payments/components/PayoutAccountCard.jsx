@@ -14,7 +14,7 @@ const LINK_CLASS =
  * "Tu cuenta de cobro": la cuenta enmascarada, el cambio y los datos pendientes, con su propia carga
  * y error (A9, A13, A14, FR-021 a FR-024).
  * @param {{
- *   affiliateId: string,
+ *   affiliateId: number,
  *   country: 'mx' | 'ar',
  *   canManage: boolean,
  *   savedNotice?: string,

@@ -10,6 +10,7 @@ import {
   NotFoundPage,
   PaymentsPage,
   PayoutDataPage,
+  ResetPasswordPage,
   AccountPage,
   SalesPage,
   SelectAffiliatePage,
@@ -34,8 +35,9 @@ export const router = createBrowserRouter([
 
       // Públicas
       { path: "/ingresar", element: <LoginPage /> },
-      { path: "/activar/:token", element: <ActivationPage /> },
+      { path: "/activar", element: <ActivationPage /> },
       { path: "/recuperar-contrasena", element: <ForgotPasswordPage /> },
+      { path: "/restablecer-contrasena", element: <ResetPasswordPage /> },
       { path: "/r/:token", element: <SharedViewPage /> },
 
       // Privadas

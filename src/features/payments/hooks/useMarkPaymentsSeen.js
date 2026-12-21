@@ -3,7 +3,7 @@ import { markPaymentsSeen } from '../api/payments.api'
 
 /**
  * Marca como visto el pago nuevo al abrir Pagos; al terminar, vuelve a pedir el aviso (D9, FR-033).
- * @param {string} affiliateId
+ * @param {number} affiliateId
  */
 export function useMarkPaymentsSeen(affiliateId) {
   const queryClient = useQueryClient()

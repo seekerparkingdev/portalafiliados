@@ -16,8 +16,11 @@ function assertCountry(mode) {
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   assertCountry(mode);
+  const { VITE_API_PROXY } = loadEnv(mode, process.cwd());
 
   return {
+    // En desarrollo, /api va al backend local para evitar CORS; solo si VITE_API_PROXY está definida.
+    server: VITE_API_PROXY ? { proxy: { "/api": { target: VITE_API_PROXY, changeOrigin: true } } } : undefined,
     devtools: {
       // Remove this `apply` property to enable devtools for build as well
       apply: "serve",

@@ -3,11 +3,11 @@ import { affiliateLinksSchema } from '../schemas/links.schema'
 
 // Contrato propuesto: specs/004-affiliate-links/contracts/api.md
 
-/** @param {string} affiliateId */
+/** @param {number} affiliateId */
 const linksUrl = (affiliateId) => `/affiliates/${encodeURIComponent(affiliateId)}/links`
 
 /**
- * @param {string} affiliateId
+ * @param {number} affiliateId
  * @returns {Promise<import('../schemas/links.schema').AffiliateLinks>}
  */
 export async function getAffiliateLinks(affiliateId) {
@@ -22,7 +22,7 @@ export async function getAffiliateLinks(affiliateId) {
 /**
  * QR (PNG o SVG) o historia de un link, como archivo (D6).
  * @param {{
- *   affiliateId: string,
+ *   affiliateId: number,
  *   linkId: string,
  *   file: import('../schemas/links.schema').LinkFile,
  * }} request

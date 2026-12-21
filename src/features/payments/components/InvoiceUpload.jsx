@@ -44,7 +44,7 @@ function UploadIcon() {
  * Zona para subir o reemplazar la factura: soltar o elegir el PDF (y el XML en México), juntos o de a uno;
  * la lista de elegidos con "Quitar" y "Enviar factura" (A10, A11, A15, FR-015 a FR-017).
  * @param {{
- *   affiliateId: string,
+ *   affiliateId: number,
  *   settlement: import('../schemas/payments.schema').Settlement,
  *   money: { country: 'mx' | 'ar', currency: string },
  *   isPayoutPending: boolean,

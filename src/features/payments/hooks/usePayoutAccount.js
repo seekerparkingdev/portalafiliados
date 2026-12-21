@@ -4,7 +4,7 @@ import { useSectionDisabled } from './useSectionDisabled'
 
 /**
  * Cuenta de cobro enmascarada, con su propia carga y error (D3, FR-021).
- * @param {string} affiliateId
+ * @param {number} affiliateId
  */
 export function usePayoutAccount(affiliateId) {
   const result = useQuery({

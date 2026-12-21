@@ -8,17 +8,28 @@ import { PasswordField } from '@/components/PasswordField'
 import { TextField } from '@/components/TextField'
 import { loginFormSchema } from '../schemas/auth.schema'
 
-const ERROR_MESSAGES = {
-  LOGIN_LOCKED: 'Demasiados intentos. Probá de nuevo en 15 minutos',
-}
 const INVALID_CREDENTIALS_MESSAGE = 'El email o la contraseña no coinciden.'
 const DEFAULT_ERROR_MESSAGE = 'No pudimos conectarnos. Probá de nuevo.'
+// Código del backend para la organización suspendida (COMPANY_SUSPEND).
+const AFFILIATE_SUSPENDED_CODE = 15001
+
+/**
+ * Mensaje bajo el formulario. Por estado y codigo: el texto del backend no se muestra (FR-003, FR-047).
+ * @param {import('@/lib/api-error').ApiError} error
+ */
+function getErrorMessage(error) {
+  if (error.status === 403 && error.codigo === AFFILIATE_SUSPENDED_CODE) {
+    return 'Tu afiliado está suspendido. Contactá a Seeker para más información.'
+  }
+  if (error.status === 403) return 'Tu cuenta está suspendida. Si creés que es un error, contactá a Seeker.'
+  return DEFAULT_ERROR_MESSAGE
+}
 
 /**
  * @param {{
  *   onSubmit: (form: import('../schemas/auth.schema').LoginForm) => void,
  *   isSubmitting: boolean,
- *   errorCode?: string,
+ *   error?: import('@/lib/api-error').ApiError | null,
  *   onDismissError: () => void,
  *   defaultEmail?: string,
  * }} props
@@ -26,7 +37,7 @@ const DEFAULT_ERROR_MESSAGE = 'No pudimos conectarnos. Probá de nuevo.'
 export function LoginForm({
   onSubmit,
   isSubmitting,
-  errorCode,
+  error,
   onDismissError,
   defaultEmail = '',
 }) {
@@ -40,14 +51,12 @@ export function LoginForm({
   })
 
   // Se marcan los dos campos para no revelar cuál falló; editar cualquiera quita la marca.
-  const isRejected = errorCode === 'INVALID_CREDENTIALS'
+  const isRejected = error?.status === 401
   const credentialOptions = { onChange: () => isRejected && onDismissError() }
 
   return (
     <form noValidate onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
-      {errorCode && !isRejected && (
-        <Alert>{ERROR_MESSAGES[errorCode] ?? DEFAULT_ERROR_MESSAGE}</Alert>
-      )}
+      {error && !isRejected && <Alert>{getErrorMessage(error)}</Alert>}
 
       <TextField
         label="Email"

@@ -10,7 +10,7 @@ export function useLogin() {
   return useMutation({
     /** @param {import('../schemas/auth.schema').LoginForm} form */
     mutationFn: ({ email, password }) => login({ email, password }),
-    onSuccess: ({ token }, { remember }) => {
+    onSuccess: (token, { remember }) => {
       // Evita mostrar datos de una sesión anterior.
       queryClient.removeQueries()
       startSession({ token, remember })

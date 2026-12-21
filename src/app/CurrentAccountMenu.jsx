@@ -10,12 +10,12 @@ const ACCOUNT_LINK = { to: '/cuenta', label: 'Cuenta y equipo' }
 /** Conecta el menú de la cuenta con la sesión. Vive en `app` porque los layouts no importan features. */
 export function CurrentAccountMenu() {
   const navigate = useNavigate()
-  const { data: user } = useMe()
+  const { data: affiliates } = useMe()
   const selectedAffiliateId = useSessionStore((state) => state.selectedAffiliateId)
   const selectAffiliate = useSessionStore((state) => state.selectAffiliate)
   const logout = useLogout()
 
-  if (!user || !selectedAffiliateId) return null
+  if (!affiliates || !selectedAffiliateId) return null
 
   const handleSelectAffiliate = (affiliateId) => {
     selectAffiliate(affiliateId)
@@ -25,7 +25,7 @@ export function CurrentAccountMenu() {
 
   return (
     <AccountMenu
-      user={user}
+      affiliates={affiliates}
       selectedAffiliateId={selectedAffiliateId}
       onSelectAffiliate={handleSelectAffiliate}
       onLogout={() => logout.mutate()}

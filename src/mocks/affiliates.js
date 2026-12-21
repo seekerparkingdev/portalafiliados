@@ -1,10 +1,12 @@
 // Afiliados simulados. Solo lo importan archivos de mocks: los de `auth` (configuración), `dashboard`
 // (cifras), `links`, `events`, `sales`, `payments` y `account` deben coincidir. Casos en el quickstart.md de
 // las specs 003 a 008.
+import { env } from '@/config/env'
 
 /**
  * @typedef {Object} MockAffiliate
- * @property {string} affiliateId
+ * @property {number} affiliateId Id numérico, como el del backend: Ocesa es 1 y los demás siguen en orden.
+ * @property {string} key Nombre corto para armar las cuentas simuladas (p. ej. `ocesa`).
  * @property {string} affiliateName
  * @property {Object} access Configuración que define Seeker.
  * @property {MockBehavior} behavior
@@ -47,7 +49,8 @@
  */
 
 const FULL_ACCESS = {
-  country: 'mx',
+  // Una publicación por país (D28 de la spec 001): el de los mocks es el de VITE_COUNTRY.
+  country: env.country,
   currency: 'MXN',
   sharesLinks: true,
   isPaused: false,
@@ -63,14 +66,14 @@ const NO_LINKS = {
 }
 
 /**
- * @param {string} affiliateId
+ * El id numérico se asigna al armar la lista, por orden.
+ * @param {string} key
  * @param {string} affiliateName
  * @param {Object} [access] Diferencias con la configuración completa.
  * @param {MockBehavior} [behavior]
- * @returns {MockAffiliate}
  */
-const createAffiliate = (affiliateId, affiliateName, access = {}, behavior = {}) => ({
-  affiliateId,
+const createAffiliate = (key, affiliateName, access = {}, behavior = {}) => ({
+  key,
   affiliateName,
   access: { ...FULL_ACCESS, ...access },
   behavior,
@@ -104,7 +107,7 @@ const PANEL_AFFILIATES = [
     isPaused: true,
     commissionMode: 'none',
   }),
-  createAffiliate('argentina', 'Argentina', { country: 'ar', currency: 'ARS' }),
+  createAffiliate('argentina', 'Argentina', { currency: 'ARS' }),
   createAffiliate('sin-alcance', 'Sin alcance', {}, { scope: 'empty', neverSold: true }),
   createAffiliate('sin-links-asignados', 'Sin links asignados', {}, {
     scope: 'empty',
@@ -169,20 +172,21 @@ const PANEL_AFFILIATES = [
   createAffiliate('permiso-quitado', 'Permiso quitado', {}, { teamRoleRevoked: true }),
 ]
 
-const AFFILIATES = [OCESA, ...PANEL_AFFILIATES]
+/** @type {MockAffiliate[]} */
+const AFFILIATES = [OCESA, ...PANEL_AFFILIATES].map((affiliate, index) => ({ ...affiliate, affiliateId: index + 1 }))
 
-/** @param {string} affiliateId */
+/** @param {number} affiliateId */
 export const findMockAffiliate = (affiliateId) =>
   AFFILIATES.find((affiliate) => affiliate.affiliateId === affiliateId)
 
 /**
- * Pertenencia de una persona a un afiliado simulado.
- * @param {string} affiliateId
- * @param {'admin' | 'finance' | 'viewer'} role
+ * Pertenencia de una persona a un afiliado simulado, con la forma de la lista de afiliados del backend.
+ * @param {string} key
+ * @param {'admin' | 'finance' | 'read'} role
  */
-export function createMockMembership(affiliateId, role) {
-  const { affiliateName } = findMockAffiliate(affiliateId)
-  return { affiliateId, affiliateName, role }
+export function createMockMembership(key, role) {
+  const { affiliateId, affiliateName, access } = AFFILIATES.find((affiliate) => affiliate.key === key)
+  return { id: affiliateId, name: affiliateName, role, paused: access.isPaused }
 }
 
-export const PANEL_AFFILIATE_IDS = PANEL_AFFILIATES.map(({ affiliateId }) => affiliateId)
+export const PANEL_AFFILIATE_KEYS = PANEL_AFFILIATES.map(({ key }) => key)

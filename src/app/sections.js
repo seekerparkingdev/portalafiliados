@@ -19,7 +19,7 @@ export const PORTAL_SECTIONS = [
     path: '/mis-links',
     label: 'Mis links',
     mobileLabel: 'Links',
-    isEnabled: (access) => access.sharesLinks && access.sections.links,
+    isEnabled: (access) => access.affiliate.shares_links && access.sections.links,
   },
   // Solo en el encabezado: en el celular se llega desde "Ver todos los eventos" de Mi panel (spec 005 FR-004).
   {
@@ -30,7 +30,7 @@ export const PORTAL_SECTIONS = [
     isEnabled: (access) => access.sections.events,
   },
   // Solo con «Detalle por reserva» (spec 006 FR-001).
-  { path: '/ventas', label: 'Ventas', mobileLabel: 'Ventas', isEnabled: (access) => access.sections.sales },
+  { path: '/ventas', label: 'Ventas', mobileLabel: 'Ventas', isEnabled: (access) => access.sections.reservation_detail },
   { path: '/pagos', label: 'Pagos', mobileLabel: 'Pagos', isEnabled: (access) => access.sections.payments },
   // Siempre: lo que se ve depende del rol. En el celular se llega desde el menú de la cuenta (spec 008 D1, D13).
   { path: '/cuenta', label: 'Cuenta', mobileLabel: 'Cuenta', isInBottomNav: false, isEnabled: () => true },

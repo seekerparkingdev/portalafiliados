@@ -3,13 +3,12 @@ const STORAGE_KEY = 'seeker-partners:mocks'
 /**
  * Estado que debe sobrevivir a una recarga. Nunca guarda contraseñas, enlaces, RFC ni CLABE.
  * @typedef {Object} MockState
- * @property {Record<string, number>} failedAttempts Fallos seguidos por email.
- * @property {Record<string, number>} lockedUntil Fin del bloqueo por email, en milisegundos.
  * @property {string[]} usedInvitations Identificadores de escenario, no enlaces.
+ * @property {Record<string, number>} renewedInvitations Cuándo se pidió una invitación nueva, por escenario.
  */
 
 /** @type {MockState} */
-const INITIAL_STATE = { failedAttempts: {}, lockedUntil: {}, usedInvitations: [] }
+const INITIAL_STATE = { usedInvitations: [], renewedInvitations: {} }
 
 /** @returns {MockState} */
 export function readMockState() {

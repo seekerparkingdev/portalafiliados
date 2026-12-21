@@ -18,7 +18,7 @@ const getErrorMessage = (code) =>
 /**
  * Nueva CLABE o CBU / CVU, en el mismo recuadro de la cuenta (A13, FR-022). Solo pide la cuenta nueva.
  * @param {{
- *   affiliateId: string,
+ *   affiliateId: number,
  *   kind: 'clabe' | 'cbu',
  *   onSaved: () => void,
  *   onCancel: () => void,

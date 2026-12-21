@@ -38,7 +38,7 @@ const preferences = new Map()
 
 /**
  * El afiliado, la persona de la sesión y su rol; si no pertenece, `AFFILIATE_FORBIDDEN`.
- * @param {string} affiliateId
+ * @param {number} affiliateId
  */
 function getAccountAffiliate(affiliateId) {
   const affiliate = findMockAffiliate(affiliateId)
@@ -56,8 +56,8 @@ function assertOnline() {
  * Dominio de los emails del equipo: "ocesa.com.mx" como el diseño.
  * @param {import('@/mocks/affiliates').MockAffiliate} affiliate
  */
-const getDomain = ({ affiliateId, access }) =>
-  `${affiliateId.replace(/[^a-z0-9]/g, '')}.com.${access.country === 'ar' ? 'ar' : 'mx'}`
+const getDomain = ({ key, access }) =>
+  `${key.replace(/[^a-z0-9]/g, '')}.com.${access.country === 'ar' ? 'ar' : 'mx'}`
 
 /**
  * @param {string} id
@@ -129,7 +129,7 @@ const sortTeam = (items) =>
 
 /**
  * Equipo del afiliado visto por la persona de la sesión. Solo Admin (FR-002).
- * @param {string} affiliateId
+ * @param {number} affiliateId
  */
 function getTeamState(affiliateId) {
   const { affiliate, role, user } = getAccountAffiliate(affiliateId)
@@ -142,12 +142,12 @@ function getTeamState(affiliateId) {
 /**
  * Acción del equipo: en "Permiso quitado", a partir de la segunda otro Admin ya le cambió el rol a Lectura
  * (FR-031). La primera se acepta y queda anotada.
- * @param {string} affiliateId
+ * @param {number} affiliateId
  */
 function getTeamStateForAction(affiliateId) {
   const state = getTeamState(affiliateId)
   if (state.affiliate.behavior.teamRoleRevoked && hasMockTeamAction(affiliateId)) {
-    setMockSessionRole(affiliateId, 'viewer')
+    setMockSessionRole(affiliateId, 'read')
     throw new ApiError({ code: 'FORBIDDEN_ROLE', status: 403 })
   }
   return state
@@ -183,7 +183,7 @@ function assertKeepsAnAdmin(affiliate, items, target) {
 
 /**
  * Cambia una persona del equipo y devuelve cómo quedó.
- * @param {string} affiliateId
+ * @param {number} affiliateId
  * @param {string} memberId
  * @param {(found: import('../schemas/account.schema').TeamMember, items: import('../schemas/account.schema').TeamMember[], affiliate: import('@/mocks/affiliates').MockAffiliate) => Partial<import('../schemas/account.schema').TeamMember>} change
  */
@@ -196,7 +196,7 @@ function updateMember(affiliateId, memberId, change) {
   return parseExact(teamMemberSchema, updated)
 }
 
-/** @param {string} affiliateId */
+/** @param {number} affiliateId */
 export async function getCompany(affiliateId) {
   await simulateLatency()
   const { affiliate } = getAccountAffiliate(affiliateId)
@@ -225,7 +225,7 @@ export async function getCompany(affiliateId) {
   return parseExact(companySchema, { ...fiscalData, account })
 }
 
-/** @param {string} affiliateId */
+/** @param {number} affiliateId */
 export async function getTeam(affiliateId) {
   await simulateLatency()
   const { affiliate, items } = getTeamState(affiliateId)
@@ -236,7 +236,7 @@ export async function getTeam(affiliateId) {
 
 /**
  * Invita a una persona: queda con la invitación pendiente (FR-015). Email repetido: USER_EXISTS (FR-016).
- * @param {string} affiliateId
+ * @param {number} affiliateId
  * @param {import('../schemas/account.schema').InviteForm} form
  */
 export async function inviteMember(affiliateId, { name, email, role }) {
@@ -255,7 +255,7 @@ export async function inviteMember(affiliateId, { name, email, role }) {
 
 /**
  * Reenvía una invitación pendiente o vencida: vuelve a quedar pendiente (FR-017).
- * @param {string} affiliateId
+ * @param {number} affiliateId
  * @param {string} memberId
  */
 export async function resendInvitation(affiliateId, memberId) {
@@ -272,7 +272,7 @@ export async function resendInvitation(affiliateId, memberId) {
 
 /**
  * Cambia el rol de una persona activa (FR-018, FR-020).
- * @param {string} affiliateId
+ * @param {number} affiliateId
  * @param {string} memberId
  * @param {import('../schemas/account.schema').Role} role
  */
@@ -287,7 +287,7 @@ export async function changeMemberRole(affiliateId, memberId, role) {
 
 /**
  * Quita el acceso: queda desactivada, sin borrar lo que hizo (FR-019, FR-020).
- * @param {string} affiliateId
+ * @param {number} affiliateId
  * @param {string} memberId
  */
 export async function removeMember(affiliateId, memberId) {
@@ -300,14 +300,14 @@ export async function removeMember(affiliateId, memberId) {
 
 /**
  * Avisos de la persona de la sesión en el afiliado (FR-028).
- * @param {string} affiliateId
+ * @param {number} affiliateId
  */
 function getPreferencesKey(affiliateId) {
   const { user } = getAccountAffiliate(affiliateId)
   return `${affiliateId}:${user.id}`
 }
 
-/** @param {string} affiliateId */
+/** @param {number} affiliateId */
 export async function getNotificationPreferences(affiliateId) {
   await simulateLatency()
   const key = getPreferencesKey(affiliateId)
@@ -317,7 +317,7 @@ export async function getNotificationPreferences(affiliateId) {
 
 /**
  * Cambia un aviso, solo para esta persona y este afiliado (FR-029).
- * @param {string} affiliateId
+ * @param {number} affiliateId
  * @param {Partial<import('../schemas/account.schema').NotificationPreferences>} change
  */
 export async function updateNotificationPreference(affiliateId, change) {

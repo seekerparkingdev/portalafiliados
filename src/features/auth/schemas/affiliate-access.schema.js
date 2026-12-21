@@ -1,35 +1,41 @@
 import { z } from 'zod'
+import { roleSchema, sessionUserSchema } from './auth.schema'
 
-// Zod descarta los campos que no están aquí.
+// Respuesta de `GET portal-afiliados/{id_afiliado}/me`. Zod descarta los campos que no están aquí.
 export const affiliateAccessSchema = z.object({
-  affiliateId: z.string().min(1),
-  affiliateName: z.string().min(1),
-  country: z.enum(['mx', 'ar']),
-  currency: z.enum(['MXN', 'ARS']),
-  sharesLinks: z.boolean(),
-  isPaused: z.boolean(),
+  user: sessionUserSchema,
+  affiliate: z.object({
+    id: z.number().int(),
+    name: z.string().min(1),
+    code: z.string().nullable(),
+    shares_links: z.boolean(),
+    paused: z.boolean(),
+    currency: z.enum(['MXN', 'ARS']),
+  }),
+  role: roleSchema,
   sections: z.object({
     links: z.boolean(),
-    payments: z.boolean(),
     events: z.boolean(),
-    sales: z.boolean(),
+    payments: z.boolean(),
+    reservation_detail: z.boolean(),
   }),
-  commissionMode: z.enum(['amount', 'amount_and_value', 'none']),
-  canChooseOrigin: z.boolean(),
+  commission_mode: z.enum(['amount', 'amount_and_value', 'none']),
+  can_choose_origin: z.boolean(),
+  sees_billing_data: z.boolean(),
+  affiliates_count: z.number().int(),
 })
 
 /**
- * Configuración del afiliado elegido. La define Seeker.
+ * Configuración del afiliado elegido, con los nombres del backend. La define Seeker.
  * @typedef {Object} AffiliateAccess
- * @property {string} affiliateId
- * @property {string} affiliateName
- * @property {'mx' | 'ar'} country Formato de cifras y zona horaria.
- * @property {'MXN' | 'ARS'} currency
- * @property {boolean} sharesLinks
- * @property {boolean} isPaused
- * @property {{ links: boolean, payments: boolean, events: boolean, sales: boolean }} sections `events`: si
- *   Seeker habilitó "Resumen de eventos" (spec 005). `sales`: si Seeker activó «Detalle por reserva»:
- *   habilita Ventas (spec 006).
- * @property {'amount' | 'amount_and_value' | 'none'} commissionMode Qué montos ve.
- * @property {boolean} canChooseOrigin Si puede elegir entre todas las ventas y las de sus links.
+ * @property {import('./auth.schema').SessionUser} user
+ * @property {{ id: number, name: string, code: string | null, shares_links: boolean, paused: boolean, currency: 'MXN' | 'ARS' }} affiliate
+ * @property {import('./auth.schema').Role} role
+ * @property {{ links: boolean, events: boolean, payments: boolean, reservation_detail: boolean }} sections
+ *   `events`: "Resumen de eventos" (spec 005). `reservation_detail`: «Detalle por reserva», habilita Ventas (spec 006).
+ * @property {'amount' | 'amount_and_value' | 'none'} commission_mode Qué montos ve.
+ * @property {boolean} can_choose_origin Si puede elegir entre todas las ventas y las de sus links.
+ * @property {boolean} sees_billing_data
+ * @property {number} affiliates_count
+ * @property {'mx' | 'ar'} country No lo manda el backend: es el país de la publicación (`VITE_COUNTRY`, D28).
  */

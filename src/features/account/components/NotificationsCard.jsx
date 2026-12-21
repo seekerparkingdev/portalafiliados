@@ -22,7 +22,7 @@ function getSaveErrorMessage(change) {
 /**
  * "Notificaciones" para los tres roles (US5): cada interruptor se guarda al momento (FR-029).
  * @param {{
- *   affiliateId: string,
+ *   affiliateId: number,
  *   preferences: import('@tanstack/react-query').UseQueryResult<import('../schemas/account.schema').NotificationPreferences>,
  * }} props
  */

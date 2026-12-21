@@ -31,7 +31,7 @@ function getErrorMessage(code, kind) {
  * "Usuarios de tu equipo", solo para Admin (US3, US4): la lista, invitar, reenviar, cambiar el rol y quitar.
  * Los mensajes van arriba de la lista y se van al hacer otra acción (A15).
  * @param {{
- *   affiliateId: string,
+ *   affiliateId: number,
  *   affiliateName: string,
  *   team: import('@tanstack/react-query').UseQueryResult<import('../schemas/account.schema').Team>,
  *   onPermissionLost: () => void,
