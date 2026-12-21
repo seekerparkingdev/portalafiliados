@@ -174,3 +174,10 @@ Fase 1 ─► Fase 2 ─► Historia 1 ─┬─► Historia 2 ─┐
 - Conexión con la API real y los pedidos de `contracts/api.md`: cuando cierre el backend.
 - Emails y recordatorios: los envía Seeker.
 - SC-002 (subir una factura en menos de 2 minutos) se observa en el escenario 2; SC-003 con datos reales, con el backend.
+
+---
+
+## Fase 9: Convergencia
+
+- [X] T042 En `src/mocks/affiliates.js`, agregar el afiliado simulado "RFC que no coincide" con `invoiceMismatch: 'tax_id'` (el comportamiento ya existe en `payments.mock.js`, pero ningún afiliado lo usa) y sumarlo a la tabla de afiliados de `quickstart.md` con "Al subir: El RFC de la factura no coincide." (CUIT con `VITE_COUNTRY=ar`) según FR-032 (partial)
+- [ ] T043 En `src/features/payments/components/SettlementCard.jsx`, decidir "por facturar" o "por cobrar" del aviso de otras abiertas según el estado de esas otras liquidaciones ("por cobrar" si alguna solo espera el pago), no según `requiresInvoice` de la liquidación de la tarjeta; hoy el contrato solo trae `otherOpenCount`, así que antes de implementar hay que consultar al usuario si se suma un dato a `SettlementsPage` (cambio de contrato) según plan A7 y FR-008 (partial). **En espera**: el usuario decidió el 2026-12-21 hacerla cuando cierre el backend (pedido 8 de `contracts/api.md`)
