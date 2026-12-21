@@ -4,6 +4,9 @@ import { useLogout } from '@/features/auth/hooks/useLogout'
 import { useMe } from '@/features/auth/hooks/useMe'
 import { useSessionStore } from '@/lib/session-store'
 
+/** En el celular, "Cuenta" no está en la barra inferior: se llega desde el menú (spec 008 D13). */
+const ACCOUNT_LINK = { to: '/cuenta', label: 'Cuenta y equipo' }
+
 /** Conecta el menú de la cuenta con la sesión. Vive en `app` porque los layouts no importan features. */
 export function CurrentAccountMenu() {
   const navigate = useNavigate()
@@ -26,6 +29,7 @@ export function CurrentAccountMenu() {
       selectedAffiliateId={selectedAffiliateId}
       onSelectAffiliate={handleSelectAffiliate}
       onLogout={() => logout.mutate()}
+      accountLink={ACCOUNT_LINK}
     />
   )
 }

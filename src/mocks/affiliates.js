@@ -1,6 +1,6 @@
 // Afiliados simulados. Solo lo importan archivos de mocks: los de `auth` (configuración), `dashboard`
-// (cifras), `links`, `events`, `sales` y `payments` deben coincidir. Casos en el quickstart.md de las specs
-// 003 a 007.
+// (cifras), `links`, `events`, `sales`, `payments` y `account` deben coincidir. Casos en el quickstart.md de
+// las specs 003 a 008.
 
 /**
  * @typedef {Object} MockAffiliate
@@ -38,6 +38,12 @@
  * @property {'amount' | 'tax_id'} [invoiceMismatch] La factura que suba no coincide.
  * @property {boolean} [paymentsFail] Falla Pagos.
  * @property {boolean} [receiptFails] Falla la descarga del comprobante de pago.
+ * @property {'design' | 'all_states' | 'large'} [team] Equipo de Cuenta y equipo (spec 008). Sin él: `design`.
+ * @property {boolean} [teamLastAdminConflict] Cambiar el rol o quitar a otro Admin responde ROLE_LAST_ADMIN.
+ * @property {boolean} [teamFails] Falla la carga del equipo.
+ * @property {boolean} [companyFails] Falla la carga de los datos de la empresa.
+ * @property {boolean} [notificationsFail] Falla guardar los avisos.
+ * @property {boolean} [teamRoleRevoked] Después de la primera acción del equipo, la persona pasa a Lectura.
  */
 
 const FULL_ACCESS = {
@@ -153,6 +159,14 @@ const PANEL_AFFILIATES = [
   }),
   createAffiliate('cuenta-en-espera', 'Cuenta en espera', {}, { accountOnHold: true }),
   createAffiliate('factura-que-no-coincide', 'Factura que no coincide', {}, { invoiceMismatch: 'amount' }),
+  createAffiliate('rfc-que-no-coincide', 'RFC que no coincide', {}, { invoiceMismatch: 'tax_id' }),
+  // Cuenta y equipo (spec 008).
+  createAffiliate('equipo-completo', 'Equipo completo', {}, { team: 'all_states' }),
+  createAffiliate('equipo-grande', 'Equipo grande', {}, { team: 'large' }),
+  createAffiliate('ultimo-admin', 'Último Admin', {}, { teamLastAdminConflict: true }),
+  createAffiliate('falla-cuenta', 'Falla Cuenta', {}, { companyFails: true, teamFails: true }),
+  createAffiliate('falla-al-guardar-avisos', 'Falla al guardar avisos', {}, { notificationsFail: true }),
+  createAffiliate('permiso-quitado', 'Permiso quitado', {}, { teamRoleRevoked: true }),
 ]
 
 const AFFILIATES = [OCESA, ...PANEL_AFFILIATES]

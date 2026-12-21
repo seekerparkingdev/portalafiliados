@@ -32,4 +32,6 @@ export const PORTAL_SECTIONS = [
   // Solo con «Detalle por reserva» (spec 006 FR-001).
   { path: '/ventas', label: 'Ventas', mobileLabel: 'Ventas', isEnabled: (access) => access.sections.sales },
   { path: '/pagos', label: 'Pagos', mobileLabel: 'Pagos', isEnabled: (access) => access.sections.payments },
+  // Siempre: lo que se ve depende del rol. En el celular se llega desde el menú de la cuenta (spec 008 D1, D13).
+  { path: '/cuenta', label: 'Cuenta', mobileLabel: 'Cuenta', isInBottomNav: false, isEnabled: () => true },
 ]

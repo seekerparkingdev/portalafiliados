@@ -26,6 +26,11 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - Feature 007 (`specs/007-affiliate-payments`, Pagos 4.5): 41 tareas hechas (2026-12-18); carga 2,9 s de 3 s. Datos para cobrar
   compartidos: `payout-country.js` en `src/config`, esquema en `src/utils`, campos en `src/components`; cuentas
   simuladas en `src/mocks/accounts.js` (el mock de Pagos necesita el rol). Probar con `panel@seeker.test`.
+- Feature 008 (`specs/008-account-team`, Cuenta y equipo 4.8): 36 tareas hechas (2026-12-21); carga 2,9 s de 3 s. Cuenta de cobro y datos fiscales
+  simulados compartidos con Pagos en `src/mocks/payout-accounts.js`; el rol llega en el contexto del gate. Encabezado: menos espacio entre 768 y
+  1023 px por la sexta sección. La comparación con el Figma fue por medidas (sin cuota). Incluye
+  Notificaciones del Figma; «Ver como afiliado» va aparte; "Editar datos" muestra el aviso provisional (pendiente de producto).
+  Dudas de 4.8 ya cargadas en "Dudas afiliados" (2026-12-21): resueltas en "4.8 · Cuenta y equipo"; pendientes en "Cuenta y equipo".
 - Antes de publicar: API real (contratos en espera), `X-Robots-Tag` y compresión en el servidor.
 - Repo con remoto en GitHub (`origin`, rama `master`).
 
@@ -73,5 +78,5 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 
 ## Próximos pasos
 
-- Pagos 007 listo; sigue `/speckit-converge`. Después Cuenta y equipo (4.8).
+- Pagos 007: convergencia (2026-12-21); T042 hecha ("RFC que no coincide"); T043 queda para cuando cierre el backend (pedido 8 de su `contracts/api.md`). Cuenta y equipo (008): convergencia hecha (T037–T040); T041 (comparar con la captura del Figma) cuando vuelva la cuota.
 - Elegir test runner (probablemente Vitest + Testing Library).

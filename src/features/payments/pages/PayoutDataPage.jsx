@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
-import { Link, Navigate, useNavigate, useOutletContext } from 'react-router'
+import { Link, Navigate, useLocation, useNavigate, useOutletContext } from 'react-router'
 import { Alert } from '@/components/Alert'
 import { Button } from '@/components/Button'
 import { PayoutDataFields } from '@/components/PayoutDataFields'
@@ -10,6 +10,12 @@ import { usePayoutAccount } from '../hooks/usePayoutAccount'
 import { useSavePayoutData } from '../hooks/useSavePayoutData'
 import { useSettlements } from '../hooks/useSettlements'
 
+/** Desde Cuenta y equipo se vuelve ahí; desde cualquier otro lado, a Pagos (spec 008 D5). */
+const RETURN_PATHS = new Set(['/cuenta'])
+
+/** @param {unknown} returnTo */
+const getReturnPath = (returnTo) => (RETURN_PATHS.has(returnTo) ? returnTo : '/pagos')
+
 /** @param {string | undefined} code */
 const getErrorMessage = (code) =>
   code === 'FORBIDDEN_ROLE'
@@ -18,28 +24,29 @@ const getErrorMessage = (code) =>
 
 /**
  * "Completar datos para cobrar": los mismos campos del paso 2 de la activación, para quien los salteó
- * (A14, FR-024). Solo Admin y Finanzas, y solo con los datos pendientes; si no, vuelve a `/pagos`.
+ * (A14, FR-024). Solo Admin y Finanzas, y solo con los datos pendientes; si no, vuelve a donde vino.
  */
 export default function PayoutDataPage() {
   const { affiliateId } = useOutletContext()
+  const returnPath = getReturnPath(useLocation().state?.returnTo)
   const settlements = useSettlements(affiliateId, 1)
   const account = usePayoutAccount(affiliateId)
 
   if (settlements.isPending || account.isPending) return <Spinner className="flex-1" />
   const canManage = settlements.data?.canManage ?? false
-  if (!canManage || account.data?.status !== 'pending') return <Navigate to="/pagos" replace />
-  return <PayoutDataForm affiliateId={affiliateId} />
+  if (!canManage || account.data?.status !== 'pending') return <Navigate to={returnPath} replace />
+  return <PayoutDataForm affiliateId={affiliateId} returnPath={returnPath} />
 }
 
-/** @param {{ affiliateId: string }} props */
-function PayoutDataForm({ affiliateId }) {
+/** @param {{ affiliateId: string, returnPath: string }} props */
+function PayoutDataForm({ affiliateId, returnPath }) {
   const navigate = useNavigate()
   const form = useForm({ resolver: zodResolver(payoutCountry.schema), defaultValues: PAYOUT_DATA_DEFAULTS })
   const save = useSavePayoutData(affiliateId)
 
   const submit = form.handleSubmit((values) =>
     save.mutate(values, {
-      onSuccess: () => navigate('/pagos', { replace: true, state: { payoutDataSaved: true } }),
+      onSuccess: () => navigate(returnPath, { replace: true, state: { payoutDataSaved: true } }),
     }),
   )
 
@@ -60,7 +67,7 @@ function PayoutDataForm({ affiliateId }) {
           <Button type="submit" size="lg" className="sm:flex-1" isLoading={save.isPending} loadingLabel="Guardando…">
             Guardar
           </Button>
-          <Button as={Link} to="/pagos" size="lg" variant="secondary" isDisabled={save.isPending}>
+          <Button as={Link} to={returnPath} size="lg" variant="secondary" isDisabled={save.isPending}>
             Cancelar
           </Button>
         </div>
