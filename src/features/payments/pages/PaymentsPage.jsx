@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useLocation, useOutletContext } from 'react-router'
+import { useLocation, useNavigate, useOutletContext } from 'react-router'
 import { Button } from '@/components/Button'
 import { Pagination } from '@/components/Pagination'
 import { Spinner } from '@/components/Spinner'
@@ -57,7 +57,15 @@ function Payments() {
   const { affiliateId, country, currency } = useOutletContext()
   const money = { country, currency }
   const location = useLocation()
-  const savedNotice = location.state?.payoutDataSaved ? PAYOUT_DATA_SAVED_NOTICE : undefined
+  const navigate = useNavigate()
+  // "Guardamos tus datos" se muestra una sola vez: se toma al entrar y se borra del historial, para que no
+  // vuelva al recargar ni al volver atrás (plan A14).
+  const [savedNotice] = useState(() => (location.state?.payoutDataSaved ? PAYOUT_DATA_SAVED_NOTICE : undefined))
+  useEffect(() => {
+    if (location.state?.payoutDataSaved) {
+      navigate({ pathname: location.pathname, search: location.search }, { replace: true, state: null })
+    }
+  }, [location.state, location.pathname, location.search, navigate])
 
   const [page, setPage] = useState(1)
   const settlements = useSettlements(affiliateId, page)
