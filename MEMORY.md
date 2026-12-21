@@ -32,7 +32,9 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
   Notificaciones del Figma; «Ver como afiliado» va aparte; "Editar datos" muestra el aviso provisional (pendiente de producto).
   Dudas de 4.8 ya cargadas en "Dudas afiliados" (2026-12-21): resueltas en "4.8 · Cuenta y equipo"; pendientes en "Cuenta y equipo".
 - Antes de publicar: API real (contratos en espera), `X-Robots-Tag` y compresión en el servidor.
-- Repo con remoto en GitHub (`origin`, rama `master`).
+- Repo en `seekerparkingdev/portalafiliados` (`origin`, rama `master`) desde 2026-12-21; el anterior,
+  `Tomasdmiguel/Afiliados`, quedó como remoto `old`. Pendiente de un admin: rama por defecto a `master`
+  (hoy `feat/cuenta-y-equipo`, que después se borra) y crear `staging`. La cuenta `Tomasdmiguel` tiene push, no admin.
 
 ## Decisiones (y por qué)
 
