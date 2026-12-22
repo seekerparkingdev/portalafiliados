@@ -1,40 +1,38 @@
 import { useMemo, useState } from 'react'
+import { getLinkName } from '@/utils/link-destination'
+import { normalizeText } from '@/utils/normalize-text'
 
 /** @typedef {'all' | 'venue' | 'event'} LinkKindFilter */
-
-/**
- * Texto para comparar sin mayúsculas ni acentos: "Autódromo" y "AUTODROMO" coinciden (D5).
- * @param {string} text
- */
-const normalize = (text) => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim()
 
 /**
  * Tipo elegido, búsqueda y la lista que queda (FR-009, FR-010). Se filtra en el navegador, sobre la
  * lista ya cargada (D4). Al cambiar de afiliado la página se vuelve a montar y empieza de cero.
  * @param {import('../schemas/links.schema').AffiliateLink[]} links
+ * @param {string} affiliateName Nombre de los links a la página del afiliado, para la búsqueda.
  */
-export function useLinkFilters(links) {
+export function useLinkFilters(links, affiliateName) {
   const [kind, setKind] = useState(/** @type {LinkKindFilter} */ ('all'))
   const [search, setSearch] = useState('')
 
-  // El link principal cuenta y aparece solo en "Todos".
+  // Los links a la página del afiliado cuentan y aparecen solo en "Todos".
   const counts = useMemo(
     () => ({
       all: links.length,
-      venue: links.filter((link) => link.kind === 'venue').length,
-      event: links.filter((link) => link.kind === 'event').length,
+      venue: links.filter((link) => link.destination.type === 'venue').length,
+      event: links.filter((link) => link.destination.type === 'event').length,
     }),
     [links],
   )
 
   const filteredLinks = useMemo(() => {
-    const query = normalize(search)
+    const query = normalizeText(search)
     return links.filter(
       (link) =>
-        (kind === 'all' || link.kind === kind) &&
-        (!query || normalize(`${link.name} ${link.venueName ?? ''}`).includes(query)),
+        (kind === 'all' || link.destination.type === kind) &&
+        (!query ||
+          normalizeText(`${getLinkName(link, affiliateName)} ${link.destination.venue?.name ?? ''}`).includes(query)),
     )
-  }, [links, kind, search])
+  }, [links, affiliateName, kind, search])
 
   const showAll = () => {
     setKind('all')

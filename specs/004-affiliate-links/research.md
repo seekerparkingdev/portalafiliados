@@ -67,3 +67,25 @@ Decisiones técnicas del plan. Cada una dice qué se eligió, por qué y qué se
 - **Decisión**: los clicks, registros y ventas de cada link se calculan a partir de su identificador, siempre iguales. No se intenta que sumen lo que muestra Mi panel.
 - **Por qué**: Mis links muestra totales desde la creación del link (FR-007) y Mi panel muestra un período; no son comparables. Basta con que cada número sea estable entre recargas.
 - **Descartado**: reutilizar el generador de ventas de `dashboard`, que no se puede importar desde otra feature.
+
+## D12. El contrato del backend, con sus nombres (2026-12-22)
+
+- **Decisión**: el esquema usa los nombres del backend y los mocks pasan a esa forma, como en la spec 003 (D10). Reemplaza los nombres de D9 y el `slug` de D6. El estado, el orden, el descuento y el mensaje siguen llegando resueltos.
+- **Por qué**: una sola forma para los mocks y la API, sin traducción.
+
+## D13. Se comparte según `can_download`
+
+- **Decisión**: los botones de compartir y descargar se activan con `can_download`; `status` solo decide la etiqueta y el motivo.
+- **Por qué**: es la misma regla con la que el backend acepta o rechaza las descargas; ya incluye la pausa del afiliado.
+- **Descartado**: repetir en la pantalla la lista de estados vigentes.
+
+## D14. Errores de descarga por estado HTTP
+
+- **Decisión**: 409 y 404 significan "ya no disponible". No se lee el `codigo`.
+- **Por qué**: al pedir un archivo, el cuerpo del error también llega como archivo. El estado alcanza para distinguirlos.
+
+## D15. Link largo en un renglón
+
+- **Decisión**: se corta solo a la vista, con `truncate`. El texto completo sigue en la página: seleccionarlo a mano también da el link entero.
+- **Por qué**: FR-005 y FR-012, sin perder la atribución de la venta.
+- **Descartado**: recortar el texto en JavaScript.

@@ -10,7 +10,11 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
   `/r/demo-pin` (PIN `482913`). Probada contra el backend con PIN y link público. No usar `git stash pop`.
 - 003 Mi panel (4.2/4.6): conectada y probada con el backend real el 2026-12-22 (su Phase 18).
   Falta medir la velocidad con el backend desplegado: contra la base de develop tarda ~11 s por la red.
-- 004 Mis links, 005 Eventos, 006 Ventas, 007 Pagos y 008 Cuenta y equipo: hechas con mocks;
+- 004 Mis links (4.3): conectada y probada con el backend el 2026-12-22 (sus Phases 19 a 21); falta probar el QR en PNG
+  y la historia (al Docker local le falta `puppeteer`).
+- Los porcentajes del backend llegan en % (12.5 es 12,5 %). Con acortador, `updated_at` será la hora de los clicks: ahí
+  revisar «actualizado hace…» en 002 y 003 (hoy cuenta desde que llegan las cifras).
+- 005 Eventos, 006 Ventas, 007 Pagos y 008 Cuenta y equipo: hechas con mocks;
   se prueban con `panel@seeker.test`. Carga 2,9 s de 3 s en 4G (sin margen). El backend ya tiene endpoints para
   todas (sin conectar). Pendientes: 007 T043 (cuando cierre el backend) y 008 T041 (Figma, sin cuota).
 - Backend: `Backend v2/backoffice-backend` (rama `feature-portal-afiliados`), Docker en `http://localhost`, Mailpit

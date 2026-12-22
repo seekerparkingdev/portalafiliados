@@ -1,86 +1,58 @@
 import { z } from 'zod'
 
-// Contrato: specs/004-affiliate-links/data-model.md. Zod descarta los campos que no están aquí; en los
-// mocks, `parseExact` los rechaza. Nunca llegan montos, porcentajes ni bases de comisión (FR-026).
+// Contrato del backend: specs/004-affiliate-links/data-model.md. Zod descarta los campos que no están
+// aquí; en los mocks, `parseExact` los rechaza. Nunca llegan montos, porcentajes ni bases de comisión (FR-026).
 
 const countSchema = z.int().min(0)
-const dateSchema = z.iso.date()
+const namedSchema = z.object({ id: z.int(), name: z.string().min(1) })
+// AAAA-MM-DD HH:mm:ss, sin zona horaria.
+const dateTimeSchema = z.string().regex(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/)
 
-const affiliateLinkSchema = z
-  .object({
-    id: z.string().min(1),
-    kind: z.enum(['main', 'venue', 'event']),
-    name: z.string().min(1),
-    venueName: z.string().min(1).optional(),
-    dateFrom: dateSchema.optional(),
-    dateTo: dateSchema.optional(),
-    url: z.url(),
-    slug: z.string().min(1),
-    discount: z
-      .object({ type: z.enum(['percentage', 'amount']), value: z.number().positive() })
-      .optional(),
-    expiresAt: dateSchema.optional(),
-    status: z.enum(['active', 'expiring', 'expired', 'paused']),
-    attribution: z.enum(['commission', 'tracking']),
-    clicks: countSchema,
-    registrations: countSchema,
-    sales: countSchema,
-    shareMessage: z.string().min(1),
-  })
-  .superRefine((link, context) => {
-    // Venue y fechas solo en eventos.
-    if (link.kind === 'event') return
-    for (const field of ['venueName', 'dateFrom', 'dateTo']) {
-      if (link[field] !== undefined) {
-        context.addIssue({ code: 'custom', path: [field], message: 'Solo en links de eventos' })
-      }
-    }
-  })
+const affiliateLinkSchema = z.object({
+  id: z.int(),
+  is_main: z.boolean(),
+  destination: z.object({
+    type: z.enum(['affiliate', 'venue', 'event']),
+    venue: namedSchema.nullable(),
+    event: namedSchema.extend({ date: dateTimeSchema.nullable() }).nullable(),
+  }),
+  url: z.url(),
+  discount: z.object({ type: z.enum(['percentage', 'fixed']), value: z.number().positive() }).nullable(),
+  expires_at: dateTimeSchema.nullable(),
+  status: z.enum(['active', 'expiring', 'expired', 'paused', 'cancelled']),
+  generates_commission: z.boolean(),
+  metrics: z.object({ clicks: countSchema, registrations: countSchema, sales: countSchema }),
+  share_message: z.string().min(1),
+  can_download: z.boolean(),
+})
 
-export const affiliateLinksSchema = z
-  .object({
-    links: z.array(affiliateLinkSchema),
-    updatedAt: z.iso.datetime({ offset: true }),
-  })
-  .superRefine(({ links }, context) => {
-    if (links.filter(({ kind }) => kind === 'main').length > 1) {
-      context.addIssue({ code: 'custom', path: ['links'], message: 'Como mucho un link principal' })
-    }
-    if (new Set(links.map(({ id }) => id)).size !== links.length) {
-      context.addIssue({ code: 'custom', path: ['links'], message: 'Los id deben ser únicos' })
-    }
-  })
+/** Ya ordenados por el sistema de Seeker (FR-008). */
+export const affiliateLinksSchema = z.array(affiliateLinkSchema)
 
 /**
- * @typedef {'active' | 'expiring' | 'expired' | 'paused'} LinkStatus `expiring`: vence en 7 días o
- * menos. Lo decide el sistema de Seeker.
+ * @typedef {'active' | 'expiring' | 'expired' | 'paused' | 'cancelled'} LinkStatus `expiring`: vence en 7
+ * días o menos. `expired`: venció o su evento ya terminó. `cancelled`: se canceló su evento.
  */
 
 /**
  * @typedef {object} AffiliateLink
- * @property {string} id Único dentro del afiliado.
- * @property {'main' | 'venue' | 'event'} kind Como mucho un `main`.
- * @property {string} name Venue o evento; en `main`, el del afiliado.
- * @property {string} [venueName] Solo en `event`.
- * @property {string} [dateFrom] AAAA-MM-DD. Solo en `event`.
- * @property {string} [dateTo] AAAA-MM-DD. Ausente si dura un día.
- * @property {string} url Link corto.
- * @property {string} slug Última parte del link; da nombre a los archivos.
- * @property {{ type: 'percentage' | 'amount', value: number }} [discount] Del cliente, no la comisión.
- * Ausente si no tiene, si el afiliado está en pausa o si el link está vencido o pausado.
- * @property {string} [expiresAt] AAAA-MM-DD. Ausente si no vence.
+ * @property {number} id
+ * @property {boolean} is_main Link principal, el mismo de Mi panel. Como mucho uno en la lista.
+ * @property {{
+ *   type: 'affiliate' | 'venue' | 'event',
+ *   venue: { id: number, name: string } | null,
+ *   event: { id: number, name: string, date: string | null } | null,
+ * }} destination `affiliate` lleva a la página del afiliado, sin venue ni evento.
+ * @property {string} url
+ * @property {{ type: 'percentage' | 'fixed', value: number } | null} discount Del cliente, no la comisión.
+ * `null` si no tiene o si el link no se puede compartir.
+ * @property {string | null} expires_at `null` si no vence.
  * @property {LinkStatus} status
- * @property {'commission' | 'tracking'} attribution "Genera comisión" o "Solo seguimiento".
- * @property {number} clicks Totales desde que se creó el link; sin bots.
- * @property {number} registrations
- * @property {number} sales
- * @property {string} shareMessage Mensaje listo, con el link corto al final.
- */
-
-/**
- * @typedef {object} AffiliateLinks
- * @property {AffiliateLink[]} links Ya ordenados (FR-008).
- * @property {string} updatedAt Última actualización de las cifras.
+ * @property {boolean} generates_commission "Genera comisión" o "Solo seguimiento".
+ * @property {{ clicks: number, registrations: number, sales: number }} metrics Totales desde que se creó
+ * el link; clicks sin bots.
+ * @property {string} share_message Mensaje listo, con el link al final.
+ * @property {boolean} can_download Si se puede compartir y descargar; `false` también con el afiliado en pausa.
  */
 
 /** @typedef {'qr-png' | 'qr-svg' | 'story'} LinkFile */

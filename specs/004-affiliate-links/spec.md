@@ -4,7 +4,7 @@
 
 **Creada**: 2026-12-18
 
-**Estado**: Borrador, sin aclaraciones pendientes
+**Estado**: Hecha con mocks; conectada y probada con el backend el 2026-12-22; faltan el QR en PNG y la historia reales, y medir la velocidad con el backend desplegado
 
 **Pedido original**: "Mis links (pantallas 4.3 y 4.3b): el afiliado no crea ni edita links; solo los ve, copia y comparte. La sección aparece solo si el afiliado participa compartiendo links y tiene habilitada «Links y QR»; si está apagada, se oculta de la navegación y el sistema la rechaza. Nunca se muestra el porcentaje, monto fijo, tipo de regla ni base de la comisión: solo si el link «Genera comisión» o es de «Solo seguimiento». Una tarjeta por link con destino (página del afiliado, venue o evento), link corto, descuento para el cliente y vencimiento, tipo de atribución, clicks válidos y ventas, y estado (Activo, Vence pronto —7 días o menos—, Vencido o Pausado). Mensaje prearmado para compartir; copiar con «¡Copiado!» durante 2 segundos; compartir por WhatsApp o con el menú del dispositivo; QR en PNG y SVG; historia de 1080 × 1920 px generada por Seeker con plantilla fija, deshabilitada si el link venció. En menos de 768 px, barra inferior de 4 pestañas y botón de copiar de 44 px como mínimo, sin desplazamiento horizontal. Con el afiliado en pausa o el link vencido, el link deja de aplicar descuento y redirige según «Al vencer»."
 
@@ -32,6 +32,17 @@ Archivo de Figma "Seeker Side Proyects + Ajustes", página "Seeker Parking V.2 -
 - P: ¿De qué período son las cifras de cada tarjeta? → R: totales desde que se creó el link, sin filtro de fechas (FR-007).
 - P: ¿Qué cifras muestra cada tarjeta? → R: Clicks, Registros y Ventas, como el diseño (FR-007).
 - P: Con el afiliado en pausa, ¿qué se ve en el lugar del descuento? → R: "Ya no aplica descuento", como en los links vencidos o pausados (FR-022).
+
+### Sesión 2026-12-22
+
+Decisiones para conectar la pantalla con el backend real.
+
+- P: ¿Quién marca "Vence pronto" y ordena las tarjetas? → R: el sistema de Seeker; el portal muestra el estado y el orden que recibe (FR-006, FR-008).
+- P: ¿Cómo se ve el link de un evento cancelado? → R: con la etiqueta "Evento cancelado", al final de la lista, con sus cifras y sin poder compartirlo ni descargarlo, como un link vencido o pausado (FR-006, FR-008, FR-023).
+- P: ¿Cómo se muestra el link mientras no haya acortador? → R: en un renglón, cortado con "…". "Copiar" copia siempre el link completo y, si falla, el aviso lo muestra completo (FR-005, FR-012).
+- P: ¿Qué pasa con el link de un evento que ya terminó, si no tiene vencimiento? → R: el sistema de Seeker lo informa como vencido: no se comparte ni se descarga, y sus cifras se siguen viendo (FR-006, FR-023).
+- P: ¿Cuál es el link principal si hay más de un link a la página del afiliado? → R: el vigente más viejo, el mismo que en Mi panel; lo indica el sistema de Seeker. Los demás llevan "Página del afiliado" con "Todos tus venues" y se ordenan según su estado y sus ventas (FR-005, FR-008).
+- P: ¿Y si ninguno está vigente? → R: no hay link principal; van con los vencidos y pausados (FR-008).
 
 ## Escenarios de usuario y pruebas *(obligatorio)*
 
@@ -119,7 +130,7 @@ La persona elige un link y obtiene un texto listo para pegar en sus redes, con e
 1. **Dado** la sección "Mensaje listo para compartir", **Cuando** elige un link, **Entonces** ve el mensaje de ese link, con el descuento si tiene, y el link corto al final.
 2. **Dado** un mensaje, **Cuando** toca "Copiar mensaje", **Entonces** se copia el texto completo y el botón muestra «¡Copiado!» durante 2 segundos.
 3. **Dado** un link vigente, **Cuando** toca "Descargar historia (1080×1920)", **Entonces** descarga la imagen de ese link generada por Seeker.
-4. **Dado** un link vencido o pausado, **Cuando** lo elige, **Entonces** "Copiar mensaje" y "Descargar historia" quedan desactivados y se explica por qué.
+4. **Dado** un link vencido, pausado o de un evento cancelado, **Cuando** lo elige, **Entonces** "Copiar mensaje" y "Descargar historia" quedan desactivados y se explica por qué.
 5. **Dado** que la historia no se puede generar o el link venció mientras tanto, **Cuando** intenta descargarla, **Entonces** ve un aviso con el motivo, sin descarga.
 
 ---
@@ -130,14 +141,15 @@ La persona entiende por qué un link ya no le sirve, o por qué no puede compart
 
 **Por qué esta prioridad**: Es poco frecuente, pero sin explicación genera consultas a Seeker.
 
-**Prueba independiente**: Abrir Mis links con links vencidos y pausados, y con el afiliado en pausa.
+**Prueba independiente**: Abrir Mis links con links vencidos, pausados y de eventos cancelados, y con el afiliado en pausa.
 
 **Escenarios de aceptación**:
 
-1. **Dado** un link vencido o pausado, **Cuando** mira su tarjeta, **Entonces** ve "Vencido" o "Pausado" y que el link ya no aplica descuento.
-2. **Dado** un link vencido o pausado, **Cuando** intenta compartirlo, **Entonces** copiar, WhatsApp, "Más" y QR están desactivados, y en "Mensaje listo para compartir" también "Copiar mensaje" y "Descargar historia", con el motivo a la vista.
+1. **Dado** un link vencido, pausado o de un evento cancelado, **Cuando** mira su tarjeta, **Entonces** ve "Vencido", "Pausado" o "Evento cancelado" y que el link ya no aplica descuento.
+2. **Dado** un link vencido, pausado o de un evento cancelado, **Cuando** intenta compartirlo, **Entonces** copiar, WhatsApp, "Más" y QR están desactivados, y en "Mensaje listo para compartir" también "Copiar mensaje" y "Descargar historia", con el motivo a la vista.
 3. **Dado** un afiliado en pausa, **Cuando** abre Mis links, **Entonces** ve "Tu cuenta está en pausa" y "Tus links no generan comisiones nuevas.", "Ya no aplica descuento" en lugar del descuento, y con copiar, compartir, QR, mensaje e historia desactivados, como en Mi panel.
 4. **Dado** un afiliado en pausa, **Cuando** mira sus links, **Entonces** sigue viendo sus clicks, registros y ventas.
+5. **Dado** el link de un evento que ya terminó, aunque no tenga vencimiento, **Cuando** mira su tarjeta, **Entonces** ve "Vencido" y no puede compartirlo.
 
 ---
 
@@ -146,9 +158,10 @@ La persona entiende por qué un link ya no le sirve, o por qué no puede compart
 - **Sección apagada o el afiliado no comparte links**: Mis links no aparece en la navegación, y entrar por la dirección lleva a Mi panel (como en la spec 003).
 - **Afiliado sin links**: se indica que todavía no tiene links y que Seeker se los asigna; no es un error.
 - **Afiliado con solo el link principal**: se ve esa tarjeta; "Venues (0)" y "Eventos (0)" muestran el aviso de sin resultados.
+- **Más de un link a la página del afiliado**: solo uno dice "Tu link principal"; los demás, "Página del afiliado". Si ninguno está vigente, ninguno es el principal.
 - **Muchos links**: todos se pueden recorrer y filtrar sin desplazar la página hacia los lados.
 - **Nombres largos**: pasan a otra línea sin cortarse ni romper la tarjeta.
-- **Link corto largo**: se ve completo o pasa a otra línea; nunca se corta.
+- **Link largo**: se ve en un renglón, cortado con "…"; copiarlo siempre da el link completo.
 - **El navegador no permite copiar**: se avisa que no se pudo y se muestra el link para seleccionarlo; no se muestra «¡Copiado!».
 - **La persona cierra el menú de compartir sin elegir**: no es un error.
 - **WhatsApp no está instalado**: se abre WhatsApp Web o la página de WhatsApp, según el dispositivo.
@@ -171,20 +184,20 @@ La persona entiende por qué un link ya no le sirve, o por qué no puede compart
 **Lista de links**
 
 - **FR-004**: DEBE mostrar el título "Mis links", el texto "Copiá y compartí el link exacto de cada venue o evento. Cada venta queda registrada a tu nombre." y una tarjeta por link asignado.
-- **FR-005**: Cada tarjeta DEBE mostrar: el tipo ("Tu link principal", "Venue" o "Evento"); el nombre; para eventos, el venue y la fecha o rango de fechas, para venues, "Todos los eventos del venue", y para el link principal, "Todos tus venues"; el vencimiento ("Vence <fecha>" o "Sin vencimiento"); el link corto con "Copiar"; el descuento para el cliente ("<descuento> off cliente" o "Sin descuento"); "Genera comisión" o "Solo seguimiento"; Clicks, Registros y Ventas; y los botones "WhatsApp", "QR" y "Más".
-- **FR-006**: Cada tarjeta DEBE mostrar el estado del link cuando no está activo: "Vence pronto" (vence en 7 días o menos), "Vencido" o "Pausado". El estado lo informa el sistema de Seeker.
+- **FR-005**: Cada tarjeta DEBE mostrar: el tipo ("Tu link principal", "Página del afiliado", "Venue" o "Evento"); el nombre; para eventos, el venue y la fecha, para venues, "Todos los eventos del venue", y para el link principal y los demás a la página del afiliado, "Todos tus venues"; el vencimiento ("Vence <fecha>" o "Sin vencimiento"); el link en un renglón, cortado con "…" si no entra, con "Copiar"; el descuento para el cliente ("<descuento> off cliente" o "Sin descuento"); "Genera comisión" o "Solo seguimiento"; Clicks, Registros y Ventas; y los botones "WhatsApp", "QR" y "Más".
+- **FR-006**: Cada tarjeta DEBE mostrar el estado del link cuando no está activo: "Vence pronto" (vence en 7 días o menos), "Vencido", "Pausado" o "Evento cancelado". El link de un evento que ya terminó es "Vencido", tenga o no vencimiento. El estado lo informa el sistema de Seeker.
 - **FR-007**: Cada tarjeta DEBE mostrar Clicks, Registros y Ventas totales desde que se creó el link, sin filtro de fechas: los clicks válidos (sin bots), los registros y las ventas atribuidas al link, tal como las entrega el sistema de Seeker.
-- **FR-008**: El orden de las tarjetas DEBE ser: primero el link principal, después las vigentes, después las vencidas y pausadas; dentro de cada grupo, de más a menos ventas.
+- **FR-008**: El orden de las tarjetas DEBE ser: primero el link principal, si hay (como mucho uno, el que indica el sistema de Seeker), después las vigentes, después las vencidas, pausadas y de eventos cancelados; dentro de cada grupo, de más a menos ventas. El orden lo entrega el sistema de Seeker.
 
 **Encontrar un link**
 
-- **FR-009**: DEBE permitir filtrar por "Todos (N)", "Venues (N)" y "Eventos (N)", con la cantidad de cada uno; empieza en "Todos". El link principal cuenta y aparece solo en "Todos".
+- **FR-009**: DEBE permitir filtrar por "Todos (N)", "Venues (N)" y "Eventos (N)", con la cantidad de cada uno; empieza en "Todos". Los links a la página del afiliado, el principal incluido, cuentan y aparecen solo en "Todos".
 - **FR-010**: DEBE permitir buscar por nombre del venue o evento con "Buscar lugar o evento", sin distinguir mayúsculas ni acentos, combinado con el filtro de tipo.
 - **FR-011**: Si la búsqueda no encuentra links, DEBE decirlo y ofrecer limpiarla.
 
 **Copiar y compartir**
 
-- **FR-012**: "Copiar" DEBE copiar el link corto y mostrar «¡Copiado!» durante 2 segundos en el botón usado, anunciándolo a lectores de pantalla. Si no se puede copiar, DEBE avisarlo y mostrar el link para copiarlo a mano.
+- **FR-012**: "Copiar" DEBE copiar el link completo y mostrar «¡Copiado!» durante 2 segundos en el botón usado, anunciándolo a lectores de pantalla. Si no se puede copiar, DEBE avisarlo y mostrar el link completo para copiarlo a mano.
 - **FR-013**: "WhatsApp" DEBE abrir WhatsApp con el mensaje listo de ese link (FR-017), para que la persona elija el destinatario.
 - **FR-014**: "Más" DEBE abrir el menú para compartir del dispositivo con el link y, si no existe, copiarlo como en FR-012. Cerrar el menú sin elegir no es un error.
 
@@ -198,13 +211,13 @@ La persona entiende por qué un link ya no le sirve, o por qué no puede compart
 - **FR-017**: DEBE mostrar "Mensaje listo para compartir" con "Elegí un link y te armamos el texto con tu descuento.", un selector "Link" y el mensaje del link elegido, con "Copiar mensaje" y "Descargar historia (1080×1920)". Va en un solo bloque debajo de las tarjetas, como el diseño; el selector empieza en el primer link vigente.
 - **FR-018**: El mensaje DEBE ser el que entrega el sistema de Seeker para ese link, con el descuento solo si el link lo tiene y el link corto al final. "Copiar mensaje" funciona como FR-012.
 - **FR-019**: "Descargar historia" DEBE descargar la imagen PNG de 1080 × 1920 px del link elegido, generada por el sistema de Seeker con su plantilla fija; el afiliado no la edita. Según el diseño 4.3b, lleva la imagen del evento (o la del venue, si el link es de un venue; sin imagen, fondo azul de Seeker), el nombre, el venue y la fecha, el sello "<descuento> OFF en tu estacionamiento" solo si el descuento es «Cupón para sus clientes», el QR con el link corto y la marca Seeker. Sirve para historias de Instagram o WhatsApp.
-- **FR-020**: Con un link vencido o pausado elegido, "Copiar mensaje" y "Descargar historia" DEBEN quedar desactivados e indicar el motivo. Si al descargar el sistema responde que venció o que no pudo generarla, DEBE mostrar el motivo.
+- **FR-020**: Con un link vencido, pausado o de un evento cancelado elegido, "Copiar mensaje" y "Descargar historia" DEBEN quedar desactivados e indicar el motivo. Si al descargar el sistema responde que ya no está disponible o que no pudo generarla, DEBE mostrar el motivo.
 
 **Estados**
 
 - **FR-021**: DEBE tener estados de carga, error con "Reintentar" y vacío ("Todavía no tenés links. Seeker te los asigna cuando empezás a compartir." o similar).
 - **FR-022**: Con el afiliado en pausa, DEBE mostrar "Tu cuenta está en pausa" y "Tus links no generan comisiones nuevas.", mostrar "Ya no aplica descuento" en lugar del descuento y desactivar copiar, WhatsApp, "Más", QR, "Copiar mensaje" y "Descargar historia". Las cifras se siguen viendo.
-- **FR-023**: Un link vencido o pausado DEBE mostrar su estado y que ya no aplica descuento, seguir mostrando sus cifras y tener desactivados copiar, WhatsApp, "Más" y QR.
+- **FR-023**: Un link vencido, pausado o de un evento cancelado DEBE mostrar su estado y que ya no aplica descuento, seguir mostrando sus cifras y tener desactivados copiar, WhatsApp, "Más" y QR.
 
 **Celular y accesibilidad**
 
@@ -217,11 +230,11 @@ La persona entiende por qué un link ya no le sirve, o por qué no puede compart
 - **FR-027**: Si la sección está apagada, el sistema de Seeker NO DEBE entregar los links; no alcanza con no mostrarlos.
 - **FR-028**: Las cifras DEBEN mostrarse como las entrega el sistema de Seeker, con el formato del país del afiliado.
 - **FR-029**: Cada tarjeta DEBE mostrar "Genera comisión" o "Solo seguimiento" según el link, también a los afiliados que no ven su comisión en Mi panel. Solo se muestra la etiqueta, nunca montos ni porcentajes (FR-026).
-- **FR-030**: Todas las respuestas DEBEN ser simuladas, con casos reproducibles para: links de venue y de evento, con y sin descuento, "Genera comisión" y "Solo seguimiento", afiliado que no ve su comisión, sin vencimiento, vence pronto, vencido, pausado, sin links, muchos links, nombres largos, afiliado en pausa, sección apagada, Argentina, error al cargar, falla del QR e historia que no se puede generar.
+- **FR-030**: Todas las respuestas DEBEN ser simuladas, con casos reproducibles para: links de venue y de evento, con y sin descuento, "Genera comisión" y "Solo seguimiento", afiliado que no ve su comisión, sin vencimiento, vence pronto, vencido, pausado, evento cancelado, evento terminado, más de un link a la página del afiliado, sin links, muchos links, nombres largos, afiliado en pausa, sección apagada, Argentina, error al cargar, falla del QR e historia que no se puede generar.
 
 ### Entidades clave
 
-- **Link del afiliado**: destino (página del afiliado con todos sus venues, venue o evento, con su nombre, venue y fechas), link corto, descuento para el cliente, vencimiento, estado (activo, vence pronto, vencido o pausado), si genera comisión o es solo de seguimiento, clicks válidos, registros y ventas atribuidas. Lo crea y edita Seeker.
+- **Link del afiliado**: destino (página del afiliado con todos sus venues, venue o evento, con su nombre, venue y fechas), link corto, descuento para el cliente, vencimiento, estado (activo, vence pronto, vencido, pausado o evento cancelado), si genera comisión o es solo de seguimiento, clicks válidos, registros y ventas atribuidas. Lo crea y edita Seeker.
 - **Mensaje listo**: el texto para compartir de un link, con su descuento y el link corto.
 - **QR**: la imagen del link corto en PNG y SVG.
 - **Historia**: la imagen de 1080 × 1920 px del link, generada por Seeker con plantilla fija (contenido en FR-019).
@@ -240,6 +253,7 @@ La persona entiende por qué un link ya no le sirve, o por qué no puede compart
 
 ## Supuestos
 
+- **Link corto**: donde esta spec dice "link corto" es el link que entrega el sistema de Seeker. Mientras no haya acortador es el link completo del sitio, con sus parámetros; el QR, el mensaje y la historia llevan ese mismo link.
 - **Datos simulados**: como en las specs 001 a 003, se construye con mocks. El ajuste al backend se hace junto, cuando cierre.
 - **Dirección**: la sección vive en `/mis-links`, que ya existe en la navegación y en "Todos los links" de Mi panel; el documento funcional la llama `/partners/links`.
 - **Reemplaza el aviso provisional**: hoy `/mis-links` muestra "Estamos construyendo esta sección." (spec 003, FR-025).

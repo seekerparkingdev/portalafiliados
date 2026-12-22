@@ -17,8 +17,8 @@ import { SelectField } from '@/components/SelectField'
  *   disabledReason?: string,
  *   isDisabled?: boolean,
  *   notice?: import('react').ReactNode,
- * }} props `disabledReason`: el link elegido está vencido o pausado; se explica y se desactivan los
- * botones (FR-020). `isDisabled`: el afiliado está en pausa (FR-022). `notice`: avisos de copia o de
+ * }} props `disabledReason`: por qué el link elegido no se puede compartir (FR-020).
+ * `isDisabled`: no se puede compartir, también con el afiliado en pausa (FR-022). `notice`: avisos de copia o de
  * descarga.
  */
 export function ShareMessagePanel({
@@ -36,7 +36,6 @@ export function ShareMessagePanel({
 }) {
   const titleId = useId()
   const reasonId = useId()
-  const isBlocked = isDisabled || Boolean(disabledReason)
 
   return (
     <section
@@ -68,7 +67,7 @@ export function ShareMessagePanel({
         )}
         <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
           <Button
-            isDisabled={isBlocked}
+            isDisabled={isDisabled}
             aria-describedby={disabledReason ? reasonId : undefined}
             onClick={onCopyMessage}
           >
@@ -76,7 +75,7 @@ export function ShareMessagePanel({
           </Button>
           <Button
             variant="secondary"
-            isDisabled={isBlocked}
+            isDisabled={isDisabled}
             isLoading={isStoryLoading}
             aria-describedby={disabledReason ? reasonId : undefined}
             onClick={onDownloadStory}

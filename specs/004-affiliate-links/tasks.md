@@ -188,3 +188,31 @@ Fase 1 ─► Fase 2 ─► Historia 1 ─► Historia 2 ─┬─► Historia 3
 - [X] T038 Pedir aprobación y registrar como agregado A11 en `plan.md` el aviso "No pudimos copiar el mensaje. Seleccionalo y copialo a mano." de `src/features/links/pages/LinksPage.jsx` (variante de A9 para "Copiar mensaje"), o cambiarlo por el texto de A9 si no se aprueba, según FR-018 (unrequested)
 - [X] T039 Pedir aprobación y registrar en A11 el texto de carga "QR…" del botón de `src/features/links/components/QrMenu.jsx`, o quitar `loadingLabel` si no se aprueba, según FR-015 (unrequested)
 - [X] T040 Pedir aprobación y registrar en A11 el texto de carga "Procesando…" (el de `Button` por defecto) de "Descargar historia" en `src/features/links/components/ShareMessagePanel.jsx`, o definir otro, según FR-019 (unrequested)
+
+## Fase 11: Conexión con el backend (2026-12-22)
+
+**Objetivo**: usar el contrato real ([contracts/api.md](./contracts/api.md)) con sus nombres, con los mocks en la misma forma. Plan › "Conexión con el backend"; decisiones D12 a D15.
+
+**Prueba independiente**: escenarios 1 a 28 con mocks y 29 a 31 contra el backend local o una API simulada.
+
+- [X] T041 Reescribir `src/features/links/schemas/links.schema.js` con la forma de [data-model.md](./data-model.md) y actualizar sus `@typedef` (D12, FR-005 a FR-007, FR-026)
+- [X] T042 [P] Crear `src/utils/normalize-text.js` (minúsculas, sin acentos) y `src/utils/link-destination.js` (nombre del link, con el del afiliado en el principal, y su detalle con una sola fecha) (FR-005, FR-010)
+- [X] T043 Reescribir las respuestas de `src/features/links/mocks/links.mock.js` con `mockResponse` y `mockError`: ids numéricos, `can_download`, 403 `19028` y `19029`, 404 y 409 `19031`; en "Listas largas", direcciones largas, un evento cancelado, uno terminado sin vencimiento y un link vencido por fecha (depende de T041; FR-030)
+- [X] T044 Reescribir `src/features/links/api/links.api.js` con las rutas del backend, `unwrap` y el esquema, también para los mocks (depende de T041 y T043; D12)
+- [X] T045 En `src/features/links/hooks/`: `useAffiliateLinks.js` invalida la configuración ante 403 `19028` o `19029`; `useDownloadLinkFile.js` trata 409 y 404 como no disponible, 403 como acceso perdido y arma el nombre del archivo; `useLinkFilters.js` usa los nombres nuevos (depende de T042 y T044; D14, FR-001, FR-009, FR-010, FR-015, FR-016, FR-019, FR-020)
+- [X] T046 [P] [US1] En `src/features/links/components/LinkCard.jsx` y `LinkStatusLabel.jsx`: nombres nuevos, `can_download`, "Evento cancelado" y link en un renglón (depende de T041 y T042; D13, D15, FR-005, FR-006, FR-022, FR-023, FR-029)
+- [X] T047 [US5] En `src/features/links/pages/LinksPage.jsx`: nombres nuevos, hora de llegada de las cifras, motivo del evento cancelado (A12) y opciones del selector con nombre y detalle (A13) (depende de T045 y T046; FR-017, FR-018, FR-020)
+- [X] T048 Quitar `amount` de `formatDiscount` en `src/utils/results-format.js`; buscar restos del contrato propuesto en `src/features/links/`; `npm run lint`, `npm run build` y revisar que el build no contenga mocks (depende de T047; D12)
+- [X] T049 Con mocks, recorrer los escenarios 1 a 28 de `quickstart.md`, también a 320, 375, 768 y 1440 px, y confirmar que Mi panel sigue igual (depende de T048)
+- [X] T050 Escenarios 29 a 31, solo con consultas; corregir el contrato si algo difiere y actualizar el estado de `spec.md` y `MEMORY.md` (depende de T049; SC-001, SC-006)
+  - Avance (2026-12-22): la lista real de los afiliados 21 y 22 cumple el esquema y el QR en SVG lleva a su link; el 31 pasa con una API simulada. La pantalla la probó el usuario contra el backend (afiliado 21). Quedan sin probar el QR en PNG y la historia, que el Docker local no genera porque le falta `puppeteer` (T004 del backend). SC-001 sin medir con el backend desplegado.
+
+**Orden**: T041 y T042 → T043 → T044 → T045 y T046 → T047 → T048 → T049 → T050.
+
+## Fase 12: Link principal único (2026-12-22)
+
+**Objetivo**: mostrar un solo "Tu link principal", el que indica el backend. Depende de T124 a T126 del backend. Se hace antes de cerrar T050.
+
+- [X] T051 [US1] Sumar `is_main` a `src/features/links/schemas/links.schema.js` y a `src/features/links/mocks/links.mock.js`; en "Listas largas", un segundo link a la página del afiliado, vigente (FR-005, FR-008, FR-030)
+- [X] T052 [US1] En `src/features/links/components/LinkCard.jsx`, "Tu link principal" solo con `is_main` y "Página del afiliado" en los demás links a la página del afiliado (depende de T051; FR-005)
+- [X] T053 Sumar el caso a `quickstart.md`; `npm run lint`, `npm run build` y recorrer Mis links con mocks, y Mi panel y Mis links con la API simulada sin link principal (depende de T052; FR-005, FR-008, FR-009 y FR-005 de la spec 003)

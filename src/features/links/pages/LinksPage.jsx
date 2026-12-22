@@ -7,6 +7,7 @@ import { useCopyLink } from '@/hooks/useCopyLink'
 import { Alert } from '@/components/Alert'
 import { PausedNotice } from '@/components/PausedNotice'
 import { useNow } from '@/hooks/useNow'
+import { getLinkDetail, getLinkName } from '@/utils/link-destination'
 import { formatUpdatedAt } from '@/utils/results-format'
 import { LinkCard } from '../components/LinkCard'
 import { LinkFilters } from '../components/LinkFilters'
@@ -17,21 +18,12 @@ import { useAffiliateLinks } from '../hooks/useAffiliateLinks'
 import { isLinkUnavailable, useDownloadLinkFile } from '../hooks/useDownloadLinkFile'
 import { useLinkFilters } from '../hooks/useLinkFilters'
 
-/** @param {import('../schemas/links.schema').AffiliateLink} link */
-const isCurrent = ({ status }) => status === 'active' || status === 'expiring'
-
-/**
- * Motivo para no compartir el link elegido en el mensaje listo (FR-020, A8).
- * @param {import('../schemas/links.schema').AffiliateLink} link
- */
-function getUnshareableReason({ status }) {
-  if (status === 'expired') return 'Este link venció y ya no se puede compartir.'
-  if (status === 'paused') return 'Este link está pausado y no se puede compartir.'
-  return undefined
+/** Motivo para no compartir el link elegido en el mensaje listo (FR-020, A8, A12). */
+const UNSHAREABLE_REASONS = {
+  expired: 'Este link venció y ya no se puede compartir.',
+  paused: 'Este link está pausado y no se puede compartir.',
+  cancelled: 'El evento de este link se canceló y ya no se puede compartir.',
 }
-
-/** @param {string} url */
-const withoutProtocol = (url) => url.replace(/^https?:\/\//, '')
 
 /**
  * Abre WhatsApp con el mensaje listo para elegir a quién mandarlo (FR-013, D8): en el celular la app y
@@ -50,21 +42,20 @@ export default function LinksPage() {
   const { affiliate, country } = useOutletContext()
   const { id: affiliateId, currency, paused: isPaused } = affiliate
   const links = useAffiliateLinks(affiliateId)
-  const isSectionDisabled = links.error?.code === 'SECTION_DISABLED'
   const now = useNow()
-  const allLinks = links.data?.links ?? []
+  const allLinks = links.data ?? []
   const { copiedKey, failure, copy, share } = useCopyLink()
-  const filters = useLinkFilters(allLinks)
+  const filters = useLinkFilters(allLinks, affiliate.name)
   const qrDownload = useDownloadLinkFile(affiliateId)
-  /** @param {string} linkId */
-  const isQrFor = (linkId) => qrDownload.variables?.link.id === linkId
+  /** @param {number} linkId */
+  const isQrFor = (linkId) => qrDownload.variables?.linkId === linkId
 
   // Mensaje listo: empieza en el primer link vigente, o en el primero si no hay vigentes (FR-017).
-  const [chosenLinkId, setChosenLinkId] = useState(/** @type {string | null} */ (null))
+  const [chosenLinkId, setChosenLinkId] = useState(/** @type {number | null} */ (null))
   const messageLink =
-    allLinks.find(({ id }) => id === chosenLinkId) ?? allLinks.find(isCurrent) ?? allLinks[0]
+    allLinks.find(({ id }) => id === chosenLinkId) ?? allLinks.find((link) => link.can_download) ?? allLinks[0]
   const storyDownload = useDownloadLinkFile(affiliateId)
-  const isStoryForMessageLink = storyDownload.variables?.link.id === messageLink?.id
+  const isStoryForMessageLink = storyDownload.variables?.linkId === messageLink?.id
 
   return (
     <div className="flex flex-1 flex-col gap-5.5">
@@ -76,7 +67,7 @@ export default function LinksPage() {
       </div>
       {isPaused && <PausedNotice description="Tus links no generan comisiones nuevas." />}
 
-      {links.isError && !links.data && !isSectionDisabled && (
+      {links.isError && !links.data && !links.isAccessLost && (
         <div className="flex flex-1 items-center justify-center">
           <StatusCard
             showLogo={false}
@@ -90,8 +81,8 @@ export default function LinksPage() {
           </StatusCard>
         </div>
       )}
-      {/* Con la sección apagada se espera a que la configuración lleve a /panel. */}
-      {((!links.isError && !links.data) || isSectionDisabled) && <Spinner className="flex-1" />}
+      {/* Sin acceso o con la sección apagada se espera a la configuración. */}
+      {((!links.isError && !links.data) || links.isAccessLost) && <Spinner className="flex-1" />}
       {links.data && allLinks.length === 0 && <NoLinks />}
 
       {allLinks.length > 0 && (
@@ -105,61 +96,73 @@ export default function LinksPage() {
               counts={filters.counts}
             />
             <p className="text-13 leading-tight text-ink-muted">
-              Cifras desde que se creó cada link · {formatUpdatedAt(links.data.updatedAt, now)}
+              Cifras desde que se creó cada link · {formatUpdatedAt(links.dataUpdatedAt, now)}
             </p>
           </div>
           {filters.filteredLinks.length === 0 && <NoLinks search={filters.search} onShowAll={filters.showAll} />}
           {/* Orden del sistema de Seeker (FR-008); las tarjetas de una fila tienen el mismo alto. */}
           <ul className="grid gap-4 empty:hidden md:grid-cols-2 lg:grid-cols-3 lg:gap-5">
-            {filters.filteredLinks.map((link) => (
-              <li key={link.id} className="min-w-0">
-                <LinkCard
-                  link={link}
-                  country={country}
-                  currency={currency}
-                  isPaused={isPaused}
-                  isCopyCopied={copiedKey === `${link.id}-copy`}
-                  isMoreCopied={copiedKey === `${link.id}-more`}
-                  copyFailureUrl={failure?.key.startsWith(`${link.id}-`) ? failure.url : undefined}
-                  onCopy={() => copy(`${link.id}-copy`, link.url)}
-                  onWhatsApp={() => openWhatsApp(link.shareMessage)}
-                  onMore={() => share(`${link.id}-more`, link.url)}
-                  qrButton={
-                    <QrMenu
-                      linkName={link.name}
-                      isLoading={qrDownload.isPending && isQrFor(link.id)}
-                      isDisabled={isPaused || !isCurrent(link)}
-                      onDownload={(file) => qrDownload.mutate({ link, file })}
-                    />
-                  }
-                  notice={
-                    qrDownload.isError &&
-                    isQrFor(link.id) && (
-                      <Alert>
-                        {isLinkUnavailable(qrDownload.error)
-                          ? 'Este link ya no está disponible para compartir.'
-                          : 'No pudimos descargar el QR. Probá de nuevo.'}
-                      </Alert>
-                    )
-                  }
-                />
-              </li>
-            ))}
+            {filters.filteredLinks.map((link) => {
+              const name = getLinkName(link, affiliate.name)
+              return (
+                <li key={link.id} className="min-w-0">
+                  <LinkCard
+                    link={link}
+                    name={name}
+                    country={country}
+                    currency={currency}
+                    isCopyCopied={copiedKey === `${link.id}-copy`}
+                    isMoreCopied={copiedKey === `${link.id}-more`}
+                    copyFailureUrl={failure?.key.startsWith(`${link.id}-`) ? failure.url : undefined}
+                    onCopy={() => copy(`${link.id}-copy`, link.url)}
+                    onWhatsApp={() => openWhatsApp(link.share_message)}
+                    onMore={() => share(`${link.id}-more`, link.url)}
+                    qrButton={
+                      <QrMenu
+                        linkName={name}
+                        isLoading={qrDownload.isPending && isQrFor(link.id)}
+                        isDisabled={!link.can_download}
+                        onDownload={(file) => qrDownload.mutate({ linkId: link.id, linkName: name, file })}
+                      />
+                    }
+                    notice={
+                      qrDownload.isError &&
+                      isQrFor(link.id) && (
+                        <Alert>
+                          {isLinkUnavailable(qrDownload.error)
+                            ? 'Este link ya no está disponible para compartir.'
+                            : 'No pudimos descargar el QR. Probá de nuevo.'}
+                        </Alert>
+                      )
+                    }
+                  />
+                </li>
+              )
+            })}
           </ul>
         </>
       )}
       {messageLink && (
         <ShareMessagePanel
-          options={allLinks.map(({ id, name, url }) => ({ value: id, label: `${name} · ${withoutProtocol(url)}` }))}
-          selectedId={messageLink.id}
-          onSelect={setChosenLinkId}
-          message={messageLink.shareMessage}
+          options={allLinks.map((link) => ({
+            value: String(link.id),
+            label: `${getLinkName(link, affiliate.name)} · ${getLinkDetail(link, country)}`,
+          }))}
+          selectedId={String(messageLink.id)}
+          onSelect={(id) => setChosenLinkId(Number(id))}
+          message={messageLink.share_message}
           isMessageCopied={copiedKey === 'message-copy'}
-          onCopyMessage={() => copy('message-copy', messageLink.shareMessage)}
+          onCopyMessage={() => copy('message-copy', messageLink.share_message)}
           isStoryLoading={storyDownload.isPending && isStoryForMessageLink}
-          onDownloadStory={() => storyDownload.mutate({ link: messageLink, file: 'story' })}
-          disabledReason={getUnshareableReason(messageLink)}
-          isDisabled={isPaused}
+          onDownloadStory={() =>
+            storyDownload.mutate({
+              linkId: messageLink.id,
+              linkName: getLinkName(messageLink, affiliate.name),
+              file: 'story',
+            })
+          }
+          disabledReason={UNSHAREABLE_REASONS[messageLink.status]}
+          isDisabled={!messageLink.can_download}
           notice={
             <>
               {failure?.key === 'message-copy' && (

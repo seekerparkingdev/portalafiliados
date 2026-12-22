@@ -84,27 +84,26 @@ function getDateParts(date, { locale, month }) {
 }
 
 /**
- * @param {number} value 0.09 es 9 %.
+ * @param {number} value 9 es 9 %.
  * @param {Country} country
  */
 export const formatPercent = (value, country) =>
   new Intl.NumberFormat(COUNTRIES[country].locale, {
     style: 'percent',
     maximumFractionDigits: 1,
-  }).format(value)
+  }).format(value / 100)
 
 /**
  * Descuento para el cliente: "10%" o "$50". Nunca la comisión.
- * @param {{ type: 'percentage' | 'fixed' | 'amount', value: number }} discount `value` 10 es 10 %. `fixed` es el
- *   nombre del backend; `amount`, el de los mocks de Mis links hasta que se conecte.
+ * @param {{ type: 'percentage' | 'fixed', value: number }} discount `value` 10 es 10 %.
  * @param {{ country: Country, currency: string }} options
  */
 export const formatDiscount = ({ type, value }, { country, currency }) =>
-  type === 'percentage' ? formatPercent(value / 100, country) : formatMoney(value, { country, currency })
+  type === 'percentage' ? formatPercent(value, country) : formatMoney(value, { country, currency })
 
 /**
  * Variación con signo: "+12%", "−3%".
- * @param {number} value 0.12 es +12 %.
+ * @param {number} value 12 es +12 %.
  * @param {Country} country
  */
 export const formatChange = (value, country) =>
@@ -113,7 +112,7 @@ export const formatChange = (value, country) =>
     maximumFractionDigits: 1,
     signDisplay: 'exceptZero',
   })
-    .format(value)
+    .format(value / 100)
     .replace('-', '−')
 
 /** @param {string} text */
@@ -200,20 +199,6 @@ export function formatMonthAndYear(date, country) {
  */
 export const formatMonthName = (yearMonth, country) =>
   getDateParts(`${yearMonth}-01`, { locale: COUNTRIES[country].locale, month: 'long' }).month
-
-/**
- * "8 nov", "24–26 oct" o "30 oct – 2 nov".
- * @param {{ from: string, to: string }} dates
- * @param {Country} country
- */
-export function formatEventDates({ from, to }, country) {
-  if (from === to) return formatDay(from, country)
-  // Mismo año y mes: AAAA-MM.
-  if (from.slice(0, 7) === to.slice(0, 7)) {
-    return `${Number(from.slice(8))}–${formatDay(to, country)}`
-  }
-  return `${formatDay(from, country)} – ${formatDay(to, country)}`
-}
 
 /**
  * "17 dic 2026", "14 – 17 dic 2026" o "30 nov – 17 dic 2026".

@@ -19,7 +19,7 @@ Reemplazar el aviso provisional de `/mis-links` por Mis links (4.3 y 4.3b) con d
 | Versión para celular | Sí, la definimos nosotros (no hay diseño) |
 | Generar el QR y la historia | **No**: los genera el sistema de Seeker |
 | Crear, editar o pausar links y "Al vencer" | **No**: los maneja Seeker en el admin |
-| Ajuste al contrato real del backend | **No**: se hace junto con las specs 001 a 003, cuando cierre |
+| Conexión con el backend (2026-12-22) | Sí. Ver "Conexión con el backend" |
 
 ## Contexto técnico
 
@@ -37,7 +37,7 @@ Reemplazar el aviso provisional de `/mis-links` por Mis links (4.3 y 4.3b) con d
 
 **Rendimiento**: links en menos de 3 s con una conexión móvil normal; filtrar y buscar en menos de 1 s (SC-001, SC-003)
 
-**Restricciones**: sin backend; con la sección apagada no llegan datos (FR-027); las cifras no se calculan en la pantalla (FR-028); nada de la regla de comisión (FR-026)
+**Restricciones**: contrato del backend con sus nombres (D12); con la sección apagada no llegan datos (FR-027); las cifras no se calculan en la pantalla (FR-028); nada de la regla de comisión (FR-026)
 
 **Alcance**: 1 pantalla y 3 descargas; decenas de links por afiliado, sin paginación
 
@@ -125,7 +125,7 @@ En este orden; la primera condición que se cumple decide.
 | # | Condición | Vista |
 |---|-----------|-------|
 | 1 | Reglas de `AffiliateAccessGate` (spec 003): sin configuración, persona sin acceso o sección apagada | Lo que define la spec 003; con la sección apagada, `/panel` |
-| 2 | La lista responde `SECTION_DISABLED` | Se vuelve a consultar la configuración, y la regla 1 lleva a `/panel` |
+| 2 | La lista responde 403 `19028` o `19029` | Se vuelve a consultar la configuración, y la regla 1 lleva a `/panel` |
 | 3 | Falla la lista sin datos anteriores | Título y error con "Reintentar" (A4) |
 | 4 | Carga inicial | Título e indicador de carga |
 | 5 | Sin links | Título y estado vacío (A2) |
@@ -143,7 +143,7 @@ El aviso de pausa va entre el texto del título y los filtros.
 | Desde 1024 px | Encabezado | Como el diseño: tarjetas en 3 columnas y mensaje listo en 2 (selector a la izquierda; mensaje y botones a la derecha) |
 
 - Todos los botones de copiar, compartir, QR, "Copiar mensaje" y "Descargar historia" miden al menos 44 px de alto y de ancho (FR-024).
-- El link corto y los nombres largos pasan a otra línea sin cortarse; la tarjeta crece en alto.
+- El link va en un renglón, cortado con "…" (D15). Los nombres largos pasan a otra línea sin cortarse; la tarjeta crece en alto.
 - Las tarjetas de una fila tienen el mismo alto, con los botones abajo.
 - El orden del HTML es el visual: título, aviso, filtros, cifras al día, tarjetas y mensaje listo.
 
@@ -159,6 +159,34 @@ El aviso de pausa va entre el texto del título y los filtros.
 | Afiliado simulado "Sin links asignados" | `affiliates.js`; el mock de `dashboard` no le da link principal | Aparece en la cuenta `panel@seeker.test`; en Mi panel no tiene link principal |
 
 Al cerrar se repiten los escenarios de copiar, compartir, listas y pausa de Mi panel (spec 003).
+
+## Conexión con el backend (2026-12-22)
+
+Lo que cambia para usar el contrato real ([contracts/api.md](./contracts/api.md)). Decisiones D12 a D15 de [research.md](./research.md). Depende de la Phase 19 del backend.
+
+| Pieza | Cambio |
+|-------|--------|
+| `schemas/links.schema.js` | Forma del backend ([data-model.md](./data-model.md)) |
+| `api/links.api.js` | Rutas `/portal-afiliados/{id}/links`, `/qr` y `/historia`, con `unwrap` y el esquema, también para los mocks |
+| `mocks/links.mock.js` | Misma forma, con `mockResponse` y `mockError`. Suma un evento cancelado y uno terminado sin vencimiento (FR-030). El catálogo compartido de `src/mocks/` no se toca |
+| `hooks/useAffiliateLinks.js` | 403 `19028` o `19029`: vuelve a pedir la configuración |
+| `hooks/useDownloadLinkFile.js` | 409 y 404 como "ya no disponible" (D14); nombre de archivo con el nombre y el id del link |
+| `hooks/useLinkFilters.js`, `pages/LinksPage.jsx` y `components/` | Nombres nuevos, `can_download` (D13), estado "Evento cancelado" y link en un renglón (D15) |
+| `src/utils/link-destination.js` y `normalize-text.js` (nuevos) | Nombre y detalle de un link, que usan la tarjeta, el buscador y el selector; texto sin acentos, que usan el buscador y el nombre de archivo |
+| `src/utils/results-format.js` | `formatDiscount` deja de aceptar `amount`: ya nadie lo usa |
+
+### Qué se ve distinto
+
+| Qué | Antes (mocks) | Ahora | Motivo |
+|-----|---------------|-------|--------|
+| Link | `skr.link/…` completo | La dirección del sitio, cortada con "…" | Todavía no hay acortador (FR-005) |
+| Evento de varios días | "24–26 oct" | "24 oct" | El backend tiene una sola fecha por evento |
+| Evento cancelado | No existía | "Evento cancelado" en la tarjeta | FR-006 |
+| Más de un link a la página del afiliado | No existía el caso | Uno dice "Tu link principal" y los demás "Página del afiliado", según `is_main` | FR-005 |
+| Evento terminado sin vencimiento | Se podía compartir | "Vencido" | FR-006 |
+| "Actualizado hace…" | La hora que mandaba el mock | Desde que llegaron las cifras | El backend no manda la hora |
+
+Agregados: A12 y A13.
 
 ## Orden de construcción
 
@@ -188,6 +216,8 @@ No están en el diseño ni en el pedido con estas palabras, y son visibles. Apro
 | A9 | Si no se puede copiar: "No pudimos copiar el link. Seleccionalo y copialo a mano.", como en Mi panel | FR-012 |
 | A10 | Afiliado simulado "Sin links asignados" en la cuenta de prueba | FR-030: caso vacío reproducible |
 | A11 | Textos de copia fallida y de carga: "No pudimos copiar el mensaje. Seleccionalo y copialo a mano." si falla "Copiar mensaje"; "QR…" en el botón QR mientras descarga; "Procesando…" (el de los botones de la app) en "Descargar historia" mientras se genera. Aprobado el 2026-12-18, después de implementar | FR-018, FR-015 y FR-019 (A9 solo cubría el link) |
+| A12 | En el mensaje listo, con el link de un evento cancelado: "El evento de este link se canceló y ya no se puede compartir." Aprobado el 2026-12-22 | FR-020 |
+| A13 | En el selector "Link", el nombre con su detalle ("Vibra Liverpool Fest · Auditorio Nacional · 8 nov") en lugar del nombre con el link. Aprobado el 2026-12-22 | FR-017; con el link completo, las opciones no se pueden leer |
 
 ## Diferencias con el diseño
 
