@@ -3,9 +3,9 @@ import { MEMBER_STATUS_LABELS } from '../utils/account-format'
 /** Colores de estado que ya usan Eventos, Ventas y Pagos (A10). */
 const COLORS = {
   active: 'bg-success-bg text-success',
-  invitation_pending: 'bg-warning-bg text-warning',
-  invitation_expired: 'bg-danger-bg text-danger',
-  deactivated: 'bg-track text-ink-muted',
+  pending: 'bg-warning-bg text-warning',
+  expired: 'bg-danger-bg text-danger',
+  disabled: 'bg-track text-ink-muted',
 }
 
 /**

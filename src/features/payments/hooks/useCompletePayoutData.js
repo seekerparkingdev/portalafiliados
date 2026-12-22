@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useAccessLost } from '@/hooks/useAccessLost'
 import { completePayoutData, PAYOUT_DATA_EXISTS_CODIGO } from '../api/payments.api'
 import { updatePayoutData } from '../utils/update-payout-data'
-import { useAccessLost } from './useAccessLost'
 
 /**
  * Completa los datos para cobrar que faltan. `gcTime: 0`: lo escrito no queda en la caché (FR-025).

@@ -203,7 +203,7 @@ Fase 1 ─► Fase 2 ─► Historia 1 ─┬─► Historia 2 ─┐
 - [X] T053 [US4] `ConfirmBankAccountPage.jsx`, `src/app/pages.js` y `router.jsx` (depende de T049; FR-036, FR-037, A23, A27)
 - [X] T054 `npm run lint`, `npm run build` y revisar que la publicación no tenga datos simulados ni lo de Finanzas (depende de T050 a T053; Constitución VI, Etapas)
 - [X] T055 Recorrer E1 a E11, incluidas las regresiones (depende de T054; SC-001, SC-004, SC-006 a SC-008)
-- [ ] T056 E12 con el backend, con OK para escribir en develop; actualizar el estado de `spec.md` y `MEMORY.md` (depende de T055; SC-007)
+- [X] T056 E12 con el backend, con OK para escribir en develop; actualizar el estado de `spec.md` y `MEMORY.md` (depende de T055; SC-007)
 
 **Orden**: T045 y T046 → T047 → T048 y T049 → T050 a T053 → T054 → T055 → T056.
 

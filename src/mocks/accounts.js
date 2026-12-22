@@ -132,13 +132,10 @@ export function setMockSessionRole(affiliateId, role) {
 }
 
 /**
- * Persona de la sesión, con nombre completo, o `undefined` si no hay sesión simulada (spec 008 D14).
- * @returns {{ id: number, name: string, email: string } | undefined}
+ * Persona de la sesión, o `undefined` si no hay sesión simulada (spec 008 D14).
+ * @returns {(typeof MOCK_ACCOUNTS)[number]['user'] | undefined}
  */
 export function getMockSessionUser() {
   const { token } = useSessionStore.getState()
-  const account = MOCK_ACCOUNTS.find(({ user }) => token === createMockToken(user.id))
-  if (!account) return undefined
-  const { id, first_name: firstName, last_name: lastName, email } = account.user
-  return { id, name: `${firstName} ${lastName}`, email }
+  return MOCK_ACCOUNTS.find(({ user }) => token === createMockToken(user.id))?.user
 }

@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react'
 import { Alert } from '@/components/Alert'
 import { Button } from '@/components/Button'
+import { isAccessLostError } from '@/hooks/useAccessLost'
+import { LAST_ADMIN_CODIGO } from '../api/account.api'
 import { useChangeMemberRole } from '../hooks/useChangeMemberRole'
 import { useRemoveMember } from '../hooks/useRemoveMember'
 import { useResendInvitation } from '../hooks/useResendInvitation'
@@ -19,11 +21,11 @@ const FAILED_ACTIONS = {
 
 /**
  * Mensaje de un cambio que Seeker rechazó (A11, FR-020, FR-021).
- * @param {string | undefined} code
+ * @param {import('@/lib/api-error').ApiError} error
  * @param {keyof typeof FAILED_ACTIONS} kind
  */
-function getErrorMessage(code, kind) {
-  if (code === 'ROLE_LAST_ADMIN') return 'Tiene que quedar al menos un Admin en el equipo.'
+function getErrorMessage(error, kind) {
+  if (error?.codigo === LAST_ADMIN_CODIGO) return 'Tiene que quedar al menos un Admin en el equipo.'
   return `No pudimos ${FAILED_ACTIONS[kind]}. Revisá tu conexión y probá de nuevo.`
 }
 
@@ -33,13 +35,13 @@ function getErrorMessage(code, kind) {
  * @param {{
  *   affiliateId: number,
  *   affiliateName: string,
- *   team: import('@tanstack/react-query').UseQueryResult<import('../schemas/account.schema').Team>,
+ *   team: import('@tanstack/react-query').UseQueryResult<import('../schemas/account.schema').TeamMember[]>,
  *   onPermissionLost: () => void,
  * }} props
  */
 export function TeamCard({ affiliateId, affiliateName, team, onPermissionLost }) {
   const [isInviting, setIsInviting] = useState(false)
-  const [confirmingId, setConfirmingId] = useState(/** @type {string | null} */ (null))
+  const [confirmingId, setConfirmingId] = useState(/** @type {number | null} */ (null))
   // Se marca al enviar y se libera al terminar: dos toques antes de que se actualice la pantalla no
   // disparan dos acciones (FR-021).
   const isSendingRef = useRef(false)
@@ -60,8 +62,8 @@ export function TeamCard({ affiliateId, affiliateName, team, onPermissionLost })
   /** @param {keyof typeof FAILED_ACTIONS} kind */
   const showError = (kind) => (error) => {
     // Sin permiso, la tarjeta deja de mostrarse: el aviso lo muestra la página (caso límite "Rol cambiado").
-    if (error?.code === 'FORBIDDEN_ROLE') onPermissionLost()
-    else setMessage({ variant: 'error', text: getErrorMessage(error?.code, kind) })
+    if (isAccessLostError(error)) onPermissionLost()
+    else setMessage({ variant: 'error', text: getErrorMessage(error, kind) })
   }
   /** @param {string} text */
   const showSuccess = (text) => setMessage({ variant: 'success', text })
@@ -97,7 +99,7 @@ export function TeamCard({ affiliateId, affiliateName, team, onPermissionLost })
       changeRole.mutate(
         { memberId: member.id, role },
         {
-          onSuccess: (updated) => showSuccess(`Ahora ${updated.name} es ${ROLE_LABELS[updated.role]}.`),
+          onSuccess: (updated) => showSuccess(`Ahora ${member.name} es ${ROLE_LABELS[updated.role]}.`),
           onError: showError('role'),
           onSettled,
         },
@@ -137,8 +139,8 @@ export function TeamCard({ affiliateId, affiliateName, team, onPermissionLost })
   } else {
     content = (
       <>
-        <TeamTable members={team.data.items} actions={actions} />
-        <TeamCards members={team.data.items} actions={actions} />
+        <TeamTable members={team.data} actions={actions} />
+        <TeamCards members={team.data} actions={actions} />
       </>
     )
   }
@@ -164,7 +166,12 @@ export function TeamCard({ affiliateId, affiliateName, team, onPermissionLost })
         <InviteForm
           affiliateId={affiliateId}
           onInvited={(member) => {
-            showSuccess(`Le enviamos la invitación a ${member.email}. Vence en 7 días.`)
+            // Quien ya tenía cuenta de Seeker entra directo, sin invitación (FR-015, A21).
+            showSuccess(
+              member.status === 'active'
+                ? `${member.email} ya tenía cuenta de Seeker: ya puede entrar a ${affiliateName}.`
+                : `Le enviamos la invitación a ${member.email}. Vence en 7 días.`,
+            )
             closeInvite()
           }}
           onCancel={closeInvite}

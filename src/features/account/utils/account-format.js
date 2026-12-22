@@ -1,5 +1,6 @@
-import { TAX_REGIMES } from '@/config/tax-regimes'
-import { VAT_CONDITIONS } from '@/config/vat-conditions'
+import { payoutCountry } from '@/config/payout-country'
+import { getLoadedPayoutValues } from '@/utils/payout-data'
+import { parseBackendDateTime } from '@/utils/payout-format'
 import { TIME_ZONES } from '@/utils/period'
 
 /**
@@ -7,7 +8,7 @@ import { TIME_ZONES } from '@/utils/period'
  * (spec 001); aquí, "Lectura".
  * @type {Record<import('../schemas/account.schema').Role, string>}
  */
-export const ROLE_LABELS = { admin: 'Admin', finance: 'Finanzas', viewer: 'Lectura' }
+export const ROLE_LABELS = { admin: 'Admin', finance: 'Finanzas', read: 'Lectura' }
 
 /** @type {{ value: import('../schemas/account.schema').Role, label: string }[]} */
 export const ROLE_OPTIONS = Object.entries(ROLE_LABELS).map(([value, label]) => ({ value, label }))
@@ -18,66 +19,60 @@ export const ROLE_OPTIONS = Object.entries(ROLE_LABELS).map(([value, label]) => 
  */
 export const MEMBER_STATUS_LABELS = {
   active: 'Activo',
-  invitation_pending: 'Invitación pendiente',
-  invitation_expired: 'Invitación vencida',
-  deactivated: 'Desactivado',
+  pending: 'Invitación pendiente',
+  expired: 'Invitación vencida',
+  disabled: 'Desactivado',
 }
 
 /**
- * Nombre del régimen fiscal (México) o de la condición frente al IVA (Argentina). Un código que no está
- * en el catálogo se muestra tal cual (data-model.md).
- * @param {string} code
+ * "Cargada el 21 dic 2026", en la zona horaria del país (A20, FR-025).
+ * @param {string | null} uploadedAt
  * @param {'mx' | 'ar'} country
  */
-export function getTaxRegimeName(code, country) {
-  const catalog = country === 'ar' ? VAT_CONDITIONS : TAX_REGIMES
-  return catalog.find((item) => item.code === code)?.name ?? code
-}
-
-/**
- * Cuenta enmascarada: "CLABE terminada en 4821" o "CBU / CVU terminado en 4821" (diseño, FR-006).
- * @param {import('../schemas/account.schema').PayoutAccount} account
- */
-export const formatMaskedAccount = ({ kind, lastDigits }) =>
-  kind === 'cbu' ? `CBU / CVU terminado en ${lastDigits}` : `CLABE terminada en ${lastDigits}`
-
-/**
- * Filas de "Datos de la empresa y cobro" según el país (FR-006, A5). Solo con los datos cargados.
- * @param {import('../schemas/account.schema').Company} company
- * @param {'mx' | 'ar'} country
- * @returns {{ label: string, value: string }[]}
- */
-export function getCompanyRows(company, country) {
-  const isArgentina = country === 'ar'
-  return [
-    { label: 'Razón social', value: company.legalName },
-    { label: isArgentina ? 'CUIT' : 'RFC', value: company.taxId },
-    {
-      label: isArgentina ? 'Condición frente al IVA' : 'Régimen fiscal',
-      value: getTaxRegimeName(company.taxRegime, country),
-    },
-    { label: 'Cuenta de cobro', value: formatMaskedAccount(company.account) },
-    { label: isArgentina ? 'Constancia de ARCA' : 'Constancia fiscal', value: company.taxCertificateName },
-  ]
-}
-
-/**
- * Hasta cuándo están en espera los pagos, en la zona horaria del país: "19 dic, 14:00" (A3, FR-025).
- * @param {string} dateTime ISO con zona.
- * @param {'mx' | 'ar'} country
- */
-export function formatHoldUntil(dateTime, country) {
+function formatCertificate(uploadedAt, country) {
+  if (!uploadedAt) return 'Cargada'
   const parts = Object.fromEntries(
     new Intl.DateTimeFormat('es-MX', {
       timeZone: TIME_ZONES[country],
-      month: 'short',
       day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-      hourCycle: 'h23',
+      month: 'short',
+      year: 'numeric',
     })
-      .formatToParts(new Date(dateTime))
+      .formatToParts(parseBackendDateTime(uploadedAt))
       .map(({ type, value }) => [type, value]),
   )
-  return `${parts.day} ${parts.month.replace('.', '')}, ${parts.hour}:${parts.minute}`
+  return `Cargada el ${parts.day} ${parts.month.replace('.', '')} ${parts.year}`
+}
+
+/**
+ * Filas de "Datos de la empresa y cobro" según el país, solo de lo que ya está cargado (FR-006, FR-011). `isEditable`:
+ * lo que cambia "Editar datos" (FR-009).
+ * @param {import('@/utils/payout-data.schema').PayoutDataResponse} data
+ * @param {'mx' | 'ar'} country
+ * @returns {{ label: string, value: string, isEditable: boolean }[]}
+ */
+export function getCompanyRows(data, country) {
+  const isArgentina = country === 'ar'
+  const account = data.bank_account?.slice(-4)
+  const rows = [
+    // Sin alguno de los dos, los completa Seeker y se avisa (A23).
+    ...(data.legal_name && data.tax_id
+      ? [
+          { label: 'Razón social', value: data.legal_name, isEditable: false },
+          { label: payoutCountry.taxId.label, value: data.tax_id, isEditable: false },
+        ]
+      : []),
+    { label: payoutCountry.taxCondition.label, value: getLoadedPayoutValues(data).tax_condition, isEditable: true },
+    {
+      label: 'Cuenta de cobro',
+      value: account && (isArgentina ? `CBU / CVU terminado en ${account}` : `CLABE terminada en ${account}`),
+      isEditable: true,
+    },
+    {
+      label: payoutCountry.certificateSummaryLabel,
+      value: data.tax_certificate && formatCertificate(data.tax_certificate.uploaded_at, country),
+      isEditable: true,
+    },
+  ]
+  return rows.filter(({ value }) => value)
 }

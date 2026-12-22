@@ -5,9 +5,9 @@ import { NotificationSwitch } from './NotificationSwitch'
 
 /** Los tres avisos del diseño (FR-028). */
 const NOTIFICATIONS = [
-  { key: 'weeklySummary', label: 'Resumen semanal de resultados', description: 'Los lunes por email.' },
-  { key: 'paymentAlerts', label: 'Avisos de pagos y facturas' },
-  { key: 'expiringLinks', label: 'Links por vencer', description: '7 días antes.' },
+  { key: 'weekly_summary', label: 'Resumen semanal de resultados', description: 'Los lunes por email.' },
+  { key: 'payment_alerts', label: 'Avisos de pagos y facturas' },
+  { key: 'expiring_links', label: 'Links por vencer', description: '7 días antes.' },
 ]
 
 /**

@@ -194,3 +194,22 @@ Hallazgos de las revisiones de código, React y seguridad del PR #1 (2026-12-21)
 - [X] T049 En `src/features/account/components/NotificationsCard.jsx`, nombrar en el error el aviso que no se guardó, según FR-029 (partial)
 - [X] T050 En `src/mocks/accounts.js`, `src/features/account/mocks/account.mock.js` y `src/features/auth/mocks/auth.mock.js`, borrar el rol cambiado y las acciones de "Permiso quitado" al ingresar y al cerrar sesión, para que el caso se pueda repetir, según FR-031 (partial)
 - [X] T051 Verificar con Playwright en 5173: foco del selector y después de quitar, confirmación al pasar de 375 a 1024 px, aviso de guardado al recargar, "Permiso quitado" dos veces seguidas y la nota en México y Argentina; lint y build
+
+## Fase 11: Conexión con el backend (2026-12-22)
+
+**Objetivo**: Cuenta y equipo usa el backend real, Lectura ve los datos de la empresa, "Editar datos" funciona y los avisos se guardan. Plan › "Conexión con el backend".
+
+**Prueba independiente**: C1 a C9 de "Conexión con el backend" en quickstart.md, con datos simulados; C10 con el backend.
+
+- [X] T052 En `backoffice-backend`: avisos y lectura de los datos para cobrar para Lectura, con migración, tests y swagger (su Phase 26; FR-002, FR-028, FR-029)
+- [X] T053 [P] Pasar `useAccessLost` a `src/hooks/useAccessLost.js` y `formatDeadline` a `src/utils/payout-format.js`; Pagos no cambia (Constitución IV)
+- [X] T054 `src/features/account/schemas/account.schema.js`, `api/account.api.js` y `utils/`: formas reales, operaciones, `codigo`, orden del equipo y "(vos)" (depende de T053; D15 a D19, FR-006, FR-013, FR-014)
+- [X] T055 `src/features/account/mocks/account.mock.js`, `src/mocks/payout-accounts.js` y `src/features/payments/mocks/payments.mock.js`: respuestas con la forma del backend, con la cuenta compartida entre Pagos y Cuenta (depende de T054; FR-031)
+- [X] T056 `src/features/account/hooks/`: datos de la empresa, equipo, editar datos y avisos; volver a consultar la configuración con 19028, 19029 o 19030, y "Quitar" sin reactivar (depende de T054; FR-002, FR-009, FR-019, FR-022, FR-029)
+- [X] T057 [US1] [US2] `CompanyCard.jsx` y `EditCompanyForm.jsx`: filas reales, datos que faltan, cambio sin confirmar y edición (depende de T056; A16 a A20, A23, FR-006 a FR-012)
+- [X] T058 [US3] [US4] `TeamCard.jsx`, `InviteForm.jsx`, `MemberActions.jsx`, `MemberStatusLabel.jsx` y `AccountPage.jsx`: estados y roles reales, invitado con cuenta y email rechazado (depende de T056; A21, A22, FR-013 a FR-022)
+- [X] T059 [US5] `NotificationsCard.jsx` con las claves del backend (depende de T056; FR-028, FR-029)
+- [X] T060 `npm run lint`, `npm run build` sin datos simulados y recorrer C1 a C9 con Playwright, con las regresiones de Pagos (depende de T055 a T059; FR-026, FR-027, SC-003 a SC-006)
+- [ ] T061 C10 con el backend, con OK para escribir en develop y la migración corrida; actualizar el estado de `spec.md` y `MEMORY.md` (depende de T052 y T060)
+
+**Orden**: T052 y T053 → T054 → T055 y T056 → T057 a T059 → T060 → T061.

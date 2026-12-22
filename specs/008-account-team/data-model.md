@@ -76,3 +76,13 @@ De `AffiliateAccessGate` (spec 003) más `role` (D2): `affiliateId`, `affiliateN
 | `viewer` | Sí | No | No se pide | Sí |
 
 "Datos de la empresa" solo con `sections.payments`.
+
+## Formas reales (2026-12-22)
+
+Reemplazan a `Company`, `TeamMember` y `NotificationPreferences` de arriba.
+
+- **Datos de la empresa**: `PayoutDataResponse` de `src/utils/payout-data.schema.js` (spec 007): `legal_name`, `tax_id`, `tax_condition`, `tax_conditions`, `bank_account` (enmascarada), `tax_certificate` (`{ uploaded_at }`) y `pending_bank_change`. Pendiente es que falte `tax_condition`, `bank_account` o `tax_certificate`.
+- **`TeamRow`**: `id` (número, del vínculo), `user` (`id`, `first_name`, `last_name`, `email`), `role` (`admin` | `finance` | `read`) y `status` (`active` | `pending` | `expired` | `disabled`). El backend manda además `phone` y fechas; Zod los descarta.
+- **`TeamMember`** (lo que usa la pantalla): `id`, `name` (nombre y apellido), `email`, `role`, `status` e `isCurrentUser` (`user.id` es el de la sesión).
+- **`NotificationPreferences`**: `weekly_summary`, `payment_alerts` y `expiring_links`, booleanos. Empiezan en sí, sí y no, como el diseño.
+- **Editar datos**: `tax_condition` obligatorio; `bank_account` y `tax_certificate`, solo si se completan.

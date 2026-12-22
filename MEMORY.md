@@ -17,11 +17,12 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - 005 Eventos (4.7): conectada y probada con el backend el 2026-12-22 (sus Phases 22 y 23).
   El front exige `with_service_charge` y `with_extras` en `me`: publicar antes el backend.
 - 006 Ventas (4.4): conectada y probada con el backend el 2026-12-22 (su Phase 24).
-- 007 Pagos: etapa 1 (montos, cuenta de cobro, datos para cobrar y `/confirmar-cuenta`) conectada el 2026-12-22; falta
-  probarla con el backend (T056). Liquidaciones y facturas (`settlements*`, `SettlementsPage`) quedan en el código sin
+- 007 Pagos: etapa 1 (montos, cuenta de cobro, datos para cobrar y `/confirmar-cuenta`) conectada y probada con el
+  backend el 2026-12-22. Liquidaciones y facturas (`settlements*`, `SettlementsPage`) quedan en el código sin
   ruta hasta que exista Finanzas (decisión del usuario; T043 va con eso).
-- 008 Cuenta y equipo: con mocks (`panel@seeker.test`); el backend ya tiene endpoints, sin conectar. Pendiente T041
-  (Figma, sin cuota). Carga 2,9 s de 3 s en 4G (sin margen).
+- 008 Cuenta y equipo: código conectado al contrato el 2026-12-22 (Phase 26 del backend) y probado con mocks. Falta
+  probarla con el backend (T061): antes hay que correr su migración `agregar_avisos_a_afiliados_usuarios`. Los avisos
+  solo se guardan: los emails no existen. Pendiente T041 (Figma, sin cuota). Carga 2,9 s de 3 s en 4G (sin margen).
 - El backend manda las horas en hora de Argentina, sin zona: `expires_at` se convierte al país (007 D17).
 - Backend: `Backend v2/backoffice-backend` (rama `feature-portal-afiliados`), Docker en `http://localhost`, Mailpit
   `localhost:8025`. Usa la base compartida de develop con otra `APP_KEY`: crear y activar afiliados con el mismo
@@ -54,6 +55,8 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - TanStack Query: `networkMode: 'always'`. React Hook Form: `setFocus` no anda después de `reset()`.
 - Funciones que no son componentes van en `src/utils/`, no en `components/`.
 - Playwright: instalar en el scratchpad y usar `chromium-1259` con `executablePath`.
+- Si en local no llega un email, el `queue-worker` del Docker se cayó: reiniciar el contenedor de la app (con OK: procesa
+  la cola de develop).
 - La constitución la define el usuario. Antes de tocar el entorno del backend, confirmar a qué base apunta:
   la "local" es la de develop, y cambiar su cola o migrarla afecta a todos.
 

@@ -58,3 +58,20 @@ npm run build
 ```
 
 Y el build sin mocks no contiene datos simulados de Cuenta y equipo.
+
+## Conexión con el backend (2026-12-22)
+
+Reemplaza a los escenarios 1, 2 y 6 en lo que se contradigan. Con datos simulados, salvo C10.
+
+| Caso | Qué probar |
+|------|------------|
+| C1 | Liverpool (`panel@seeker.test`): filas con "CLABE terminada en 4821" y "Cargada el …"; en Argentina, CUIT y condición frente al IVA |
+| C2 | "Editar datos": cambiar solo el régimen; solo la constancia; solo la cuenta ("Te enviamos un email…" y sigue la anterior); los tres; ninguno. Pagos muestra lo mismo |
+| C3 | Régimen y cuenta `000000000000000000` juntos: el régimen queda guardado y la cuenta muestra su error en el campo; corregirla y guardar envía solo la cuenta |
+| C4 | "Datos para cobrar pendientes" y "Falta la constancia": el aviso, lo ya cargado y "Completar datos para cobrar", que vuelve a `/cuenta` |
+| C5 | "Cuenta en espera": "Hay un cambio de cuenta sin confirmar…" |
+| C6 | Invitar un email nuevo, uno repetido, `concuenta@…` (entra "Activo") y `duplicado@…` (error en el campo) |
+| C7 | "Equipo completo": reenviar, cambiar rol y quitar; "Último Admin" y "Permiso quitado" |
+| C8 | Lectura (`varios@seeker.test` en Liverpool): ve los datos, sin acciones ni equipo; sus avisos se guardan. Pagos no le muestra la cuenta |
+| C9 | Avisos: prender, recargar la sección y "Falla al guardar avisos" |
+| C10 | Con el backend: los tres roles, invitar, reenviar, cambiar rol, quitar, editar datos y avisos. Los avisos necesitan la migración |

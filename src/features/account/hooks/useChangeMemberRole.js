@@ -8,7 +8,7 @@ import { useTeamMutation } from './useTeamMutation'
 export function useChangeMemberRole(affiliateId) {
   return useTeamMutation(
     affiliateId,
-    /** @param {{ memberId: string, role: import('../schemas/account.schema').Role }} change */
+    /** @param {{ memberId: number, role: import('../schemas/account.schema').Role }} change */
     ({ memberId, role }) => changeMemberRole(affiliateId, memberId, role),
   )
 }

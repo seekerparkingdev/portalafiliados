@@ -1,35 +1,34 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useAccessLost } from '@/hooks/useAccessLost'
 
-/** Errores después de los que el equipo se vuelve a pedir: la pantalla muestra lo que confirme Seeker. */
-const RELOAD_CODES = new Set(['NOT_FOUND', 'ROLE_LAST_ADMIN', 'VALIDATION_ERROR'])
+/** Estados después de los que el equipo se vuelve a pedir: ya no es como lo mostraba la pantalla. */
+const RELOAD_STATUSES = new Set([404, 409, 422])
 
 /**
- * Cambio del equipo (D7, FR-022): al terminar bien se recarga el equipo; con `FORBIDDEN_ROLE`, la configuración del
- * afiliado (`['affiliate-access']`, de la feature `auth`, que trae el rol; se nombra la clave sin importarla), para mostrar
- * lo de su rol nuevo.
+ * Cambio del equipo (D7, FR-022): al terminar bien se recarga el equipo; si cambió el acceso, la configuración del
+ * afiliado, para mostrar lo de su rol nuevo.
  * `gcTime: 0`: nada de lo enviado queda en la caché.
- * @template TVariables, TData
+ * @template TVariables
  * @param {number} affiliateId
- * @param {(variables: TVariables) => Promise<TData>} mutationFn
+ * @param {(variables: TVariables) => Promise<import('../schemas/account.schema').TeamRow>} mutationFn
  */
 export function useTeamMutation(affiliateId, mutationFn) {
   const queryClient = useQueryClient()
   const reloadTeam = () => queryClient.invalidateQueries({ queryKey: ['team', affiliateId] })
-  return useMutation({
+  const mutation = useMutation({
     mutationFn,
     gcTime: 0,
-    // Lo que confirmó Seeker se muestra enseguida; después se recarga el equipo con su orden.
-    onSuccess: (member) => {
-      queryClient.setQueryData(['team', affiliateId], (team) =>
-        team && member?.id
-          ? { ...team, items: team.items.map((item) => (item.id === member.id ? member : item)) }
-          : team,
+    // Lo que confirmó Seeker se muestra enseguida; después se recarga el equipo.
+    onSuccess: (updated) => {
+      queryClient.setQueryData(['team', affiliateId], (rows) =>
+        rows?.map((row) => (row.id === updated.id ? updated : row)),
       )
       return reloadTeam()
     },
     onError: (error) => {
-      if (error?.code === 'FORBIDDEN_ROLE') queryClient.invalidateQueries({ queryKey: ['affiliate-access'] })
-      else if (RELOAD_CODES.has(error?.code)) reloadTeam()
+      if (RELOAD_STATUSES.has(error?.status)) reloadTeam()
     },
   })
+  useAccessLost(mutation.error)
+  return mutation
 }

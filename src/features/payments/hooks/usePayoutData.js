@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
+import { useAccessLost } from '@/hooks/useAccessLost'
 import { getPayoutData } from '../api/payments.api'
-import { useAccessLost } from './useAccessLost'
 
 /**
  * Datos para cobrar del afiliado, con la cuenta enmascarada. No quedan en la caché al salir (FR-025).

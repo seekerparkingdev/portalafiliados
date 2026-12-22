@@ -8,7 +8,7 @@ import { useTeamMutation } from './useTeamMutation'
 export function useResendInvitation(affiliateId) {
   return useTeamMutation(
     affiliateId,
-    /** @param {string} memberId */
+    /** @param {number} memberId */
     (memberId) => resendInvitation(affiliateId, memberId),
   )
 }

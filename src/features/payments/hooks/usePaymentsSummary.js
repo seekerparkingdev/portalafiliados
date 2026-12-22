@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
+import { useAccessLost } from '@/hooks/useAccessLost'
 import { getPaymentsSummary } from '../api/payments.api'
-import { useAccessLost } from './useAccessLost'
 
 /**
  * Montos de las comisiones (FR-034).

@@ -5,7 +5,7 @@ import { Button } from '@/components/Button'
 import { Spinner } from '@/components/Spinner'
 import { getMissingPayoutFields } from '@/utils/payout-data'
 import { usePayoutData } from '../hooks/usePayoutData'
-import { formatDeadline } from '../utils/payout-format'
+import { formatDeadline } from '@/utils/payout-format'
 import { BankAccountForm } from './BankAccountForm'
 
 const ACCOUNT_LABELS = { mx: 'CLABE terminada en', ar: 'CBU / CVU terminado en' }

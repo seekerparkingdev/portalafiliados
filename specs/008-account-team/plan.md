@@ -243,3 +243,54 @@ No frenan la construcción, pero sí la salida a producción:
 ## Complejidad
 
 Sin desviaciones de la constitución.
+
+## Conexión con el backend (2026-12-22)
+
+> Manda sobre lo de arriba si algo se contradice. Reemplaza a A3, A4 y A12.
+
+Cuenta y equipo deja las rutas inventadas y usa el backend real. El equipo y los datos para cobrar ya existían; en `backoffice-backend` se agregan los avisos y se abre a Lectura la consulta de los datos para cobrar (Phase 26 de su spec 001).
+
+### Qué se muestra en `/cuenta`
+
+| Rol | Datos de la empresa y cobro | Equipo | Notificaciones |
+|-----|-----------------------------|--------|----------------|
+| Admin | Con "Editar datos" o "Completar datos para cobrar" | Sí | Sí |
+| Finanzas | Con "Editar datos" o "Completar datos para cobrar" | No se pide | Sí |
+| Lectura | Sin acciones | No se pide | Sí |
+
+Los datos de la empresa, solo con `sections.payments`. Las acciones, con `sees_billing_data`, que el backend da a Admin y Finanzas.
+
+### Cambios en este repo
+
+| Qué | Dónde |
+|-----|-------|
+| Esquemas con los nombres del backend (`read`, `pending`, `expired`, `disabled`, `user`) | `account/schemas/account.schema.js` |
+| Operaciones reales y sus `codigo` | `account/api/account.api.js` |
+| Orden, "(vos)" y nombre completo, que el backend no entrega armados | `account/utils/team.js` |
+| Formulario de "Editar datos" y su hook | `account/components/EditCompanyForm.jsx`, `account/hooks/useUpdateCompany.js` |
+| Datos simulados con la forma del backend | `account/mocks/account.mock.js`, `src/mocks/payout-accounts.js` |
+| `useAccessLost` y `formatDeadline` pasan de Pagos a `src/`, porque los usan dos features (Constitución IV) | `src/hooks/useAccessLost.js`, `src/utils/payout-format.js` |
+
+### Agregados de esta etapa
+
+No están en el diseño. Aprobados por el usuario el 2026-12-22.
+
+| # | Agregado | Por qué |
+|---|----------|---------|
+| A16 | "Editar datos" abre en la misma tarjeta, en lugar de las filas que se editan, "Régimen fiscal" (o "Condición frente al IVA") con el valor actual, la constancia y la cuenta nueva, con "Dejá vacío lo que no quieras cambiar.", "Guardar" ("Guardando…") y "Cancelar" | FR-008, FR-009 |
+| A17 | Al guardar: "Guardamos los cambios." y, si pidió otra cuenta, "Te enviamos un email para confirmar la nueva cuenta. Tenés hasta el <fecha y hora>; mientras tanto sigue vigente la anterior." (el texto de Pagos) | FR-009 |
+| A18 | Si uno falla: "No pudimos guardar <el régimen fiscal / la condición frente al IVA / la constancia / la cuenta>. Revisá tu conexión y probá de nuevo."; si otro ya se había guardado, antes dice "Los demás cambios se guardaron." Un dato rechazado muestra su error en el campo, como en la activación | FR-009 |
+| A19 | Cambio sin confirmar: el texto de Pagos (spec 007, A24) | FR-010 |
+| A20 | Constancia: "Cargada el 21 dic 2026" | FR-006; el backend no entrega el nombre |
+| A21 | Invitar a quien ya tiene cuenta de Seeker: "<email> ya tenía cuenta de Seeker: ya puede entrar a <afiliado>." | FR-015 |
+| A22 | Email que Seeker rechaza al invitar: "No pudimos invitar a ese email. Revisalo o escribinos." en el campo | FR-015; pasa si hay dos usuarios con ese email |
+| A23 | Sin razón social o RFC / CUIT: "Tus datos fiscales serán completados por Seeker antes de tu primera liquidación." (el texto de la activación) | FR-006 |
+
+### Verificación de la constitución
+
+Sin excepciones: sin dependencias nuevas (I), JSDoc y Zod (II), solo Tailwind (III), lo compartido en `src/` y sin imports entre features (IV), TanStack Query y `apiClient` (V), datos simulados con la forma del backend (VI), permisos validados por la API y cuenta enmascarada (VII).
+
+### Riesgos
+
+- **Publicar antes el backend, con su migración**: sin él, Lectura ve un error en los datos de la empresa y los avisos no cargan.
+- **Los avisos no envían emails todavía**: la pantalla promete "Los lunes por email." y nadie lo envía. Conviene no publicar la tarjeta sin tener fecha para los envíos.

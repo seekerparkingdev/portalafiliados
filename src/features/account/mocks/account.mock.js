@@ -7,21 +7,22 @@ import {
   setMockSessionRole,
 } from '@/mocks/accounts'
 import { findMockAffiliate } from '@/mocks/affiliates'
+import { mockError, mockResponse } from '@/mocks/backend-response'
 import { parseExact } from '@/mocks/parse-exact'
-import { buildMockPayoutAccount, getMockFiscalData } from '@/mocks/payout-accounts'
+import { buildMockPayoutData, requestMockBankChange, saveMockFiscalData } from '@/mocks/payout-accounts'
 import { simulateLatency } from '@/mocks/simulate-latency'
 import {
-  companySchema,
   MEMBER_STATUSES,
   notificationPreferencesSchema,
-  teamMemberSchema,
+  ROLES,
+  teamRowSchema,
   teamSchema,
 } from '../schemas/account.schema'
 
-// Casos en specs/008-account-team/quickstart.md. Contrato propuesto en contracts/api.md.
+// Respuestas con la forma del backend. Casos en "Conexión con el backend" de specs/008-account-team/quickstart.md.
 
 /** Avisos como el diseño: resumen y pagos prendidos, links por vencer apagado (nodo 6047:10319). */
-const DEFAULT_PREFERENCES = { weeklySummary: true, paymentAlerts: true, expiringLinks: false }
+const DEFAULT_PREFERENCES = { weekly_summary: true, payment_alerts: true, expiring_links: false }
 
 /** Nombres para "Equipo grande": largos a propósito, para probar que pasan de línea (FR-026). */
 const FIRST_NAMES = ['María Fernanda', 'José Luis', 'Ana Sofía', 'Juan Carlos', 'Guadalupe', 'Francisco Javier', 'Valentina', 'Miguel Ángel']
@@ -30,27 +31,27 @@ const LARGE_TEAM_SIZE = 40
 
 /**
  * Equipo y avisos que cambian mientras la pestaña está abierta, por afiliado y persona.
- * @type {Map<string, import('../schemas/account.schema').TeamMember[]>}
+ * @type {Map<string, import('../schemas/account.schema').TeamRow[]>}
  */
 const teams = new Map()
 /** @type {Map<string, import('../schemas/account.schema').NotificationPreferences>} */
 const preferences = new Map()
 
 /**
- * El afiliado, la persona de la sesión y su rol; si no pertenece, `AFFILIATE_FORBIDDEN`.
+ * El afiliado, la persona de la sesión y su rol, como `portal.afiliado` del backend.
  * @param {number} affiliateId
  */
-function getAccountAffiliate(affiliateId) {
+async function getAccountAffiliate(affiliateId) {
+  await simulateLatency()
   const affiliate = findMockAffiliate(affiliateId)
   const role = getMockSessionRole(affiliateId)
   const user = getMockSessionUser()
-  if (!affiliate || !role || !user) throw new ApiError({ code: 'AFFILIATE_FORBIDDEN', status: 403 })
+  if (!affiliate || !role || !user) mockError(403, 'No tenés acceso a este afiliado.', 19028)
+  if (!navigator.onLine) throw new ApiError({ code: 'NETWORK_ERROR' })
   return { affiliate, role, user }
 }
 
-function assertOnline() {
-  if (!navigator.onLine) throw new ApiError({ code: 'NETWORK_ERROR' })
-}
+const rejectRole = () => mockError(403, 'Tu rol no permite esta acción.', 19030)
 
 /**
  * Dominio de los emails del equipo: "ocesa.com.mx" como el diseño.
@@ -59,33 +60,39 @@ function assertOnline() {
 const getDomain = ({ key, access }) =>
   `${key.replace(/[^a-z0-9]/g, '')}.com.${access.country === 'ar' ? 'ar' : 'mx'}`
 
+let nextId = 1000
+
 /**
- * @param {string} id
- * @param {string} name
+ * @param {string} firstName
+ * @param {string} lastName
  * @param {string} email
  * @param {import('../schemas/account.schema').Role} role
  * @param {import('../schemas/account.schema').MemberStatus} status
+ * @returns {import('../schemas/account.schema').TeamRow}
  */
-const member = (id, name, email, role, status) => ({ id, name, email, role, status, isCurrentUser: false })
+function member(firstName, lastName, email, role, status) {
+  nextId += 1
+  return { id: nextId, user: { id: nextId, first_name: firstName, last_name: lastName, email }, role, status }
+}
 
 /**
  * Equipo inicial según el caso (D14): el del diseño, uno de cada estado o uno grande.
  * @param {import('@/mocks/affiliates').MockAffiliate} affiliate
- * @param {{ id: string, name: string, email: string }} user
+ * @param {NonNullable<ReturnType<typeof getMockSessionUser>>} user
  */
 function seedTeam(affiliate, user) {
   const domain = getDomain(affiliate)
   const { team = 'design', teamLastAdminConflict } = affiliate.behavior
   const items = [
-    { ...member(`me-${user.id}`, user.name, user.email, 'admin', 'active'), isCurrentUser: true },
-    member('juan', 'Juan Pérez', `finanzas@${domain}`, 'finance', 'active'),
-    member('lucia', 'Lucía Ruiz', `mkt@${domain}`, 'viewer', 'invitation_pending'),
+    { ...member('', '', user.email, 'admin', 'active'), user },
+    member('Juan', 'Pérez', `finanzas@${domain}`, 'finance', 'active'),
+    member('Lucía Ruiz', '', `mkt@${domain}`, 'read', 'pending'),
   ]
-  if (teamLastAdminConflict) items.push(member('diego', 'Diego Salas', `direccion@${domain}`, 'admin', 'active'))
+  if (teamLastAdminConflict) items.push(member('Diego', 'Salas', `direccion@${domain}`, 'admin', 'active'))
   if (team === 'all_states' || team === 'large') {
     items.push(
-      member('marta', 'Marta Gómez', `marta.gomez@${domain}`, 'viewer', 'invitation_expired'),
-      member('pablo', 'Pablo Ortiz', `pablo.ortiz@${domain}`, 'finance', 'deactivated'),
+      member('Marta', 'Gómez', `marta.gomez@${domain}`, 'read', 'expired'),
+      member('Pablo', 'Ortiz', `pablo.ortiz@${domain}`, 'finance', 'disabled'),
     )
   }
   if (team === 'large') {
@@ -98,45 +105,27 @@ function seedTeam(affiliate, user) {
         .toLowerCase()
         .replace(/[^a-z0-9.]+/g, '')
       items.push(
-        member(
-          `persona-${index}`,
-          `${first} ${last}`,
-          `${email}@${domain}`,
-          ['admin', 'finance', 'viewer'][index % 3],
-          MEMBER_STATUSES[index % MEMBER_STATUSES.length],
-        ),
+        member(first, last, `${email}@${domain}`, ROLES[index % 3], MEMBER_STATUSES[index % MEMBER_STATUSES.length]),
       )
     }
   }
   // Nunca dos veces el mismo email: si la persona de la sesión coincide con uno de ejemplo, ese se saca.
-  return items.filter(
-    (item, index) => item.isCurrentUser || items.findIndex(({ email }) => email === item.email) === index,
-  )
+  return items.filter((item, index) => items.findIndex((other) => other.user.email === item.user.email) === index)
 }
 
-/**
- * Quien usa el portal primero; después activos, pendientes, vencidos y desactivados; cada grupo por
- * nombre (FR-014, research D8).
- * @param {import('../schemas/account.schema').TeamMember[]} items
- */
-const sortTeam = (items) =>
-  [...items].sort(
-    (a, b) =>
-      Number(b.isCurrentUser) - Number(a.isCurrentUser) ||
-      MEMBER_STATUSES.indexOf(a.status) - MEMBER_STATUSES.indexOf(b.status) ||
-      a.name.localeCompare(b.name, 'es'),
-  )
+/** Por rol, como lo ordena el backend. @param {import('../schemas/account.schema').TeamRow[]} rows */
+const sortByRole = (rows) => [...rows].sort((a, b) => ROLES.indexOf(a.role) - ROLES.indexOf(b.role))
 
 /**
  * Equipo del afiliado visto por la persona de la sesión. Solo Admin (FR-002).
  * @param {number} affiliateId
  */
-function getTeamState(affiliateId) {
-  const { affiliate, role, user } = getAccountAffiliate(affiliateId)
-  if (role !== 'admin') throw new ApiError({ code: 'FORBIDDEN_ROLE', status: 403 })
+async function getTeamState(affiliateId) {
+  const { affiliate, role, user } = await getAccountAffiliate(affiliateId)
+  if (role !== 'admin') rejectRole()
   const key = `${affiliateId}:${user.id}`
   if (!teams.has(key)) teams.set(key, seedTeam(affiliate, user))
-  return { affiliate, items: teams.get(key), save: (items) => teams.set(key, items) }
+  return { affiliate, rows: teams.get(key), save: (rows) => teams.set(key, rows) }
 }
 
 /**
@@ -144,189 +133,173 @@ function getTeamState(affiliateId) {
  * (FR-031). La primera se acepta y queda anotada.
  * @param {number} affiliateId
  */
-function getTeamStateForAction(affiliateId) {
-  const state = getTeamState(affiliateId)
+async function getTeamStateForAction(affiliateId) {
+  const state = await getTeamState(affiliateId)
   if (state.affiliate.behavior.teamRoleRevoked && hasMockTeamAction(affiliateId)) {
     setMockSessionRole(affiliateId, 'read')
-    throw new ApiError({ code: 'FORBIDDEN_ROLE', status: 403 })
+    rejectRole()
   }
   return state
 }
 
 /**
- * Una persona del equipo que no es la de la sesión y está activa (FR-018, FR-019).
- * @param {import('../schemas/account.schema').TeamMember[]} items
- * @param {string} memberId
+ * Cambia una persona del equipo y devuelve cómo quedó.
+ * @param {number} affiliateId
+ * @param {number} memberId
+ * @param {(found: import('../schemas/account.schema').TeamRow, state: Awaited<ReturnType<typeof getTeamState>>) => Partial<import('../schemas/account.schema').TeamRow>} change
  */
-function findEditableMember(items, memberId) {
-  const found = items.find(({ id }) => id === memberId)
-  if (!found) throw new ApiError({ code: 'NOT_FOUND', status: 404 })
-  if (found.isCurrentUser || found.status !== 'active') {
-    throw new ApiError({ code: 'VALIDATION_ERROR', status: 422 })
-  }
-  return found
+async function updateMember(affiliateId, memberId, change) {
+  const state = await getTeamStateForAction(affiliateId)
+  const found = state.rows.find(({ id }) => id === memberId)
+  if (!found) mockError(404, 'No se encontró el usuario')
+  const updated = { ...found, ...change(found, state) }
+  markMockTeamAction(affiliateId)
+  state.save(state.rows.map((row) => (row.id === memberId ? updated : row)))
+  return mockResponse(parseExact(teamRowSchema, updated))
 }
 
 /**
  * Si el cambio dejaría al afiliado sin Admin activo (FR-020).
- * @param {import('@/mocks/affiliates').MockAffiliate} affiliate
- * @param {import('../schemas/account.schema').TeamMember[]} items
- * @param {import('../schemas/account.schema').TeamMember} target
+ * @param {import('../schemas/account.schema').TeamRow} target
+ * @param {Awaited<ReturnType<typeof getTeamState>>} state
  */
-function assertKeepsAnAdmin(affiliate, items, target) {
+function assertKeepsAnAdmin(target, { affiliate, rows }) {
   if (target.role !== 'admin') return
-  const activeAdmins = items.filter(({ role, status }) => role === 'admin' && status === 'active').length
+  const activeAdmins = rows.filter(({ role, status }) => role === 'admin' && status === 'active').length
   if (affiliate.behavior.teamLastAdminConflict || activeAdmins <= 1) {
-    throw new ApiError({ code: 'ROLE_LAST_ADMIN', status: 409 })
+    mockError(409, 'Tiene que quedar al menos un Admin.', 19010)
   }
 }
 
-/**
- * Cambia una persona del equipo y devuelve cómo quedó.
- * @param {number} affiliateId
- * @param {string} memberId
- * @param {(found: import('../schemas/account.schema').TeamMember, items: import('../schemas/account.schema').TeamMember[], affiliate: import('@/mocks/affiliates').MockAffiliate) => Partial<import('../schemas/account.schema').TeamMember>} change
- */
-function updateMember(affiliateId, memberId, change) {
-  const { affiliate, items, save } = getTeamState(affiliateId)
-  const found = items.find(({ id }) => id === memberId)
-  const updated = { ...found, ...change(found, items, affiliate) }
-  markMockTeamAction(affiliateId)
-  save(items.map((item) => (item.id === memberId ? updated : item)))
-  return parseExact(teamMemberSchema, updated)
-}
-
-/** @param {number} affiliateId */
+/** Igual que `GET portal-afiliados/{id_afiliado}/datos-cobro`: los tres roles. @param {number} affiliateId */
 export async function getCompany(affiliateId) {
-  await simulateLatency()
-  const { affiliate } = getAccountAffiliate(affiliateId)
-  if (!affiliate.access.sections.payments) throw new ApiError({ code: 'SECTION_DISABLED', status: 403 })
-  assertOnline()
+  const { affiliate } = await getAccountAffiliate(affiliateId)
   if (affiliate.behavior.companyFails) throw new ApiError({ code: 'NETWORK_ERROR' })
-
-  const account = buildMockPayoutAccount(affiliate)
-  if (account.status === 'pending') {
-    return parseExact(companySchema, {
-      legalName: null,
-      taxId: null,
-      taxRegime: null,
-      taxCertificateName: null,
-      account,
-    })
-  }
-  const isArgentina = affiliate.access.country === 'ar'
-  // Los datos fiscales de los afiliados simulados son placeholders, como el diseño.
-  const fiscalData = getMockFiscalData(affiliateId) ?? {
-    legalName: `[RAZÓN SOCIAL ${affiliate.affiliateName.toUpperCase()}]`,
-    taxId: isArgentina ? '[CUIT]' : '[RFC]',
-    taxRegime: isArgentina ? 'registered' : '601',
-    taxCertificateName: isArgentina ? 'constancia_arca_2026.pdf' : 'constancia_2026.pdf',
-  }
-  return parseExact(companySchema, { ...fiscalData, account })
+  return mockResponse(buildMockPayoutData(affiliate))
 }
 
-/** @param {number} affiliateId */
+/** Los datos para cobrar los cambian solo Admin y Finanzas (FR-002). @param {number} affiliateId */
+async function getEditableAffiliate(affiliateId) {
+  const { affiliate, role } = await getAccountAffiliate(affiliateId)
+  if (role === 'read') rejectRole()
+  return affiliate
+}
+
+/**
+ * Igual que `PUT portal-afiliados/{id_afiliado}/datos-cobro`.
+ * @param {number} affiliateId
+ * @param {{ tax_condition: string }} form
+ */
+export async function updateTaxCondition(affiliateId, form) {
+  const affiliate = await getEditableAffiliate(affiliateId)
+  saveMockFiscalData(affiliate, form)
+  return mockResponse(buildMockPayoutData(affiliate))
+}
+
+/**
+ * Igual que `POST portal-afiliados/{id_afiliado}/datos-cobro/constancia`.
+ * @param {number} affiliateId
+ * @param {{ tax_certificate: File }} form
+ */
+export async function replaceTaxCertificate(affiliateId, form) {
+  const affiliate = await getEditableAffiliate(affiliateId)
+  saveMockFiscalData(affiliate, form)
+  return mockResponse(buildMockPayoutData(affiliate))
+}
+
+/**
+ * Igual que `POST portal-afiliados/{id_afiliado}/datos-cobro/cuenta`.
+ * @param {number} affiliateId
+ * @param {{ bank_account: string }} form
+ */
+export async function requestBankChange(affiliateId, form) {
+  const affiliate = await getEditableAffiliate(affiliateId)
+  requestMockBankChange(affiliate, form)
+  return mockResponse(buildMockPayoutData(affiliate))
+}
+
+/** Igual que `GET portal-afiliados/{id_afiliado}/equipo`. @param {number} affiliateId */
 export async function getTeam(affiliateId) {
-  await simulateLatency()
-  const { affiliate, items } = getTeamState(affiliateId)
-  assertOnline()
+  const { affiliate, rows } = await getTeamState(affiliateId)
   if (affiliate.behavior.teamFails) throw new ApiError({ code: 'NETWORK_ERROR' })
-  return parseExact(teamSchema, { items: sortTeam(items) })
+  return mockResponse(parseExact(teamSchema, sortByRole(rows)))
 }
 
 /**
- * Invita a una persona: queda con la invitación pendiente (FR-015). Email repetido: USER_EXISTS (FR-016).
+ * Igual que `POST portal-afiliados/{id_afiliado}/equipo`. `concuenta@…` ya tiene cuenta de Seeker y `duplicado@…` es de
+ * dos usuarios.
  * @param {number} affiliateId
- * @param {import('../schemas/account.schema').InviteForm} form
+ * @param {{ first_name: string, email: string, role: import('../schemas/account.schema').Role }} form
  */
-export async function inviteMember(affiliateId, { name, email, role }) {
-  await simulateLatency()
-  const { items, save } = getTeamStateForAction(affiliateId)
-  assertOnline()
-  const normalizedEmail = email.trim().toLowerCase()
-  if (items.some((item) => item.email.toLowerCase() === normalizedEmail)) {
-    throw new ApiError({ code: 'USER_EXISTS', status: 409 })
+export async function inviteMember(affiliateId, { first_name: firstName, email, role }) {
+  const { rows, save } = await getTeamStateForAction(affiliateId)
+  if (email.startsWith('duplicado@')) mockError(422, { email: ['Hay más de un usuario con ese email.'] })
+  if (rows.some(({ user }) => user.email.toLowerCase() === email)) {
+    mockError(409, 'Ese usuario ya tiene acceso a este afiliado.', 19009)
   }
-  const invited = member(`invitacion-${Date.now()}`, name.trim(), normalizedEmail, role, 'invitation_pending')
-  save([...items, invited])
+  const invited = email.startsWith('concuenta@')
+    ? member('Con', 'Cuenta', email, role, 'active')
+    : member(firstName, '', email, role, 'pending')
+  save([...rows, invited])
   markMockTeamAction(affiliateId)
-  return parseExact(teamMemberSchema, invited)
+  return mockResponse(parseExact(teamRowSchema, invited))
 }
 
 /**
- * Reenvía una invitación pendiente o vencida: vuelve a quedar pendiente (FR-017).
+ * Igual que `PATCH portal-afiliados/{id_afiliado}/equipo/{id_usuario}/reenviar`.
  * @param {number} affiliateId
- * @param {string} memberId
+ * @param {number} memberId
  */
-export async function resendInvitation(affiliateId, memberId) {
-  await simulateLatency()
-  const { items } = getTeamStateForAction(affiliateId)
-  assertOnline()
-  const found = items.find(({ id }) => id === memberId)
-  if (!found) throw new ApiError({ code: 'NOT_FOUND', status: 404 })
-  if (!['invitation_pending', 'invitation_expired'].includes(found.status)) {
-    throw new ApiError({ code: 'VALIDATION_ERROR', status: 422 })
-  }
-  return updateMember(affiliateId, memberId, () => ({ status: 'invitation_pending' }))
-}
+export const resendInvitation = (affiliateId, memberId) =>
+  updateMember(affiliateId, memberId, ({ status }) => {
+    if (!['pending', 'expired'].includes(status)) {
+      mockError(409, 'El usuario no tiene una invitación pendiente.', 19011)
+    }
+    return { status: 'pending' }
+  })
 
 /**
- * Cambia el rol de una persona activa (FR-018, FR-020).
+ * Igual que `PATCH portal-afiliados/{id_afiliado}/equipo/{id_usuario}/rol`.
  * @param {number} affiliateId
- * @param {string} memberId
- * @param {import('../schemas/account.schema').Role} role
+ * @param {number} memberId
+ * @param {{ role: import('../schemas/account.schema').Role }} form
  */
-export async function changeMemberRole(affiliateId, memberId, role) {
-  await simulateLatency()
-  const { affiliate, items } = getTeamStateForAction(affiliateId)
-  assertOnline()
-  const found = findEditableMember(items, memberId)
-  if (role !== 'admin') assertKeepsAnAdmin(affiliate, items, found)
-  return updateMember(affiliateId, memberId, () => ({ role }))
-}
+export const changeMemberRole = (affiliateId, memberId, { role }) =>
+  updateMember(affiliateId, memberId, (found, state) => {
+    if (role !== 'admin') assertKeepsAnAdmin(found, state)
+    return { role }
+  })
 
 /**
- * Quita el acceso: queda desactivada, sin borrar lo que hizo (FR-019, FR-020).
+ * Igual que `PATCH portal-afiliados/{id_afiliado}/equipo/{id_usuario}/toggleSuspend`: alterna (D17).
  * @param {number} affiliateId
- * @param {string} memberId
+ * @param {number} memberId
  */
-export async function removeMember(affiliateId, memberId) {
-  await simulateLatency()
-  const { affiliate, items } = getTeamStateForAction(affiliateId)
-  assertOnline()
-  assertKeepsAnAdmin(affiliate, items, findEditableMember(items, memberId))
-  return updateMember(affiliateId, memberId, () => ({ status: 'deactivated' }))
-}
+export const toggleMemberAccess = (affiliateId, memberId) =>
+  updateMember(affiliateId, memberId, (found, state) => {
+    if (found.status === 'disabled') return { status: 'active' }
+    if (found.status === 'active') assertKeepsAnAdmin(found, state)
+    return { status: 'disabled' }
+  })
 
-/**
- * Avisos de la persona de la sesión en el afiliado (FR-028).
- * @param {number} affiliateId
- */
-function getPreferencesKey(affiliateId) {
-  const { user } = getAccountAffiliate(affiliateId)
-  return `${affiliateId}:${user.id}`
-}
-
-/** @param {number} affiliateId */
+/** Igual que `GET portal-afiliados/{id_afiliado}/avisos`. @param {number} affiliateId */
 export async function getNotificationPreferences(affiliateId) {
-  await simulateLatency()
-  const key = getPreferencesKey(affiliateId)
-  assertOnline()
-  return parseExact(notificationPreferencesSchema, preferences.get(key) ?? DEFAULT_PREFERENCES)
+  const { user } = await getAccountAffiliate(affiliateId)
+  return mockResponse(
+    parseExact(notificationPreferencesSchema, preferences.get(`${affiliateId}:${user.id}`) ?? DEFAULT_PREFERENCES),
+  )
 }
 
 /**
- * Cambia un aviso, solo para esta persona y este afiliado (FR-029).
+ * Igual que `PATCH portal-afiliados/{id_afiliado}/avisos`: solo de esta persona en este afiliado (FR-029).
  * @param {number} affiliateId
  * @param {Partial<import('../schemas/account.schema').NotificationPreferences>} change
  */
 export async function updateNotificationPreference(affiliateId, change) {
-  await simulateLatency()
-  const key = getPreferencesKey(affiliateId)
-  const { affiliate } = getAccountAffiliate(affiliateId)
-  assertOnline()
+  const { affiliate, user } = await getAccountAffiliate(affiliateId)
   if (affiliate.behavior.notificationsFail) throw new ApiError({ code: 'NETWORK_ERROR' })
-  const updated = { ...(preferences.get(key) ?? DEFAULT_PREFERENCES), ...change }
-  preferences.set(key, parseExact(notificationPreferencesSchema, updated))
-  return preferences.get(key)
+  const key = `${affiliateId}:${user.id}`
+  const updated = parseExact(notificationPreferencesSchema, { ...(preferences.get(key) ?? DEFAULT_PREFERENCES), ...change })
+  preferences.set(key, updated)
+  return mockResponse(updated)
 }

@@ -8,6 +8,9 @@ import { useCompany } from '../hooks/useCompany'
 import { useNotificationPreferences } from '../hooks/useNotificationPreferences'
 import { useTeam } from '../hooks/useTeam'
 
+/** De menos a más permisos. */
+const ROLE_RANK = { read: 0, finance: 1, admin: 2 }
+
 /**
  * Cuenta y equipo (4.8): los datos de la empresa, el equipo (solo Admin) y los avisos. Qué se muestra y
  * dónde: tablas "Qué se muestra" y "Ubicación" del plan.
@@ -19,7 +22,7 @@ export default function AccountPage() {
 }
 
 function Account() {
-  const { affiliate, country, sections, role } = useOutletContext()
+  const { affiliate, country, sections, role, user, sees_billing_data: canManageCompany } = useOutletContext()
   const { id: affiliateId, name: affiliateName } = affiliate
   const location = useLocation()
   const navigate = useNavigate()
@@ -30,26 +33,29 @@ function Account() {
     if (location.state?.payoutDataSaved) navigate(location.pathname, { replace: true, state: null })
   }, [location.state, location.pathname, navigate])
   // Si Seeker rechaza una acción por permiso, el aviso queda a la vista aunque cambie lo que se muestra;
-  // se va si la persona vuelve a ser Admin (caso límite "Rol cambiado").
+  // se va si la persona recupera permisos (caso límite "Rol cambiado").
   const [hasLostPermission, setHasLostPermission] = useState(false)
   const isAdmin = role === 'admin'
-  const [wasAdmin, setWasAdmin] = useState(isAdmin)
-  if (wasAdmin !== isAdmin) {
-    setWasAdmin(isAdmin)
-    if (isAdmin) setHasLostPermission(false)
+  const [previousRole, setPreviousRole] = useState(role)
+  if (previousRole !== role) {
+    setPreviousRole(role)
+    if (ROLE_RANK[role] > ROLE_RANK[previousRole]) setHasLostPermission(false)
   }
+  const handlePermissionLost = () => setHasLostPermission(true)
   const showsCompany = sections.payments
   // Finanzas y Lectura nunca piden el equipo (FR-002).
   const company = useCompany(affiliateId, showsCompany)
-  const team = useTeam(affiliateId, isAdmin)
+  const team = useTeam(affiliateId, user.id, isAdmin)
   const preferences = useNotificationPreferences(affiliateId)
 
   const companyCard = showsCompany && (
     <CompanyCard
+      affiliateId={affiliateId}
       company={company}
       country={country}
-      canManage={role === 'admin' || role === 'finance'}
+      canManage={canManageCompany}
       hasSaved={hasSaved}
+      onPermissionLost={handlePermissionLost}
     />
   )
   const notificationsCard = <NotificationsCard affiliateId={affiliateId} preferences={preferences} />
@@ -59,7 +65,7 @@ function Account() {
       affiliateId={affiliateId}
       affiliateName={affiliateName}
       team={team}
-      onPermissionLost={() => setHasLostPermission(true)}
+      onPermissionLost={handlePermissionLost}
     />
   ) : (
     companyCard || notificationsCard

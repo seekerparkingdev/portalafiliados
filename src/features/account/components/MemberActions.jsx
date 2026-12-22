@@ -10,11 +10,11 @@ const LINK_CLASS =
  * @property {(member: import('../schemas/account.schema').TeamMember) => void} resend
  * @property {(member: import('../schemas/account.schema').TeamMember, role: import('../schemas/account.schema').Role) => void} changeRole
  * @property {(member: import('../schemas/account.schema').TeamMember) => void} remove
- * @property {{ memberId: string, kind: 'resend' | 'role' | 'remove', role?: string } | null} pending
+ * @property {{ memberId: number, kind: 'resend' | 'role' | 'remove', role?: string } | null} pending
  *   La acción que se está enviando: mientras tanto, ninguna fila acepta otra (FR-021).
- * @property {string | null} confirmingId
+ * @property {number | null} confirmingId
  *   La persona con la confirmación de "Quitar" abierta: la tabla y las tarjetas muestran la misma (FR-027).
- * @property {(memberId: string | null) => void} setConfirmingId
+ * @property {(memberId: number | null) => void} setConfirmingId
  */
 
 /** Activa y no es quien usa el portal: se le cambia el rol y se le quita el acceso (FR-018, FR-019). */
@@ -61,7 +61,7 @@ export function MemberActions({ member, actions }) {
   const isOwnAction = pending?.memberId === member.id
   const isConfirming = actions.confirmingId === member.id
 
-  if (member.status === 'invitation_pending' || member.status === 'invitation_expired') {
+  if (member.status === 'pending' || member.status === 'expired') {
     const isResending = isOwnAction && pending.kind === 'resend'
     return (
       <button

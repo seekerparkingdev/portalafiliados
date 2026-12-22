@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useAccessLost } from '@/hooks/useAccessLost'
 import { requestBankChange } from '../api/payments.api'
 import { updatePayoutData } from '../utils/update-payout-data'
-import { useAccessLost } from './useAccessLost'
 
 /**
  * Pide cambiar la CLABE o el CBU / CVU. `gcTime: 0`: la cuenta escrita no queda en la caché (FR-025).

@@ -88,3 +88,37 @@ Decisiones técnicas tomadas para el plan. No quedan puntos por aclarar.
 - **Decisión**: `account/mocks/account.mock.js` arma el equipo según `behavior.team` de `src/mocks/affiliates.js` (`design`, `all_states`, `large`) y lo guarda en memoria por afiliado al primer pedido; la fila "(vos)" es la persona de la sesión (`getMockSessionUser()`, nuevo en `src/mocks/accounts.js`). Los avisos se guardan por persona y afiliado. Comportamientos nuevos: `team`, `teamLastAdminConflict`, `teamFails`, `companyFails`, `notificationsFail`. Cada respuesta se valida con `parseExact` y usa `simulateLatency`.
 - **Motivo**: FR-029; casos reproducibles como en las specs 003 a 007.
 - **Alternativas**: equipos fijos por afiliado en un archivo aparte (no mostrarían "(vos)" con cada cuenta de prueba).
+
+## Conexión con el backend (2026-12-22)
+
+D4, D7, D8, D12 y D14 quedan reemplazadas en lo que se contradigan.
+
+### D15. Datos de la empresa: `GET datos-cobro`
+
+- **Decisión**: Cuenta usa la misma operación que Pagos, con su propia clave (`['company', affiliateId]`) y `gcTime: 0`. El backend la abre a Lectura; `sees_billing_data` sigue siendo solo de Admin y Finanzas y decide quién edita.
+- **Motivo**: un solo contrato para el mismo dato. Si `sees_billing_data` pasara a ser verdadero para Lectura, Pagos le mostraría la cuenta y sus acciones.
+- **Alternativas**: una operación nueva para Lectura (dos formas del mismo dato).
+
+### D16. "Editar datos": un pedido por dato
+
+- **Decisión**: se envía solo lo que cambió, de a uno y en este orden: régimen o condición, constancia, cuenta. Si uno falla, los demás se intentan igual. Cada respuesta actualiza la caché y lo guardado deja de contar como cambio, así que reintentar envía solo lo que falta. La cuenta va última porque dispara el email.
+- **Motivo**: el backend tiene una operación por dato (FR-009).
+- **Alternativas**: una operación nueva para los tres (más backend, y la cuenta igual no se guarda en el momento).
+
+### D17. "Quitar" con `toggleSuspend`
+
+- **Decisión**: antes de llamarla se consulta el equipo; si la persona ya no está activa, no se llama.
+- **Motivo**: la operación alterna y reactivaría a alguien que otro Admin acaba de quitar (FR-019). Queda una ventana mínima entre la consulta y el pedido.
+- **Alternativas**: una operación que solo desactive (más segura; no hace falta por ahora).
+
+### D18. Avisos en el vínculo de la persona con el afiliado
+
+- **Decisión**: tres columnas en `afiliados_usuarios` y `GET` / `PATCH avisos`.
+- **Motivo**: son por persona y afiliado, igual que ese vínculo (FR-029).
+- **Alternativas**: una tabla de preferencias (una fila más por vínculo sin nada que ganar).
+
+### D19. El nombre al invitar va en `first_name`
+
+- **Decisión**: el nombre escrito va entero en `first_name`. Si el email ya es de un usuario de Seeker, el backend no lo usa.
+- **Motivo**: la spec pide un solo campo, y separar nombre y apellido por espacios falla con nombres compuestos.
+- **Alternativas**: pedir el apellido aparte (un campo más que la spec no tiene).

@@ -51,6 +51,35 @@ Reglas:
 6. Qué pasa al invitar un email desactivado en el afiliado (`USER_EXISTS` o reactivarlo).
 7. Qué se podrá cambiar desde "Editar datos" (pendiente de producto).
 
-## Equivalencia con el backend
+## Contrato real (2026-12-22)
 
-Se completa cuando el backend publique el contrato de Cuenta y equipo.
+Es el de `backoffice-backend`, rama `feature-portal-afiliados`. Respuestas `{ status, data, codigo }`. Reemplaza a la propuesta de arriba.
+
+| Operación | Método y ruta (`portal-afiliados/{id}/…`) | Quién | Respuesta |
+|-----------|-------------------------------------------|-------|-----------|
+| Datos de la empresa | `GET datos-cobro` | Los tres roles (Lectura, nuevo) | `PayoutDataResponse` (spec 007) |
+| Cambiar régimen o condición | `PUT datos-cobro` `{ tax_condition }` | Admin y Finanzas | `PayoutDataResponse` |
+| Reemplazar la constancia | `POST datos-cobro/constancia` (multipart, `tax_certificate`) | Admin y Finanzas | `PayoutDataResponse` |
+| Pedir otra cuenta | `POST datos-cobro/cuenta` `{ bank_account }` | Admin y Finanzas | 202, `PayoutDataResponse` con `pending_bank_change` |
+| Equipo | `GET equipo` | Admin | `TeamRow[]` |
+| Invitar | `POST equipo` `{ first_name, email, role }` | Admin | 201, `TeamRow` (`pending`, o `active` si ya tenía cuenta) |
+| Cambiar rol | `PATCH equipo/{id}/rol` `{ role }` | Admin | `TeamRow` |
+| Quitar | `PATCH equipo/{id}/toggleSuspend` | Admin | `TeamRow` con `disabled` |
+| Reenviar | `PATCH equipo/{id}/reenviar` | Admin | `TeamRow` con `pending` |
+| Avisos (nuevo) | `GET avisos` | Los tres roles | `NotificationPreferences` |
+| Cambiar un aviso (nuevo) | `PATCH avisos` con un campo o más | Los tres roles | `NotificationPreferences` |
+
+`{id}` de una persona es el `id` de su fila en el equipo, no el de su usuario.
+
+| Error | Qué hace la pantalla |
+|-------|----------------------|
+| 403, `codigo` 19028, 19029 o 19030 | Vuelve a consultar la configuración; en una acción del equipo, además "No tenés permiso para hacer esto." |
+| 409, `codigo` 19009 | "Ese usuario ya tiene acceso a este afiliado." en el email |
+| 409, `codigo` 19010 | "Tiene que quedar al menos un Admin en el equipo." y recarga el equipo |
+| 409, `codigo` 19011, o 404 | Recarga el equipo |
+| 422 | Error en el campo |
+| Conexión u otro | El mensaje de esa parte, con "Reintentar" |
+
+`toggleSuspend` alterna: sobre alguien ya desactivado, lo reactiva. Por eso "Quitar" consulta el equipo justo antes y no lo llama si la persona ya no está activa (FR-019).
+
+No se usan: `DELETE equipo/{id}/invitacion` (cancelar) ni reactivar, que no están en la spec.
