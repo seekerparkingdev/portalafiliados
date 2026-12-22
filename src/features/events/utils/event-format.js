@@ -43,12 +43,12 @@ export function formatEventReservations({ sales, link_sales: linkSales }, countr
 }
 
 /**
- * Qué incluyen los montos del afiliado (FR-010, A8).
+ * Qué incluye el valor de las reservas; no dice nada de la comisión, que sigue su propia regla (FR-010, A8).
  * @param {{ with_service_charge: boolean, with_extras: boolean }} access
  */
-export function getAmountsNote({ with_service_charge: withServiceCharge, with_extras: withExtras }) {
-  if (withServiceCharge && withExtras) return 'Los montos incluyen service charge, extras y seguros.'
-  if (withServiceCharge) return 'Los montos incluyen service charge y no incluyen extras ni seguros.'
-  if (withExtras) return 'Los montos incluyen extras y seguros y no incluyen service charge.'
-  return 'Los montos no incluyen service charge, extras ni seguros.'
+export function getValueNote({ with_service_charge: withServiceCharge, with_extras: withExtras }) {
+  if (withServiceCharge && withExtras) return 'El valor de las reservas incluye service charge, extras y seguros.'
+  if (withServiceCharge) return 'El valor de las reservas incluye service charge y no incluye extras ni seguros.'
+  if (withExtras) return 'El valor de las reservas incluye extras y seguros y no incluye service charge.'
+  return 'El valor de las reservas no incluye service charge, extras ni seguros.'
 }

@@ -4,7 +4,7 @@
 
 **Creada**: 2026-12-18
 
-**Estado**: Conectada al backend real el 2026-12-22 (sus Phases 22 y 23); falta probarla con sesión iniciada (T046)
+**Estado**: Conectada al backend real el 2026-12-22 (sus Phases 22 y 23); probada con sesión iniciada
 
 **Pedido original**: "Resumen de eventos (pantalla 4.7, ruta /partners/eventos): el afiliado consulta el rendimiento de los eventos en los que participa. Es una sección opcional que Seeker habilita o deshabilita al configurar el portal del afiliado (paso 4 del alta); si está desactivada, no aparece en la navegación y el sistema la rechaza (403). Muestra solo los eventos del alcance del afiliado, con el recorte por estacionamiento, evento o tipo de vehículo; si no hay eventos próximos, muestra el estado vacío. Por evento: fecha, venue, cantidad de reservas y valor generado; los montos siguen las reglas de visualización (por defecto sin service charge y sin extras, seguros, traslados u otros cargos). Según la configuración, incluye todas las ventas del alcance o solo las de sus links. Nunca expone porcentajes, fórmulas ni bases de la comisión, el service charge por reserva ni datos personales de clientes. Clic en un evento abre Ventas (/partners/ventas) filtrada por ese evento. Desde Mi panel se puede filtrar por evento y copiar el link de cada uno."
 
@@ -46,6 +46,7 @@ Decisiones para conectar la pantalla con el backend real.
 - P: ¿Se muestran las reservas que llegaron por sus links? → R: sí, como el diseño; las suma el sistema de Seeker (FR-006, FR-011).
 - P: ¿Aparecen los eventos sin ningún estacionamiento suyo? → R: sí, con "0 estacionamientos", y cuentan en los totales (FR-005).
 - P: ¿Cómo se sabe si los montos incluyen service charge o extras? → R: lo dice la configuración del afiliado, un sí o un no para cada uno. La nota nombra como excluido solo lo que de verdad queda afuera (FR-010).
+- P: ¿A qué se refiere la nota al pie? → R: solo al valor de las reservas, porque la comisión sigue su propia regla: "El valor de las reservas no incluye service charge, extras ni seguros.". Quien ve solo su comisión no ve esa frase (FR-010).
 - P: ¿Qué fecha se muestra? → R: el día en que empieza. El sistema de Seeker tiene una sola fecha por evento y el horario de su estacionamiento, que suele cerrar después de medianoche: mostrarlo como rango haría parecer de dos días a un evento de una noche. Es lo mismo que en Mi panel y Mis links (FR-005).
 
 ## Escenarios de usuario y pruebas *(obligatorio)*
@@ -64,7 +65,7 @@ Una persona del afiliado entra a Eventos y ve los eventos de su alcance con sus 
 2. **Dado** un evento de noche cuyo estacionamiento cierra al día siguiente, **Cuando** mira su fila, **Entonces** la fecha es solo el día en que empieza ("24 oct 2026").
 3. **Dado** un afiliado que comparte links y ve todas las ventas de su alcance, **Cuando** mira las reservas, **Entonces** cada fila muestra entre paréntesis cuántas llegaron por sus links ("1,204 (201)").
 4. **Dado** cualquier evento, **Cuando** mira su fila, **Entonces** no aparece ningún porcentaje, base ni forma de cálculo de la comisión, ni el service charge.
-5. **Dado** la tabla, **Cuando** la persona la recorre, **Entonces** debajo ve "Solo aparecen eventos de tu alcance. Los montos no incluyen service charge, extras ni seguros." y la indicación de que un clic abre Ventas filtrada por el evento.
+5. **Dado** la tabla, **Cuando** la persona la recorre, **Entonces** debajo ve "Solo aparecen eventos de tu alcance. El valor de las reservas no incluye service charge, extras ni seguros." y la indicación de que un clic abre Ventas filtrada por el evento.
 6. **Dado** un afiliado cuyos montos incluyen extras, **Cuando** mira la nota, **Entonces** no dice que los extras y seguros quedan afuera.
 7. **Dado** un evento sin ningún estacionamiento suyo, **Cuando** mira su fila, **Entonces** ve el venue y "0 estacionamientos".
 
@@ -176,7 +177,7 @@ La persona entiende cuándo no hay eventos, cuándo falló la carga y qué pasa 
 - **FR-007**: Las reservas, el valor y la comisión DEBEN contar las ventas que la configuración del afiliado le permite ver (todas las de su alcance o solo las de sus links) y seguir sus reglas de montos (por defecto sin service charge y sin extras, seguros, traslados ni otros cargos).
 - **FR-008**: El "Valor" y "Tu comisión" DEBEN seguir la misma configuración que Mi panel (spec 003, FR-014): el valor, en la tabla y en "Valor de las reservas", salvo con "Solo comisión" (también con "No ver comisión", como Mi panel; corregido el 2026-12-18 durante la implementación); la comisión, en la tabla y en "Tu comisión", salvo con "No ver comisión". Lo que no corresponde no se muestra ni llega al navegador (FR-021).
 - **FR-009**: El orden DEBE ser el que entrega el sistema de Seeker: los próximos y los en curso, del más cercano al más lejano; los finalizados, del más reciente al más antiguo.
-- **FR-010**: Debajo de la tabla DEBE mostrar "Solo aparecen eventos de tu alcance. Los montos no incluyen service charge, extras ni seguros." y la indicación de que un clic abre Ventas filtrada por ese evento. La nota DEBE nombrar como excluido solo lo que queda afuera de los montos del afiliado: si su configuración incluye el service charge o los extras (con los seguros), DEBE decir que están incluidos.
+- **FR-010**: Debajo de la tabla DEBE mostrar "Solo aparecen eventos de tu alcance. El valor de las reservas no incluye service charge, extras ni seguros." y la indicación de que un clic abre Ventas filtrada por ese evento. La nota DEBE nombrar como excluido solo lo que queda afuera del valor que ve el afiliado: si su configuración incluye el service charge o los extras (con los seguros), DEBE decir que están incluidos. Si el afiliado no ve el valor (FR-008), la frase sobre el valor NO DEBE aparecer: la nota no dice nada de la comisión.
 
 **Totales**
 

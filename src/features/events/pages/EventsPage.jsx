@@ -13,7 +13,7 @@ import { EventsTable } from '../components/EventsTable'
 import { NoEvents } from '../components/NoEvents'
 import { useAffiliateEvents } from '../hooks/useAffiliateEvents'
 import { useEventVenues } from '../hooks/useEventVenues'
-import { getAmountsNote } from '../utils/event-format'
+import { getValueNote } from '../utils/event-format'
 
 /** @type {import('../schemas/events.schema').EventsQuery} */
 const INITIAL_FILTERS = { when: 'upcoming', page: 1 }
@@ -213,7 +213,7 @@ function EventsSummary() {
                   onPageChange={goToPage}
                 />
                 <p className="text-xs leading-snug text-ink-muted">
-                  Solo aparecen eventos de tu alcance. {getAmountsNote(access)}
+                  Solo aparecen eventos de tu alcance.{data.summary.value !== undefined && ` ${getValueNote(access)}`}
                   {/* Sin «Detalle por reserva» los eventos no enlazan a Ventas (spec 006 FR-002, A9). */}
                   {sections.reservation_detail && ' Clic en un evento → Ventas filtradas por ese evento.'}
                 </p>

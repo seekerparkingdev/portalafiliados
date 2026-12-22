@@ -14,7 +14,7 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
   y la historia (al Docker local le falta `puppeteer`).
 - Los porcentajes del backend llegan en % (12.5 es 12,5 %). Con acortador, `updated_at` será la hora de los clicks: ahí
   revisar «actualizado hace…» en 002 y 003 (hoy cuenta desde que llegan las cifras).
-- 005 Eventos (4.7): conectada el 2026-12-22 (Phases 22 y 23 del backend); falta probarla con sesión iniciada (T046).
+- 005 Eventos (4.7): conectada y probada con el backend el 2026-12-22 (sus Phases 22 y 23).
   El front exige `with_service_charge` y `with_extras` en `me`: publicar antes el backend.
 - 006 Ventas, 007 Pagos y 008 Cuenta y equipo: hechas con mocks;
   se prueban con `panel@seeker.test`. Carga 2,9 s de 3 s en 4G (sin margen). El backend ya tiene endpoints para

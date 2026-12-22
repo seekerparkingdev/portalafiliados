@@ -187,8 +187,8 @@ Fase 1 ─► Fase 2 ─► Historia 1 ─┬─► Historia 2 ─┐
 - [X] T043 [US4] En `src/features/sales/mocks/sales.mock.js`, ids de venues y eventos por posición en el catálogo, para que `/ventas?evento=<id>` elija el evento (D19, FR-015)
 - [X] T044 Buscar restos del contrato propuesto en `src/features/events/` y `src/mocks/`; `npm run lint`, `npm run build` y revisar que el build no contenga mocks (depende de T042 y T043; Constitución VI)
 - [X] T045 Con mocks, recorrer E1 a E31 de `quickstart.md`, también a 320, 375, 768, 1024 y 1440 px, y confirmar que Mi panel, Mis links y Ventas siguen igual (depende de T044; FR-018, FR-019, SC-005)
-- [ ] T046 E32 (solo consultas) y E33; corregir el contrato si algo difiere y actualizar el estado de `spec.md` y `MEMORY.md` (depende de T045 y de la Phase 22 del backend; FR-020, FR-021, FR-023, SC-004)
-  - 2026-12-22: E33 hecho. Las respuestas reales del afiliado 21 (402 eventos, tres estados) cumplen el esquema y se ven bien servidas por una API simulada. Falta abrir la pantalla con sesión iniciada contra el backend local (E32).
+- [X] T046 E32 (solo consultas) y E33; corregir el contrato si algo difiere y actualizar el estado de `spec.md` y `MEMORY.md` (depende de T045 y de la Phase 22 del backend; FR-020, FR-021, FR-023, SC-004)
+  - 2026-12-22: E33 hecho. Las respuestas reales del afiliado 21 (402 eventos, tres estados) cumplen el esquema y se ven bien servidas por una API simulada. La pantalla con sesión iniciada contra el backend local (E32) la probó el usuario.
 
 **Orden**: T035 y T036 → T037 → T038 → T039 y T040 → T041 → T042 → T043 → T044 → T045 → T046.
 
@@ -197,3 +197,7 @@ Fase 1 ─► Fase 2 ─► Historia 1 ─┬─► Historia 2 ─┐
 - [X] T047 En `src/features/events/pages/EventsPage.jsx`, decidir "Todavía no participás en eventos." solo con los datos de los filtros elegidos: al volver a "Todos mis venues" desde un venue sin eventos, siguen los filtros y, si falla, el error con "Reintentar", según FR-016 (contradicts)
 - [X] T048 En `src/features/events/pages/EventsPage.jsx`, no decir que no hay eventos del filtro nuevo hasta que llegue su respuesta, según FR-016 (partial)
 - [X] T049 En `src/features/events/pages/EventsPage.jsx`, llevar el foco al título de la lista también al volver a una página ya cargada, y que no salte al cambiar un filtro después, según FR-019 y D18 (partial)
+
+## Fase 12: Nota sobre el valor de las reservas (2026-12-22)
+
+- [X] T050 [US1] En `src/features/events/utils/event-format.js` y `src/features/events/pages/EventsPage.jsx`, la nota habla del valor de las reservas y no aparece si el afiliado no ve el valor; probar E5, E6, E31 y E34 (FR-010, A8)

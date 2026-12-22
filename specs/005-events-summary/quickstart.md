@@ -43,6 +43,7 @@ Son los de las specs 003 y 004; esta feature agrega tres (A9).
 | E4 | Listas largas, mirar "Venue · estacionamientos" | Nombres con 1 o 2; "<n> estacionamientos" con 3 o más (FR-005); "Festival de Primavera" aparece con ceros, no como error |
 | E5 | Mirar el pie de la tabla | La nota de alcance y montos y la indicación de que un clic abre Ventas (FR-010) |
 | E6 | Con service charge | La nota no dice que excluye el service charge; el total de valor no dice "sin service charge" |
+| E34 | "Solo comisión" | La nota dice "Solo aparecen eventos de tu alcance." y no nombra el valor ni el service charge (FR-010) |
 | E7 | Solo comisión y Sin comisión | Falta la columna y el total que no corresponde; en la respuesta tampoco llega (FR-008, FR-021) |
 | E8 | Solo mis ventas y Sin links | Reservas sin paréntesis y sin "vía tus links" |
 | E9 | Liverpool, "En curso"; Listas largas, "Finalizados" | Solo los que están en curso; después los terminados, del más reciente al más antiguo, con "Finalizado" (FR-013) |
