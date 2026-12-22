@@ -30,7 +30,8 @@ npm run build     # build de producción
 npm run preview   # sirve el build
 ```
 
-Desarrollo sin backend: `VITE_USE_MOCKS=true npm run dev`. Aún no hay test runner.
+El desarrollo necesita el backend local (`VITE_API_URL`): los mocks se borraron el 2026-12-22, salvo el de
+liquidaciones y facturas, que no tienen backend ni ruta. Aún no hay test runner.
 
 ## Convenciones
 
@@ -45,7 +46,7 @@ Desarrollo sin backend: `VITE_USE_MOCKS=true npm run dev`. Aún no hay test runn
 - Contratos de datos con JSDoc `@typedef` + esquemas Zod en `schemas/`.
 - Estilos solo con clases de Tailwind; `src/index.css` es el único CSS.
 - Flujo de datos: componente → hook de la feature (TanStack Query) → `api/` → `apiClient`
-  (`src/lib/api-client.js`) o mocks.
+  (`src/lib/api-client.js`).
 
 ## Reglas de dominio / trampas conocidas
 
@@ -90,7 +91,7 @@ Desarrollo sin backend: `VITE_USE_MOCKS=true npm run dev`. Aún no hay test runn
 
 ## Límites
 
-- ✅ Siempre: seguir la constitución; usar mocks alineados con los esquemas Zod; implementar
+- ✅ Siempre: seguir la constitución; validar las respuestas con los esquemas Zod; implementar
   estados de carga, error y vacío; pasar lint y build; responder en español.
 - ⚠ Pregunta antes: instalar o quitar dependencias; crear carpetas globales nuevas en `src/`;
   cambiar el contrato de datos con la API o los esquemas; modificar la constitución o
@@ -102,6 +103,6 @@ Desarrollo sin backend: `VITE_USE_MOCKS=true npm run dev`. Aún no hay test runn
 ## Verificación
 
 1. `npm run lint` y `npm run build` sin errores.
-2. `VITE_USE_MOCKS=true npm run dev` y probar el flujo en el navegador, incluidos los estados
+2. `npm run dev` con el backend local y probar el flujo en el navegador, incluidos los estados
    de carga, error y vacío, cada rol (Admin, Finanzas, Lectura) y la vista móvil (< 768 px).
 3. Revisar el checklist de "Puertas de calidad" de la constitución.

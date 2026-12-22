@@ -8,10 +8,6 @@ import { affiliateLinksSchema } from '../schemas/links.schema'
  * @returns {Promise<import('../schemas/links.schema').AffiliateLink[]>}
  */
 export async function getAffiliateLinks(affiliateId) {
-  if (import.meta.env.VITE_USE_MOCKS === 'true') {
-    const mock = await import('../mocks/links.mock')
-    return affiliateLinksSchema.parse(unwrap(await mock.getAffiliateLinks(affiliateId)))
-  }
   return affiliateLinksSchema.parse(unwrap(await apiClient.get(`/portal-afiliados/${affiliateId}/links`)))
 }
 
@@ -25,10 +21,6 @@ export async function getAffiliateLinks(affiliateId) {
  * @returns {Promise<Blob>}
  */
 export async function getLinkFile({ affiliateId, linkId, file }) {
-  if (import.meta.env.VITE_USE_MOCKS === 'true') {
-    const mock = await import('../mocks/links.mock')
-    return mock.getLinkFile({ affiliateId, linkId, file })
-  }
   const linkUrl = `/portal-afiliados/${affiliateId}/links/${linkId}`
   const { data } =
     file === 'story'

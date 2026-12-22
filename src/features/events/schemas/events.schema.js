@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 // Contrato: specs/005-events-summary/data-model.md, con los nombres del backend. Zod descarta los campos
-// que no están aquí; en los mocks, `parseExact` los rechaza. Los opcionales faltan cuando la configuración
+// que no están aquí. Los opcionales faltan cuando la configuración
 // los oculta (FR-021).
 
 const idSchema = z.int().positive()

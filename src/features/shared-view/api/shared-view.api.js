@@ -17,10 +17,6 @@ const sharedViewUrl = (token) => `/vistas-compartidas/${encodeURIComponent(token
  * @returns {Promise<{ data: { data: unknown } }>}
  */
 async function requestSharedView({ token, access }) {
-  if (import.meta.env.VITE_USE_MOCKS === 'true') {
-    const mock = await import('../mocks/shared-view.mock')
-    return mock.getSharedView({ token, access: access ?? undefined })
-  }
   return apiClient.get(sharedViewUrl(token), {
     skipSession: true,
     headers: access ? { 'X-Vista-Acceso': access } : undefined,
@@ -51,10 +47,6 @@ export async function getSharedView(request) {
  * @returns {Promise<import('../schemas/shared-view.schema').SharedAccess>}
  */
 export async function verifyPin({ token, pin }) {
-  if (import.meta.env.VITE_USE_MOCKS === 'true') {
-    const mock = await import('../mocks/shared-view.mock')
-    return sharedAccessSchema.parse(unwrap(await mock.verifyPin({ token, pin })))
-  }
   const response = await apiClient.post(
     `${sharedViewUrl(token)}/desbloquear`,
     { pin },

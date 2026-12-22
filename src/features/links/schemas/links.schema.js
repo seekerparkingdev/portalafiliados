@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 // Contrato del backend: specs/004-affiliate-links/data-model.md. Zod descarta los campos que no están
-// aquí; en los mocks, `parseExact` los rechaza. Nunca llegan montos, porcentajes ni bases de comisión (FR-026).
+// aquí. Nunca llegan montos, porcentajes ni bases de comisión (FR-026).
 
 const countSchema = z.int().min(0)
 const namedSchema = z.object({ id: z.int(), name: z.string().min(1) })

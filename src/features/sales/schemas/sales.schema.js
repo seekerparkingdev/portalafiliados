@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 // Contrato: specs/006-affiliate-sales/data-model.md, con los nombres del backend. Zod descarta los campos
-// que no están aquí; en los mocks, `parseExact` los rechaza. Nunca llegan porcentajes, bases, tipo de regla
+// que no están aquí. Nunca llegan porcentajes, bases, tipo de regla
 // ni service charge por reserva (FR-022). Los opcionales faltan cuando la configuración los oculta (FR-009,
 // FR-010).
 

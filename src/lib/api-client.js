@@ -7,7 +7,7 @@ import { useSessionStore } from '@/lib/session-store'
 export const apiClient = axios.create({ baseURL: env.apiUrl })
 
 /**
- * Devuelve `data` de una respuesta del backend (`{ status, data, codigo }`), venga de la API o de un mock.
+ * Devuelve `data` de una respuesta del backend (`{ status, data, codigo }`).
  * @template T
  * @param {{ data: { data: T } }} response
  * @returns {T}

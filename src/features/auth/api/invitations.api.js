@@ -27,13 +27,7 @@ export const getInvitationErrorStatus = (error) => STATUS_BY_CODIGO[error?.codig
  */
 export async function getInvitation(link) {
   try {
-    let response
-    if (import.meta.env.VITE_USE_MOCKS === 'true') {
-      const mock = await import('../mocks/invitations.mock')
-      response = await mock.validateInvitation(link)
-    } else {
-      response = await apiClient.post('/afiliados-invitaciones/validar', link)
-    }
+    const response = await apiClient.post('/afiliados-invitaciones/validar', link)
     return { status: 'valid', invitation: invitationSchema.parse(unwrap(response)) }
   } catch (error) {
     const status = getInvitationErrorStatus(error)
@@ -54,10 +48,6 @@ export async function getInvitation(link) {
  * @returns {Promise<import('../schemas/invitation.schema').ActivationResponse>}
  */
 export async function activateAccount(activation) {
-  if (import.meta.env.VITE_USE_MOCKS === 'true') {
-    const mock = await import('../mocks/invitations.mock')
-    return activationResponseSchema.parse(unwrap(await mock.activateInvitation(activation)))
-  }
   return activationResponseSchema.parse(
     unwrap(await apiClient.post('/afiliados-invitaciones/activar', activation)),
   )
@@ -69,10 +59,5 @@ export async function activateAccount(activation) {
  * @returns {Promise<void>}
  */
 export async function renewInvitation(link) {
-  if (import.meta.env.VITE_USE_MOCKS === 'true') {
-    const mock = await import('../mocks/invitations.mock')
-    await mock.renewInvitation(link)
-    return
-  }
   await apiClient.post('/afiliados-invitaciones/renovar', link)
 }

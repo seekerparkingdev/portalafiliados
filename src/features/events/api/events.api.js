@@ -12,10 +12,6 @@ import { eventsSummarySchema, eventVenuesSchema } from '../schemas/events.schema
 export async function getAffiliateEvents(affiliateId, { when, venueId, page }) {
   // Axios no envía los parámetros sin valor: sin venue, "Todos mis venues".
   const params = { when, venue_id: venueId, page }
-  if (import.meta.env.VITE_USE_MOCKS === 'true') {
-    const mock = await import('../mocks/events.mock')
-    return eventsSummarySchema.parse(unwrap(await mock.getAffiliateEvents(affiliateId, params)))
-  }
   return eventsSummarySchema.parse(
     unwrap(await apiClient.get(`/portal-afiliados/${affiliateId}/eventos`, { params })),
   )
@@ -27,9 +23,5 @@ export async function getAffiliateEvents(affiliateId, { when, venueId, page }) {
  * @returns {Promise<import('../schemas/events.schema').Named[]>}
  */
 export async function getEventVenues(affiliateId) {
-  if (import.meta.env.VITE_USE_MOCKS === 'true') {
-    const mock = await import('../mocks/events.mock')
-    return eventVenuesSchema.parse(unwrap(await mock.getEventVenues(affiliateId))).venues
-  }
   return eventVenuesSchema.parse(unwrap(await apiClient.get(`/portal-afiliados/${affiliateId}/alcance`))).venues
 }

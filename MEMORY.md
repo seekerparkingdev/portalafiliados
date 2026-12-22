@@ -4,10 +4,10 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 
 ## Estado actual
 
-- Spec Kit con integración Claude (`.specify/`, `.claude/skills/speckit-*`); constitución v1.0.1.
+- Spec Kit con integración Claude (`.specify/`, `.claude/skills/speckit-*`); constitución v2.0.0.
 - 001 ingreso y activación (4.0/4.1): cerrada (2026-12-21), conectada al backend real y probada por el usuario.
-- 002 vista compartida (5.x): conectada al contrato del backend (su Phase 17) el 21-dic; mocks `/r/demo-publico`,
-  `/r/demo-pin` (PIN `482913`). Probada contra el backend con PIN y link público. No usar `git stash pop`.
+- 002 vista compartida (5.x): conectada al contrato del backend (su Phase 17) el 21-dic.
+  Probada contra el backend con PIN y link público. No usar `git stash pop`.
 - 003 Mi panel (4.2/4.6): conectada y probada con el backend real el 2026-12-22 (su Phase 18).
   Falta medir la velocidad con el backend desplegado: contra la base de develop tarda ~11 s por la red.
 - 004 Mis links (4.3): conectada y probada con el backend el 2026-12-22 (sus Phases 19 a 21); falta probar el QR en PNG
@@ -35,7 +35,9 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 ## Decisiones (y por qué)
 
 - Solo frontend: el backend es la autoridad de seguridad y datos. JS + JSDoc, sin TypeScript (equipo chico).
-- Features aisladas, mocks por feature con `VITE_USE_MOCKS`. `src/index.css` es el único CSS.
+- Mocks borrados el 2026-12-22 (están en git, commit `dc1dd45`): todo va contra la API. Queda solo
+  `settlements.mock.js`, autónomo (`ACTIVE_CASE` elige el caso), hasta que exista Finanzas.
+- Features aisladas. `src/index.css` es el único CSS.
 - Rutas públicas: login, activación, recuperación y `/r/:token`. Roles Admin, Finanzas, Lectura.
 - Commits y push los hace el usuario. Documentos de Spec Kit en español, títulos incluidos.
 - Sesión en `src/lib/session-store.js`; ingreso, activación y recuperación en la feature `auth`.
@@ -48,8 +50,6 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - `specify init` sin TTY: `--force --non-interactive`. React Router 8: importar `react-router`.
 - Figma: usar `figma-mcp-rs` con su plugin abierto en Figma Desktop (el MCP oficial agota la cuota).
 - No agregar UI fuera de la spec o del diseño sin preguntar. No suponer el alcance por una pantalla.
-- Mocks importados dentro de `if (import.meta.env.VITE_USE_MOCKS === 'true')`; activarlos solo en
-  `.env.development.local` (en `.env` o `.env.local` entran al build).
 - Vite no permite dos `npm run dev` ni dos `preview`: para probar aparte, compilar en otra carpeta y servirla. Contra
   la API, pasar `VITE_API_URL` al compilar (solo está en `.env.development.local`).
 - TanStack Query: `networkMode: 'always'`. React Hook Form: `setFocus` no anda después de `reset()`.
@@ -63,7 +63,5 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 ## Próximos pasos
 
 - Elegir test runner (probablemente Vitest + Testing Library).
-- Cuando todo el portal esté conectado al backend, borrar los mocks de todas las features (decisión del usuario,
-  2026-12-21). Antes hay que enmendar la constitución (exige alternar mocks y API) y AGENTS.md.
 - Pedidos al backend: desplegar `feature-portal-afiliados` en develop; exigir razón social y RFC/CUIT al activar
   afiliados con comisión y factura; `datosCobroFaltantes` sin descifrar.

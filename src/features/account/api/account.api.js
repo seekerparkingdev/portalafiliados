@@ -24,10 +24,6 @@ const memberUrl = (affiliateId, memberId) => `${affiliateUrl(affiliateId)}/equip
  * @returns {Promise<import('@/utils/payout-data.schema').PayoutDataResponse>}
  */
 export async function getCompany(affiliateId) {
-  if (import.meta.env.VITE_USE_MOCKS === 'true') {
-    const mock = await import('../mocks/account.mock')
-    return payoutDataResponseSchema.parse(unwrap(await mock.getCompany(affiliateId)))
-  }
   return payoutDataResponseSchema.parse(unwrap(await apiClient.get(`${affiliateUrl(affiliateId)}/datos-cobro`)))
 }
 
@@ -38,10 +34,6 @@ export async function getCompany(affiliateId) {
  */
 export async function updateTaxCondition(affiliateId, taxCondition) {
   const body = { tax_condition: taxCondition }
-  if (import.meta.env.VITE_USE_MOCKS === 'true') {
-    const mock = await import('../mocks/account.mock')
-    return payoutDataResponseSchema.parse(unwrap(await mock.updateTaxCondition(affiliateId, body)))
-  }
   return payoutDataResponseSchema.parse(unwrap(await apiClient.put(`${affiliateUrl(affiliateId)}/datos-cobro`, body)))
 }
 
@@ -52,10 +44,6 @@ export async function updateTaxCondition(affiliateId, taxCondition) {
  */
 export async function replaceTaxCertificate(affiliateId, file) {
   const body = { tax_certificate: file }
-  if (import.meta.env.VITE_USE_MOCKS === 'true') {
-    const mock = await import('../mocks/account.mock')
-    return payoutDataResponseSchema.parse(unwrap(await mock.replaceTaxCertificate(affiliateId, body)))
-  }
   return payoutDataResponseSchema.parse(
     unwrap(await apiClient.postForm(`${affiliateUrl(affiliateId)}/datos-cobro/constancia`, body)),
   )
@@ -68,10 +56,6 @@ export async function replaceTaxCertificate(affiliateId, file) {
  */
 export async function requestBankChange(affiliateId, bankAccount) {
   const body = { bank_account: bankAccount }
-  if (import.meta.env.VITE_USE_MOCKS === 'true') {
-    const mock = await import('../mocks/account.mock')
-    return payoutDataResponseSchema.parse(unwrap(await mock.requestBankChange(affiliateId, body)))
-  }
   return payoutDataResponseSchema.parse(
     unwrap(await apiClient.post(`${affiliateUrl(affiliateId)}/datos-cobro/cuenta`, body)),
   )
@@ -83,10 +67,6 @@ export async function requestBankChange(affiliateId, bankAccount) {
  * @returns {Promise<import('../schemas/account.schema').TeamRow[]>}
  */
 export async function getTeam(affiliateId) {
-  if (import.meta.env.VITE_USE_MOCKS === 'true') {
-    const mock = await import('../mocks/account.mock')
-    return teamSchema.parse(unwrap(await mock.getTeam(affiliateId)))
-  }
   return teamSchema.parse(unwrap(await apiClient.get(`${affiliateUrl(affiliateId)}/equipo`)))
 }
 
@@ -98,10 +78,6 @@ export async function getTeam(affiliateId) {
  */
 export async function inviteMember(affiliateId, { name, email, role }) {
   const body = { first_name: name, email, role }
-  if (import.meta.env.VITE_USE_MOCKS === 'true') {
-    const mock = await import('../mocks/account.mock')
-    return teamRowSchema.parse(unwrap(await mock.inviteMember(affiliateId, body)))
-  }
   return teamRowSchema.parse(unwrap(await apiClient.post(`${affiliateUrl(affiliateId)}/equipo`, body)))
 }
 
@@ -112,10 +88,6 @@ export async function inviteMember(affiliateId, { name, email, role }) {
  * @returns {Promise<import('../schemas/account.schema').TeamRow>}
  */
 export async function resendInvitation(affiliateId, memberId) {
-  if (import.meta.env.VITE_USE_MOCKS === 'true') {
-    const mock = await import('../mocks/account.mock')
-    return teamRowSchema.parse(unwrap(await mock.resendInvitation(affiliateId, memberId)))
-  }
   return teamRowSchema.parse(unwrap(await apiClient.patch(`${memberUrl(affiliateId, memberId)}/reenviar`)))
 }
 
@@ -127,10 +99,6 @@ export async function resendInvitation(affiliateId, memberId) {
  * @returns {Promise<import('../schemas/account.schema').TeamRow>}
  */
 export async function changeMemberRole(affiliateId, memberId, role) {
-  if (import.meta.env.VITE_USE_MOCKS === 'true') {
-    const mock = await import('../mocks/account.mock')
-    return teamRowSchema.parse(unwrap(await mock.changeMemberRole(affiliateId, memberId, { role })))
-  }
   return teamRowSchema.parse(unwrap(await apiClient.patch(`${memberUrl(affiliateId, memberId)}/rol`, { role })))
 }
 
@@ -141,10 +109,6 @@ export async function changeMemberRole(affiliateId, memberId, role) {
  * @returns {Promise<import('../schemas/account.schema').TeamRow>}
  */
 export async function toggleMemberAccess(affiliateId, memberId) {
-  if (import.meta.env.VITE_USE_MOCKS === 'true') {
-    const mock = await import('../mocks/account.mock')
-    return teamRowSchema.parse(unwrap(await mock.toggleMemberAccess(affiliateId, memberId)))
-  }
   return teamRowSchema.parse(unwrap(await apiClient.patch(`${memberUrl(affiliateId, memberId)}/toggleSuspend`)))
 }
 
@@ -154,10 +118,6 @@ export async function toggleMemberAccess(affiliateId, memberId) {
  * @returns {Promise<import('../schemas/account.schema').NotificationPreferences>}
  */
 export async function getNotificationPreferences(affiliateId) {
-  if (import.meta.env.VITE_USE_MOCKS === 'true') {
-    const mock = await import('../mocks/account.mock')
-    return notificationPreferencesSchema.parse(unwrap(await mock.getNotificationPreferences(affiliateId)))
-  }
   return notificationPreferencesSchema.parse(unwrap(await apiClient.get(`${affiliateUrl(affiliateId)}/avisos`)))
 }
 
@@ -168,10 +128,6 @@ export async function getNotificationPreferences(affiliateId) {
  * @returns {Promise<import('../schemas/account.schema').NotificationPreferences>}
  */
 export async function updateNotificationPreference(affiliateId, change) {
-  if (import.meta.env.VITE_USE_MOCKS === 'true') {
-    const mock = await import('../mocks/account.mock')
-    return notificationPreferencesSchema.parse(unwrap(await mock.updateNotificationPreference(affiliateId, change)))
-  }
   return notificationPreferencesSchema.parse(
     unwrap(await apiClient.patch(`${affiliateUrl(affiliateId)}/avisos`, change)),
   )

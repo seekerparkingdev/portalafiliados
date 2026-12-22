@@ -1,8 +1,6 @@
+import { env } from '@/config/env'
 import { ApiError } from '@/lib/api-error'
-import { getMockSessionRole } from '@/mocks/accounts'
-import { findMockAffiliate } from '@/mocks/affiliates'
 import { parseExact } from '@/mocks/parse-exact'
-import { SCOPES } from '@/mocks/scopes'
 import { simulateLatency } from '@/mocks/simulate-latency'
 import { addDays, addMonths, getMonthStart, getToday } from '@/utils/period'
 import {
@@ -13,8 +11,54 @@ import {
   settlementsPageSchema,
 } from '../schemas/settlements.schema'
 
-// Etapa 2 de la spec 007, sin usar todavía (research D19).
-// Casos en specs/007-affiliate-payments/quickstart.md. Contrato propuesto en contracts/api.md.
+// Etapa 2 de la spec 007, sin usar todavía (research D19). Es el único mock del portal: se borra al conectar las
+// liquidaciones con el backend. Contrato propuesto en specs/007-affiliate-payments/contracts/api.md.
+
+/**
+ * @typedef {Object} SettlementsCase
+ * @property {'awaiting_invoice' | 'in_review' | 'rejected' | 'ready' | 'paid' | 'accumulated' | 'none'} [settlement]
+ *   Estado de la liquidación de la tarjeta. Sin él: `awaiting_invoice`.
+ * @property {'month' | 'fortnight' | 'event'} [settlementFrequency] Sin ella: `month`.
+ * @property {boolean} [requiresInvoice] `false`: sin factura obligatoria.
+ * @property {boolean} [addsVat] `false`: no factura con IVA.
+ * @property {number} [extraOpenSettlements] Liquidaciones abiertas además de la de la tarjeta.
+ * @property {'amount' | 'tax_id'} [invoiceMismatch] La factura que suba no coincide.
+ * @property {boolean} [longHistory] Historial de varias páginas.
+ * @property {boolean} [readOnly] Rol Lectura: solo ve.
+ * @property {boolean} [paymentsFail] Falla la carga.
+ * @property {boolean} [receiptFails] Falla la descarga del comprobante.
+ */
+
+/** Casos de specs/007-affiliate-payments/quickstart.md. @type {Record<string, SettlementsCase>} */
+const CASES = {
+  'por-facturar': {},
+  'factura-en-revision': { settlement: 'in_review' },
+  'factura-rechazada': { settlement: 'rejected' },
+  'lista-para-pagar': { settlement: 'ready' },
+  'pago-nuevo': { settlement: 'paid' },
+  acumulada: { settlement: 'accumulated' },
+  'sin-liquidaciones': { settlement: 'none' },
+  'sin-factura-obligatoria': { settlement: 'ready', requiresInvoice: false },
+  'sin-iva': { addsVat: false },
+  quincenal: { settlementFrequency: 'fortnight' },
+  'por-evento': { settlementFrequency: 'event', extraOpenSettlements: 2 },
+  'factura-que-no-coincide': { invoiceMismatch: 'amount' },
+  'rfc-que-no-coincide': { invoiceMismatch: 'tax_id' },
+  'listas-largas': { longHistory: true },
+  lectura: { readOnly: true },
+  'sin-conexion': { paymentsFail: true },
+  'falla-la-descarga': { settlement: 'paid', receiptFails: true },
+}
+
+/** Caso que se muestra, para cualquier afiliado: cambiarlo aquí para probar otro. */
+const ACTIVE_CASE = 'por-facturar'
+
+/** Eventos de la liquidación por evento. */
+const EVENTS = [
+  { id: 'evento-1', name: 'Evento de ejemplo 1' },
+  { id: 'evento-2', name: 'Evento de ejemplo 2' },
+  { id: 'evento-3', name: 'Evento de ejemplo 3' },
+]
 
 /** Los cinco meses del diseño, del más nuevo al más viejo: monto y ventas (nodo 5357:26369). */
 const DESIGN_HISTORY = [
@@ -30,8 +74,8 @@ const DESIGN_HISTORY = [
   { amount: 11_250, salesCount: 362 },
   { amount: 11_250, salesCount: 358 },
 ]
-/** Liquidaciones del historial: "Listas largas" tiene varias páginas (FR-027). */
-const HISTORY_LENGTH = { short: DESIGN_HISTORY.length, long: 40, empty: 0 }
+/** Liquidaciones de "Listas largas": varias páginas (FR-027). */
+const LONG_HISTORY_LENGTH = 40
 /** Los montos de Argentina, en pesos argentinos. */
 const CURRENCY_FACTOR = { mx: 1, ar: 60 }
 /** Mínimo de pago del país (documento funcional): $500 MXN o ARS 50.000. */
@@ -74,21 +118,16 @@ function getNoise(text) {
 }
 
 /**
- * Sin «Comisión y pagos» no se entrega nada (FR-001); además, el permiso y las fallas simuladas.
+ * El afiliado con el caso elegido; además, el permiso y las fallas simuladas.
  * @param {number} affiliateId
  */
 function getPaymentsAffiliate(affiliateId) {
-  const affiliate = findMockAffiliate(affiliateId)
-  const role = getMockSessionRole(affiliateId)
-  if (!affiliate || !role) throw new ApiError({ code: 'AFFILIATE_FORBIDDEN', status: 403 })
-  if (!affiliate.access.sections.payments) {
-    throw new ApiError({ code: 'SECTION_DISABLED', status: 403 })
-  }
-  if (!navigator.onLine || affiliate.behavior.paymentsFail) {
+  const behavior = CASES[ACTIVE_CASE]
+  if (!navigator.onLine || behavior.paymentsFail) {
     throw new ApiError({ code: 'NETWORK_ERROR' })
   }
   // Admin y Finanzas; Lectura solo ve (FR-003).
-  return { affiliate, canManage: role !== 'read' }
+  return { affiliate: { affiliateId, country: env.country, behavior }, canManage: !behavior.readOnly }
 }
 
 /** @param {boolean} canManage */
@@ -98,7 +137,7 @@ function assertCanManage(canManage) {
 
 /**
  * Período de la liquidación `index` (0: la más reciente), según la frecuencia.
- * @param {import('@/mocks/affiliates').MockBehavior} behavior
+ * @param {SettlementsCase} behavior
  * @param {number} index
  * @param {string} today
  * @returns {{ period: import('../schemas/settlements.schema').Period, closedAt: string, key: string }}
@@ -119,9 +158,8 @@ function getPeriod(behavior, index, today) {
   }
 
   if (frequency === 'event') {
-    const events = SCOPES[behavior.scope ?? 'short'].events
-    const event = events[index % events.length]
-    const round = Math.floor(index / events.length)
+    const event = EVENTS[index % EVENTS.length]
+    const round = Math.floor(index / EVENTS.length)
     const closedAt = addDays(today, -3 - index * 12)
     const eventName = round === 0 ? event.name : `${event.name} (${round + 1})`
     return { period: { type: 'event', eventName }, closedAt, key: `${event.id}-${round}` }
@@ -154,7 +192,7 @@ function getConcept(period) {
 /**
  * Estado de cada liquidación: las primeras `extraOpenSettlements + 1` están abiertas; la más vieja
  * de ellas tiene el estado del caso. Las demás, pagadas.
- * @param {import('@/mocks/affiliates').MockBehavior} behavior
+ * @param {SettlementsCase} behavior
  * @param {number} index
  */
 function getBaseStatus(behavior, index) {
@@ -167,12 +205,11 @@ function getBaseStatus(behavior, index) {
 
 /**
  * Liquidación completa, con lo que haya hecho la persona en esta pestaña.
- * @param {import('@/mocks/affiliates').MockAffiliate} affiliate
+ * @param {ReturnType<typeof getPaymentsAffiliate>['affiliate']} affiliate
  * @param {number} index
  * @param {string} today
  */
-function buildSettlement({ affiliateId, access, behavior }, index, today) {
-  const { country } = access
+function buildSettlement({ affiliateId, country, behavior }, index, today) {
   const { period, closedAt, key } = getPeriod(behavior, index, today)
   const id = `${affiliateId}-${key}`
   const requiresInvoice = behavior.requiresInvoice !== false
@@ -254,13 +291,13 @@ function buildSettlement({ affiliateId, access, behavior }, index, today) {
 
 /**
  * Todas las liquidaciones del afiliado, de la más nueva a la más vieja.
- * @param {import('@/mocks/affiliates').MockAffiliate} affiliate
+ * @param {ReturnType<typeof getPaymentsAffiliate>['affiliate']} affiliate
  */
 function buildAll(affiliate) {
-  const { behavior, access } = affiliate
-  if (behavior.neverSold || behavior.settlement === 'none') return []
-  const today = getToday(access.country)
-  const length = HISTORY_LENGTH[behavior.scope ?? 'short']
+  const { behavior, country } = affiliate
+  if (behavior.settlement === 'none') return []
+  const today = getToday(country)
+  const length = behavior.longHistory ? LONG_HISTORY_LENGTH : DESIGN_HISTORY.length
   return Array.from({ length }, (_, index) => buildSettlement(affiliate, index, today))
 }
 
@@ -288,7 +325,7 @@ function getFeatured(all) {
 
 /**
  * Hay un pago nuevo: el caso "Pago nuevo" (y "Falla la descarga") hasta que la persona abre Pagos.
- * @param {import('@/mocks/affiliates').MockAffiliate} affiliate
+ * @param {ReturnType<typeof getPaymentsAffiliate>['affiliate']} affiliate
  */
 const hasUnseenPayment = (affiliate) =>
   affiliate.behavior.settlement === 'paid' && !getState(affiliate.affiliateId).seenPayment
@@ -307,7 +344,7 @@ export async function getSettlements(affiliateId, page) {
   }
 
   const featured = getFeatured(all)
-  const year = getToday(affiliate.access.country).slice(0, 4)
+  const year = getToday(affiliate.country).slice(0, 4)
   const collectedThisYear = all
     .filter(({ status, paidAt }) => status === 'paid' && paidAt?.startsWith(year))
     .reduce((total, { amount }) => total + amount, 0)
@@ -358,7 +395,7 @@ export async function uploadInvoice(affiliateId, settlementId, form) {
   if (!canUpload) throw new ApiError({ code: 'INVOICE_LOCKED', status: 409 })
 
   if (!(form.pdf instanceof File)) throw new ApiError({ code: 'INVOICE_FILE', status: 422 })
-  if (affiliate.access.country === 'mx' && !(form.xml instanceof File)) {
+  if (affiliate.country === 'mx' && !(form.xml instanceof File)) {
     throw new ApiError({ code: 'INVOICE_XML_MISSING', status: 422 })
   }
   if (affiliate.behavior.invoiceMismatch === 'amount') {

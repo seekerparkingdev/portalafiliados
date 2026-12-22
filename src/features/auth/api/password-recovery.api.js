@@ -33,11 +33,6 @@ function toRecoveryError(error, { canBeSamePassword = false } = {}) {
  */
 export async function requestRecoveryLink({ email }) {
   const request = { email, origin: 'portal' }
-  if (import.meta.env.VITE_USE_MOCKS === 'true') {
-    const mock = await import('../mocks/password-recovery.mock')
-    await mock.requestRecoveryLink(request)
-    return
-  }
   await apiClient.post('/usuarios/forgot-password', request)
 }
 
@@ -48,12 +43,7 @@ export async function requestRecoveryLink({ email }) {
  */
 export async function verifyResetLink(link) {
   try {
-    if (import.meta.env.VITE_USE_MOCKS === 'true') {
-      const mock = await import('../mocks/password-recovery.mock')
-      await mock.verifyResetLink(link)
-    } else {
-      await apiClient.post('/usuarios/verify-reset-token', link)
-    }
+    await apiClient.post('/usuarios/verify-reset-token', link)
     return true
   } catch (error) {
     throw toRecoveryError(error)
@@ -68,12 +58,7 @@ export async function verifyResetLink(link) {
  */
 export async function resetPassword(change) {
   try {
-    if (import.meta.env.VITE_USE_MOCKS === 'true') {
-      const mock = await import('../mocks/password-recovery.mock')
-      await mock.resetPassword(change)
-    } else {
-      await apiClient.post('/usuarios/reset-password', change)
-    }
+    await apiClient.post('/usuarios/reset-password', change)
   } catch (error) {
     throw toRecoveryError(error, { canBeSamePassword: true })
   }
@@ -85,10 +70,6 @@ export async function resetPassword(change) {
  * @returns {Promise<import('../schemas/password-recovery.schema').RecoveryGrant>}
  */
 export async function verifyRecoveryCode(verification) {
-  if (import.meta.env.VITE_USE_MOCKS === 'true') {
-    const mock = await import('../mocks/password-recovery.mock')
-    return mock.verifyRecoveryCode(verification)
-  }
   const { data } = await apiClient.post('/auth/password-recovery/verify', verification)
   return data
 }

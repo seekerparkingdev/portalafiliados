@@ -13,10 +13,6 @@ export const PAYOUT_DATA_EXISTS_CODIGO = 19034
  * @returns {Promise<import('@/utils/payout-data.schema').PayoutDataResponse>}
  */
 export async function getPayoutData(affiliateId) {
-  if (import.meta.env.VITE_USE_MOCKS === 'true') {
-    const mock = await import('../mocks/payout-data.mock')
-    return payoutDataResponseSchema.parse(unwrap(await mock.getPayoutData(affiliateId)))
-  }
   return payoutDataResponseSchema.parse(
     unwrap(await apiClient.get(`/portal-afiliados/${affiliateId}/datos-cobro`)),
   )
@@ -28,10 +24,6 @@ export async function getPayoutData(affiliateId) {
  * @returns {Promise<import('@/utils/payout-data.schema').PayoutDataResponse>}
  */
 export async function savePayoutData({ affiliateId, form }) {
-  if (import.meta.env.VITE_USE_MOCKS === 'true') {
-    const mock = await import('../mocks/payout-data.mock')
-    return payoutDataResponseSchema.parse(unwrap(await mock.savePayoutData(affiliateId, form)))
-  }
   return payoutDataResponseSchema.parse(
     unwrap(await apiClient.postForm(`/portal-afiliados/${affiliateId}/datos-cobro/activacion`, form)),
   )

@@ -13,10 +13,6 @@ export const PAYOUT_DATA_EXISTS_CODIGO = 19034
  * @returns {Promise<import('@/utils/payments-summary.schema').PaymentsSummary>}
  */
 export async function getPaymentsSummary(affiliateId) {
-  if (import.meta.env.VITE_USE_MOCKS === 'true') {
-    const mock = await import('../mocks/payments.mock')
-    return paymentsSummarySchema.parse(unwrap(await mock.getPaymentsSummary(affiliateId)))
-  }
   return paymentsSummarySchema.parse(unwrap(await apiClient.get(`/portal-afiliados/${affiliateId}/pagos`)))
 }
 
@@ -26,10 +22,6 @@ export async function getPaymentsSummary(affiliateId) {
  * @returns {Promise<import('@/utils/payout-data.schema').PayoutDataResponse>}
  */
 export async function getPayoutData(affiliateId) {
-  if (import.meta.env.VITE_USE_MOCKS === 'true') {
-    const mock = await import('../mocks/payments.mock')
-    return payoutDataResponseSchema.parse(unwrap(await mock.getPayoutData(affiliateId)))
-  }
   return payoutDataResponseSchema.parse(unwrap(await apiClient.get(`/portal-afiliados/${affiliateId}/datos-cobro`)))
 }
 
@@ -40,10 +32,6 @@ export async function getPayoutData(affiliateId) {
  * @returns {Promise<import('@/utils/payout-data.schema').PayoutDataResponse>}
  */
 export async function requestBankChange(affiliateId, form) {
-  if (import.meta.env.VITE_USE_MOCKS === 'true') {
-    const mock = await import('../mocks/payments.mock')
-    return payoutDataResponseSchema.parse(unwrap(await mock.requestBankChange(affiliateId, form)))
-  }
   return payoutDataResponseSchema.parse(
     unwrap(await apiClient.post(`/portal-afiliados/${affiliateId}/datos-cobro/cuenta`, form)),
   )
@@ -57,10 +45,6 @@ export async function requestBankChange(affiliateId, form) {
  * @returns {Promise<import('@/utils/payout-data.schema').PayoutDataResponse>}
  */
 export async function completePayoutData(affiliateId, form) {
-  if (import.meta.env.VITE_USE_MOCKS === 'true') {
-    const mock = await import('../mocks/payments.mock')
-    return payoutDataResponseSchema.parse(unwrap(await mock.completePayoutData(affiliateId, form)))
-  }
   return payoutDataResponseSchema.parse(
     unwrap(await apiClient.postForm(`/portal-afiliados/${affiliateId}/datos-cobro/activacion`, form)),
   )
@@ -71,10 +55,5 @@ export async function completePayoutData(affiliateId, form) {
  * @param {string} token
  */
 export async function confirmBankChange(token) {
-  if (import.meta.env.VITE_USE_MOCKS === 'true') {
-    const mock = await import('../mocks/payments.mock')
-    await mock.confirmBankChange(token)
-    return
-  }
   await apiClient.post('/portal-afiliados/datos-cobro/cuenta/confirmar', { token }, { skipSession: true })
 }

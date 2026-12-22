@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 // Respuestas con los nombres del backend: specs/008-account-team/data-model.md ("Formas reales"). Zod descarta los
-// campos que no están aquí; en los mocks, `parseExact` los rechaza. Los datos de la empresa usan el esquema
+// campos que no están aquí. Los datos de la empresa usan el esquema
 // compartido con Pagos, `src/utils/payout-data.schema.js`.
 
 export const ROLES = ['admin', 'finance', 'read']

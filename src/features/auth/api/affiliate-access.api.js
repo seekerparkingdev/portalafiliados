@@ -8,9 +8,5 @@ import { affiliateAccessSchema } from '../schemas/affiliate-access.schema'
  * @returns {Promise<import('zod').infer<typeof affiliateAccessSchema>>}
  */
 export async function getAffiliateAccess(affiliateId) {
-  if (import.meta.env.VITE_USE_MOCKS === 'true') {
-    const mock = await import('../mocks/affiliate-access.mock')
-    return affiliateAccessSchema.parse(unwrap(await mock.getAffiliateAccess(affiliateId)))
-  }
   return affiliateAccessSchema.parse(unwrap(await apiClient.get(`/portal-afiliados/${affiliateId}/me`)))
 }

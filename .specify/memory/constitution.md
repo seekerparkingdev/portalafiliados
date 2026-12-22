@@ -1,5 +1,11 @@
 <!--
 Sync Impact Report
+- Version change: 1.0.1 → 2.0.0 (MAJOR, 2026-12-22): el principio VI pasa de "Mocks y desarrollo
+  paralelo" a "Datos reales y mocks excepcionales". Todo el portal está conectado al backend: la capa
+  `api/` ya no alterna con mocks, que solo se admiten mientras un endpoint no exista. Se ajustan la
+  estructura de carpetas y la puerta de calidad sobre mocks. Plantillas sin cambios.
+
+Informe anterior (1.0.1)
 - Version change: 1.0.0 → 1.0.1 (PATCH, 2026-12-16): en el principio I, "React Router DOM" pasa a
   "React Router (paquete `react-router`)", porque `react-router-dom` se eliminó en la versión 8.
   Sin cambios de reglas ni de plantillas.
@@ -99,21 +105,17 @@ colaterales.
 **Razón**: una sola fuente de verdad para datos remotos elimina inconsistencias de caché y
 simplifica los componentes.
 
-### VI. Mocks y desarrollo paralelo
+### VI. Datos reales y mocks excepcionales
 
-- Los datos simulados de una feature MUST vivir en
-  `src/features/<nombre-feature>/mocks/<nombre>.mock.js`. Solo la configuración global de
-  interceptores y los catálogos compartidos residen en `src/mocks/`.
+- La capa `api/` de cada feature MUST usar el `apiClient` real y validar las respuestas con los
+  esquemas Zod de la feature.
+- Un mock solo se admite mientras un endpoint no exista en el backend. MUST vivir en
+  `src/features/<feature>/mocks/<nombre>.mock.js`, activarse con `VITE_USE_MOCKS`, respetar los
+  esquemas Zod y borrarse al conectar la feature.
 - Prohibido hardcodear arrays o datos falsos en archivos `.jsx`.
-- La capa `api/` de cada feature MUST alternar entre mocks (con latencia simulada) y el
-  `apiClient` real según `import.meta.env.VITE_USE_MOCKS === 'true'`. Los hooks y componentes
-  MUST NOT conocer de qué fuente provienen los datos.
-- Todo `.mock.js` MUST respetar exactamente la estructura de los esquemas Zod (`schemas/`) y
-  los `@typedef` JSDoc de su feature; los mocks SHOULD validarse con el esquema Zod
-  (`schema.parse`) en desarrollo.
 
-**Razón**: permite avanzar el frontend sin depender del backend, sin que el cambio a datos
-reales rompa contratos.
+**Razón**: con el backend disponible, mantener dos fuentes de datos duplica trabajo y esconde
+diferencias con el contrato real.
 
 ### VII. Calidad de UI, seguridad y accesibilidad
 
@@ -142,7 +144,7 @@ src/
 ├── hooks/        # hooks genéricos
 ├── layouts/      # DashboardLayout
 ├── lib/          # api-client.js, query-client, etc.
-├── mocks/        # interceptores globales y catálogos compartidos
+├── mocks/        # utilidades de los mocks excepcionales (principio VI)
 └── utils/
 ```
 
@@ -157,7 +159,7 @@ Antes de mergear, cada cambio MUST cumplir:
 - Sin imports entre features ni imports relativos `../../`.
 - Sin `useEffect` con `fetch`/`axios` en componentes, ni llamadas HTTP fuera de
   `src/lib/api-client.js` y las carpetas `api/`.
-- Sin datos falsos en `.jsx`; mocks alineados con sus esquemas Zod.
+- Sin datos falsos en `.jsx`; mocks solo para endpoints que no existen, alineados con sus esquemas Zod.
 - Estados de carga, error y vacío presentes en cada vista con queries.
 - Rutas privadas bajo `<ProtectedRoute />` + `<DashboardLayout />`.
 
@@ -177,4 +179,4 @@ que su verificación no dependa solo de la revisión manual.
 - **Cumplimiento**: toda revisión de código MUST verificar los principios I–VII y las puertas
   de calidad.
 
-**Version**: 1.0.1 | **Ratified**: 2026-12-15 | **Last Amended**: 2026-12-16
+**Version**: 2.0.0 | **Ratified**: 2026-12-15 | **Last Amended**: 2026-12-22

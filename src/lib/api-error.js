@@ -1,4 +1,4 @@
-/** Error único que reciben los hooks y las pantallas, venga de la API o de un mock. */
+/** Error único que reciben los hooks y las pantallas. */
 export class ApiError extends Error {
   /**
    * @param {{
@@ -38,7 +38,7 @@ export class ApiError extends Error {
 
 /**
  * Código interno de una respuesta del backend: el `codigo` como texto, `VALIDATION_ERROR` en un 422 sin
- * `codigo` y `UNKNOWN_ERROR` en el resto. Las respuestas simuladas antiguas traen `code` y se respeta.
+ * `codigo` y `UNKNOWN_ERROR` en el resto. Si la respuesta trae `code`, se respeta.
  * @param {number} status
  * @param {any} body
  */
@@ -50,7 +50,7 @@ function codeFromResponse(status, body) {
 }
 
 /**
- * Arma el ApiError que corresponde a una respuesta del backend (también la usan los mocks).
+ * Arma el ApiError que corresponde a una respuesta del backend.
  * @param {number} status
  * @param {any} body `{ status, data, codigo }`
  * @returns {ApiError}
