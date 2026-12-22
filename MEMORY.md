@@ -8,9 +8,11 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - 001 ingreso y activación (4.0/4.1): cerrada (2026-12-21), conectada al backend real y probada por el usuario.
 - 002 vista compartida (5.x): conectada al contrato del backend (su Phase 17) el 21-dic; mocks `/r/demo-publico`,
   `/r/demo-pin` (PIN `482913`). Probada contra el backend con PIN y link público. No usar `git stash pop`.
-- 003 Mi panel, 004 Mis links, 005 Eventos, 006 Ventas, 007 Pagos y 008 Cuenta y equipo: hechas con mocks;
-  se prueban con `panel@seeker.test`. Carga 2,9 s de 3 s en 4G (sin margen). Sus endpoints no existen
-  todavía en el backend (404). Pendientes: 007 T043 (cuando cierre el backend) y 008 T041 (Figma, sin cuota).
+- 003 Mi panel (4.2/4.6): conectada y probada con el backend real el 2026-12-22 (su Phase 18).
+  Falta medir la velocidad con el backend desplegado: contra la base de develop tarda ~11 s por la red.
+- 004 Mis links, 005 Eventos, 006 Ventas, 007 Pagos y 008 Cuenta y equipo: hechas con mocks;
+  se prueban con `panel@seeker.test`. Carga 2,9 s de 3 s en 4G (sin margen). El backend ya tiene endpoints para
+  todas (sin conectar). Pendientes: 007 T043 (cuando cierre el backend) y 008 T041 (Figma, sin cuota).
 - Backend: `Backend v2/backoffice-backend` (rama `feature-portal-afiliados`), Docker en `http://localhost`, Mailpit
   `localhost:8025`. Usa la base compartida de develop con otra `APP_KEY`: crear y activar afiliados con el mismo
   backend (si no, `validar` da 500 al descifrar la CLABE/CBU). Develop (seekerdev.com) tiene una versión vieja

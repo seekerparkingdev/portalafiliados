@@ -1,58 +1,57 @@
-# Contrato propuesto: API de Mi panel
+# Contrato: API de Mi panel
 
-**Estado**: propuesta del frontend para construir los mocks, basada en el contrato del backend al commit `26b91265` (2026-12-17). **No está acordada.** Se ajusta junto con las specs 001 y 002 cuando el backend cierre.
+**Estado**: acordado el 2026-12-22. Es el contrato del backend (`backoffice-backend`, rama `feature-portal-afiliados`, `specs/001-portal-afiliado/contracts/portal-api.md`). El portal usa sus nombres tal cual. Lo marcado con **(+)** se sumó en la Phase 18 del backend (2026-12-22).
 
-Los datos están definidos en [data-model.md](../data-model.md) y el formato de error es el de la spec 001.
+Todas las respuestas vienen en `{ status, data, codigo }`, bajo `/api/admin/v1/portal-afiliados/{id_afiliado}`.
 
 ## Operaciones
 
-| Operación | Método y ruta | Envía | Recibe | Errores |
-|-----------|---------------|-------|--------|---------|
-| Configuración | `GET /affiliates/:id/me` | | `AffiliateAccess` | `AFFILIATE_FORBIDDEN` (403) |
-| Alcance | `GET /affiliates/:id/scope` | | `AffiliateScope` | `AFFILIATE_FORBIDDEN` (403) |
-| Panel | `GET /affiliates/:id/dashboard` | `period`, `dateFrom`, `dateTo`, `groupBy`, `venueId?`, `eventId?`, `origin?` | `Dashboard` | `AFFILIATE_FORBIDDEN` (403), `NOT_FOUND` (404, venue o evento fuera del alcance) |
+| Operación | Ruta | Envía | Recibe |
+|-----------|------|-------|--------|
+| Configuración | `GET /me` | | Ya conectada (spec 001) |
+| Alcance | `GET /alcance` | | `venues[]`, `events[]` (y `parkings[]`, `spot_types[]`, que esta pantalla no usa) |
+| Panel | `GET /panel` | `date_from`, `date_to`, `group_by`, `venue_id?`, `event_id?`, `origin?`, `period?` **(+)** | Ver "Panel" |
+
+- `group_by`: `week` o `month`. `origin`: `all` o `links`, solo si `can_choose_origin`. `period` **(+)**: `week`, `month` o `custom`; solo define contra qué se compara.
+- Los ids son números.
+
+## Alcance
+
+- `venues[]`: `{ id, name, link_url }`
+- `events[]`: `{ id, name, date, venue_id, link_url }`
+- `date` es fecha y hora (`AAAA-MM-DD HH:mm:ss`), una sola por evento y siempre presente. `link_url` es `null` sin link vigente.
+
+## Panel
+
+| Campo | Tipo | Regla |
+|-------|------|-------|
+| `main_link` | `{ url, discount, code }` o `null` | `null` si no comparte links o no tiene. `discount` es `{ type, value }` (`type`: `percentage` o `fixed`) o `null` (sin descuento o en pausa). Hasta que haya acortador, `url` es la dirección completa con sus parámetros (`?afi=…&afi_link=…`), que son los que atribuyen la venta |
+| `indicators.clicks`, `registrations`, `sales` | entero | |
+| `indicators.value`, `commission` | número | No vienen si la configuración los oculta |
+| `indicators.clicks_change`, `sales_change` **(+)** | número o `null` | 0.12 = +12 %. `null` si el período anterior no tuvo datos |
+| `indicators.registration_rate` **(+)** | número o `null` | Registros sobre clicks. `null` con cero clicks |
+| `indicators.average_ticket` **(+)** | número o `null` | Solo viene si viene `value`. `null` sin ventas |
+| `chart` | `{ group_by, points[] }` | `points`: `{ start, sales, registrations }`, con ceros |
+| `payments` | objeto o `null` | `to_collect`, `pending`, `cancelled`, `collected_year` (`null` hasta Finanzas), `collect_month` **(+)** y `sales_month` **(+)** (`AAAA-MM`, o `null` si no cobra por mes). `sales_month` es el mes en que se confirmaron, no el de la venta |
+| `venues[]` | `{ id, name, link_url }` | Suma `clicks`, `sales` y `value` (si se ve) **(+)** |
+| `events[]` | `{ id, name, date, venue_id, link_url }` | Suma `status` (`upcoming`, `ongoing`, `past`), `sales` y `value` (si se ve) **(+)** |
+| `link_sales_this_month` **(+)** | entero o `null` | Ventas por links del mes en curso. `null` si no comparte links |
+| `has_sales` **(+)** | sí/no | Si tuvo alguna venta sin anular, en cualquier fecha |
+| `updated_at` **(+)** | `AAAA-MM-DD HH:mm:ss` | Hora de los datos, como en la vista compartida |
 
 Reglas:
 
-- Todo se recorta según el afiliado y su alcance antes de responder.
-- Lo que la configuración oculta no viene, ni siquiera vacío.
-- El origen cambia ventas, valor y comisión; no cambia clicks ni registros.
-- Con `NOT_FOUND` se vuelve a consultar el alcance y el filtro que ya no existe vuelve a "todos".
+- No dependen de los filtros: `main_link`, `payments`, `link_sales_this_month` y `has_sales`.
+- **Comparación (+)**: semana, los mismos días de la semana anterior; mes, los mismos días del mes anterior; personalizado o sin `period`, la misma cantidad de días justo antes. Las dos fechas van juntas; sin fechas, `null`.
+- **Listas (+)**: usan los mismos filtros que los indicadores y con un venue o evento elegido traen solo lo que corresponde. Los venues van de más a menos ventas. Los eventos, primero los que no terminaron, después más ventas y después fecha más cercana. Incluyen los que no tienen ventas.
+- **"A cobrar" (+)**: si cobra por mes, comisiones confirmadas o ajustadas cuya confirmación es del mes anterior; si no, todas las confirmadas o ajustadas. Es la misma tarjeta que `GET /pagos`.
+- Lo que la configuración oculta no viene, ni en `null`.
 
-## Equivalencia con el backend
+## Errores
 
-| Aquí | Backend |
-|------|---------|
-| `/affiliates/:id/me`, `/scope`, `/dashboard` | `/api/admin/v1/portal-afiliados/{id}/me`, `/alcance`, `/panel` |
-| `isPaused`, `sharesLinks` | `affiliate.paused`, `affiliate.shares_links` |
-| `commissionMode`, `canChooseOrigin` | `commission_mode`, `can_choose_origin` |
-| `mainLink`, `linkUrl` | `main_link`, `link_url` |
-| `payments.collectedThisYear` | `payments.collected_year` |
-
-El resto cambia solo de camelCase a snake_case. La respuesta del backend viene dentro de `{ status, data, codigo }`.
-
-## Pedidos al backend
-
-Conviene enviarlos antes de que construya el panel (sus tareas T030 a T034).
-
-**Datos que faltan**
-
-1. `clicksChange` y `salesChange`, contra los mismos días del período anterior. Necesita recibir `period`, porque las fechas no alcanzan para distinguir una semana de un rango personalizado.
-2. `registrationRate` y `averageTicket`.
-3. `linkSalesThisMonth`, para el saludo.
-4. `collectMonth` y `salesMonth`, para "A cobrar en noviembre" y "Comisión de tus ventas confirmadas de octubre".
-5. `hasSales`, para distinguir "nunca vendió" de "sin ventas en este período".
-6. `updatedAt`.
-7. `country` del afiliado; hoy solo viene la moneda.
-8. En cada evento: fechas de inicio y fin, y si ya terminó.
-
-**Preguntas**
-
-9. ¿La tarjeta de pagos ignora los filtros? El panel lo supone.
-10. ¿Las listas llegan ordenadas por ventas, con los eventos vigentes primero?
-11. ¿Las listas incluyen los venues y eventos sin ventas? Hacen falta para copiar sus links.
-12. ¿Qué forma tiene `discount`, y viene ausente si el afiliado está en pausa?
-13. ¿Qué zona horaria define el día, la semana (desde el lunes) y el mes?
-14. ¿Acepta 12 meses agrupados por semana, y rechaza rangos mayores?
-15. ¿`sections.links` es siempre falso si el afiliado no comparte links?
-16. ¿Puede estar activa `sections.payments` si el afiliado no ve comisión? En ese caso la navegación muestra Pagos, pero el panel no muestra la tarjeta.
+| HTTP | `codigo` | Cuándo | Qué hace la pantalla |
+|------|----------|--------|----------------------|
+| 403 | 19028 (`AFILIADO_PORTAL_SIN_ACCESO`) | Sin vínculo activo con el afiliado | Lo definido en la spec 001 |
+| 404 | (ninguno) | Venue o evento fuera del alcance | Vuelve a pedir el alcance y el filtro pasa a "todos" |
+| 422 | (ninguno) | Filtro inválido, rango de más de 12 meses o una sola fecha **(+)** | La pantalla lo evita antes de enviar |
+| 500 | (ninguno) | Error inesperado | Error con "Reintentar" |

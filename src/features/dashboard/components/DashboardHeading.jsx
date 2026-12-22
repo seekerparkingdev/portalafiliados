@@ -4,14 +4,14 @@ import { formatCount } from '@/utils/results-format'
  * Saludo con las ventas del mes por links (FR-003).
  * @param {{
  *   affiliateName: string,
- *   linkSalesThisMonth?: number,
+ *   linkSalesThisMonth?: number | null,
  *   showsCommission: boolean,
  *   isPaused: boolean,
  *   country: 'mx' | 'ar',
- * }} props `linkSalesThisMonth` solo llega si el afiliado comparte links.
+ * }} props `linkSalesThisMonth`: `null` si no comparte links; sin valor mientras carga.
  */
 export function DashboardHeading({ affiliateName, linkSalesThisMonth, showsCommission, isPaused, country }) {
-  const hasLinkSales = linkSalesThisMonth !== undefined && linkSalesThisMonth > 0
+  const hasLinkSales = linkSalesThisMonth > 0
 
   return (
     <div className="flex min-w-0 flex-col gap-1.5">

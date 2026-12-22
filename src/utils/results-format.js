@@ -95,7 +95,8 @@ export const formatPercent = (value, country) =>
 
 /**
  * Descuento para el cliente: "10%" o "$50". Nunca la comisión.
- * @param {{ type: 'percentage' | 'amount', value: number }} discount `value` 10 es 10 %.
+ * @param {{ type: 'percentage' | 'fixed' | 'amount', value: number }} discount `value` 10 es 10 %. `fixed` es el
+ *   nombre del backend; `amount`, el de los mocks de Mis links hasta que se conecte.
  * @param {{ country: Country, currency: string }} options
  */
 export const formatDiscount = ({ type, value }, { country, currency }) =>

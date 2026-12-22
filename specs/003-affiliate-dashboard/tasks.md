@@ -205,7 +205,7 @@ Fase 1 ─► Fase 2 ─► Historia 1 ─► Historia 2 ─► Historia 6 ─�
 ## Fuera de estas tareas
 
 - Mis links, Ventas, Pagos, Eventos y Cuenta: cada una con su spec.
-- Conexión con la API real y los pedidos de `contracts/api.md`: cuando cierre el backend.
+- Conexión con la API real: fase 14.
 - SC-002 y SC-003: se miden con personas.
 
 ## Fase 11: Convergencia
@@ -220,3 +220,28 @@ Fase 1 ─► Fase 2 ─► Historia 1 ─► Historia 2 ─► Historia 6 ─�
 ## Fase 13: Convergencia
 
 - [X] T053 Revisar el alto de 44 px en el celular (`max-md:inline-flex max-md:min-h-11`) de "Todos los links" en `src/features/dashboard/components/LinkList.jsx` y "Ver detalle de pagos" en `src/features/dashboard/components/PaymentsCard.jsx`: no lo piden la spec ni el plan (FR-027 solo exige 44 px a los botones de copiar y compartir); preguntar al usuario si se agrega a la spec y al plan como "Agregado" o se quita, según AGENTS.md (todo lo visible viene de la spec) (unrequested)
+
+## Fase 14: Conexión con el backend (2026-12-22)
+
+**Objetivo**: usar el contrato real ([contracts/api.md](./contracts/api.md)) con sus nombres, con los mocks en la misma forma. Plan › "Conexión con el backend"; decisiones D10 a D14.
+
+**Prueba independiente**: E1 a E32 con mocks y E33 a E39 contra el backend local.
+
+- [X] T054 Reescribir `src/features/dashboard/schemas/dashboard.schema.js` con la forma de [data-model.md](./data-model.md): `affiliateScopeSchema` y `dashboardSchema` con los nombres del backend, ids numéricos, `null` donde no hay dato, `value` y `commission` opcionales, descuento `percentage` o `fixed`, evento con `date` y `status`, sin `updated_at`; actualizar sus `@typedef`. `DashboardFilters` conserva sus nombres, con `venueId` y `eventId` numéricos (D10, D11, FR-014, FR-030)
+- [X] T055 [P] En `src/utils/results-format.js`, sumar `fixed` al tipo documentado de `formatDiscount`, sin cambiar su comportamiento ni quitar `amount`, que usa Mis links (D10, FR-005)
+- [X] T056 Reescribir las respuestas de `src/features/dashboard/mocks/dashboard.mock.js` con la forma de T054, `mockResponse` y `mockError`: ids numéricos por posición en `SCOPES` sin cambiar ese catálogo, una fecha por evento (también "Temporada Grande 2026"), `status`, `null` en variaciones, porcentaje, ticket, link y pagos sin dato, 404 sin `codigo` fuera del alcance y 403 `19028` si el afiliado no existe. "A cobrar" según `settlementFrequency`: por mes, lo confirmado el mes anterior con los dos meses; si no, el total confirmado sin meses. Mantener los casos de `quickstart.md`; `sales-generator.js` cambia solo si lo exigen los ids (depende de T054; D14, FR-015, FR-017, FR-033)
+- [X] T057 Reescribir `src/features/dashboard/api/dashboard.api.js`: `GET /portal-afiliados/{id}/alcance` y `GET /portal-afiliados/{id}/panel`, con los filtros como `period`, `date_from`, `date_to`, `group_by`, `venue_id`, `event_id` y `origin`, sin enviar los vacíos; mocks y API pasan por `unwrap` y el esquema (depende de T054 y T056; D10, FR-008 a FR-011)
+- [X] T058 En `src/features/dashboard/hooks/useDashboard.js`, reemplazar `errorCode` por el estado HTTP del error, informar cuándo llegaron las cifras (`dataUpdatedAt`, sin valor mientras se ven las anteriores) y, ante un 403 con `codigo` 19028 del resumen o de los resultados, invalidar `affiliate-access` (depende de T057; D11, D13, FR-002, FR-034)
+- [X] T059 En `src/features/dashboard/hooks/useDashboardFilters.js`, pasar a número el texto que entregan los selectores (vacío: todos) y leer `venue_id` del alcance; en `src/features/dashboard/components/DashboardFilters.jsx`, filtrar los eventos por `venue_id` y dar los ids como texto al selector (depende de T054; D10, FR-008)
+- [X] T060 [P] [US1] Ajustar `src/features/dashboard/components/DashboardKpis.jsx` (nombres nuevos; sin dato secundario si llega `null`), `SalesChart.jsx` (`group_by`) y `ResultsStatus.jsx` (la hora de llegada en milisegundos), en la misma carpeta (depende de T054; D11, FR-015, FR-016, FR-034)
+- [X] T061 [P] [US2] Ajustar `src/features/dashboard/components/MainLinkCard.jsx` (`discount` en `null`; link completo, sin recortar parámetros ni desplazar la página a 320 px) y `DashboardHeading.jsx` (`link_sales_this_month` en `null`) (depende de T054 y T055; FR-003, FR-005)
+- [X] T062 [P] [US4] Ajustar `src/features/dashboard/components/PaymentsCard.jsx`: nombres nuevos, meses en `null` → "A cobrar" sin aclaración, y año actual del país con `getToday` (depende de T054; D12, FR-017, FR-018)
+- [X] T063 Ajustar `src/features/dashboard/pages/DashboardPage.jsx`: `main_link`, `payments`, `has_sales` y `link_sales_this_month` del resumen; 404 por estado para volver a pedir el alcance; filas de venues y eventos con `link_url`, un solo día por evento y sin botón de copiar con `status` `past`; hora de llegada a `ResultsStatus` (depende de T058 a T062; D11, D13, FR-004, FR-008, FR-019, FR-020)
+- [X] T064 Buscar en `src/features/dashboard/` restos del contrato propuesto (`/affiliates/`, `/scope`, `mainLink`, `collectedThisYear`, `isFinished`, `linkUrl` fuera de las filas de `LinkList`, `NOT_FOUND`); correr `npm run lint` y `npm run build`, y revisar que el build no contenga mocks (depende de T063; FR-030, Constitución VI)
+- [X] T065 Con `VITE_USE_MOCKS=true`, recorrer E1 a E32 de `quickstart.md`, con los tres roles y a 320, 375, 768 y 1440 px, y confirmar que Mis links, Eventos, Ventas y Pagos siguen igual (depende de T064; FR-001, FR-027, FR-028, FR-033)
+- [X] T066 Contra el backend local con la Phase 18, solo con consultas, recorrer E33 a E39 de `quickstart.md`; anotar las mediciones de SC-001 y SC-006, corregir el contrato si algo difiere y actualizar el estado de `spec.md` y `MEMORY.md` (depende de T065; FR-001, FR-002, FR-031, FR-032)
+  - Cierre (2026-12-22): el usuario probó el panel contra el backend real con el afiliado 21 de develop, con datos de prueba; las cifras del backend dan lo esperado. E37 y E38 se probaron con una API simulada. Sin comprobar con datos reales: valor generado, ticket promedio y clicks por venue (el 21 no los tiene). SC-001 y SC-006 no se midieron: contra la base de develop cada consulta tarda unos 370 ms de red y el panel hace unas 30; se miden antes de publicar.
+
+**Punto de control**: el panel funciona igual con mocks y con el backend local.
+
+**Orden**: T054 y T055 → T056 → T057 → T058. T059 a T062 pueden ir en paralelo después de T054. T063 a T066, una después de otra.

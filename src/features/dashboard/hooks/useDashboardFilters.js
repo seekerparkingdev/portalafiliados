@@ -16,6 +16,12 @@ export const getInitialFilters = (country, canChooseOrigin) => ({
 })
 
 /**
+ * Id de una opción del selector, que trabaja con texto. Vacío: todos.
+ * @param {string} value
+ */
+const toId = (value) => (value ? Number(value) : undefined)
+
+/**
  * Filtros elegidos en la página. No usa la dirección ni guarda nada: al cambiar de afiliado la página
  * se monta de nuevo y vuelven los iniciales (FR-008 a FR-011).
  *
@@ -35,7 +41,7 @@ export function useDashboardFilters({ country, canChooseOrigin, scope }) {
   const venue = scope?.venues.find(({ id }) => id === applied.venueId)
   const event = scope?.events.find(({ id }) => id === applied.eventId)
   const venueId = scope && !venue ? undefined : applied.venueId
-  const eventId = (scope && !event) || (event && venueId && event.venueId !== venueId) ? undefined : applied.eventId
+  const eventId = (scope && !event) || (event && venueId && event.venue_id !== venueId) ? undefined : applied.eventId
 
   /** @type {import('../schemas/dashboard.schema').DashboardFilters} */
   const filters = { ...applied, venueId, eventId }
@@ -57,13 +63,13 @@ export function useDashboardFilters({ country, canChooseOrigin, scope }) {
     },
     /** @param {string} id Vacío: todos. */
     selectVenue(id) {
-      const nextVenueId = id || undefined
-      const keepsEvent = !nextVenueId || !event || event.venueId === nextVenueId
+      const nextVenueId = toId(id)
+      const keepsEvent = !nextVenueId || !event || event.venue_id === nextVenueId
       update({ venueId: nextVenueId, eventId: keepsEvent ? eventId : undefined })
     },
     /** @param {string} id Vacío: todos. */
     selectEvent(id) {
-      update({ eventId: id || undefined })
+      update({ eventId: toId(id) })
     },
     /** @param {'all' | 'links'} origin */
     selectOrigin(origin) {

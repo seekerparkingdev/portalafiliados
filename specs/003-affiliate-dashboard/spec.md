@@ -4,7 +4,7 @@
 
 **Creada**: 2026-12-17
 
-**Estado**: Borrador, sin aclaraciones pendientes
+**Estado**: Construida con datos simulados. Contrato del backend acordado el 2026-12-22 (`contracts/api.md`); conectada y probada contra el backend; falta medir la velocidad con el backend desplegado
 
 **Pedido original**: "Mi Panel (Dashboard de ventas): link principal con código y descuento, copiar («¡Copiado!» durante 2 segundos) y compartir con el menú nativo cuando está disponible; filtros de venue, evento, agrupación semanal o mensual y rango de fechas; selector «Todas las ventas de mis eventos / Solo vía mis links», visible solo si el afiliado comparte links y alguna regla le da 'todas las ventas'; indicadores de clicks, registros, ventas y, solo si están habilitados, valor generado y comisión; gráfico de ventas y registros; tarjeta de pagos (a cobrar, por confirmar, anulado y cobrado en el año); listas de venues y eventos con copia rápida del link. Nunca muestra porcentajes ni bases de comisión, el service charge, reglas de otros afiliados, venues o eventos fuera de su alcance ni datos personales de clientes. En menos de 768 px, indicadores en 2 columnas y botones de copiar de 44 px como mínimo."
 
@@ -38,6 +38,13 @@ Archivo de Figma "Seeker Side Proyects + Ajustes", página "Seeker Parking V.2 -
 - P: ¿Cuántas filas muestran "Mis venues" y "Mis eventos"? → R: 3, con "Todos los links" si Mis links está habilitada; reemplaza las 5 de la sesión anterior (FR-022).
 - P: ¿Desde qué ancho "Tus pagos" va al lado del gráfico? → R: desde 768 px, igual que las dos listas lado a lado (FR-028).
 - P: ¿Los enlaces de texto del panel también miden 44 px en el celular? → R: sí, "Todos los links" y "Ver detalle de pagos", solo en la zona que se toca (FR-027).
+
+### Sesión 2026-12-22 (conexión con el backend)
+
+- P: ¿Qué muestran las filas de "Mis venues" y "Mis eventos", si el backend solo manda nombre, fecha y link? → R: lo mismo que el diseño; el backend suma por fila ventas, valor (si el afiliado lo ve), clicks de cada venue y el estado de cada evento, ya ordenadas (FR-019, FR-020).
+- P: ¿Qué datos secundarios se suman al backend? → R: todos: variación de clicks y ventas, parte de los clicks que se registró, ticket promedio y ventas del mes por links (FR-003, FR-015).
+- P: ¿Qué suma "A cobrar en <mes>", si todavía no hay registro de pagos? → R: las comisiones confirmadas el mes anterior, sin importar la fecha de la venta. Lo confirmado en el mes en curso aparece el mes siguiente, y lo anterior no se ve en la tarjeta (FR-017).
+- P: ¿Qué ven en "A cobrar" los afiliados que cobran por quincena o al cierre de cada evento? → R: "A cobrar", sin mes, con el total confirmado, hasta que existan las liquidaciones (FR-017).
 
 ## Escenarios de usuario y pruebas *(obligatorio)*
 
@@ -117,6 +124,8 @@ La persona ve el estado de sus comisiones: cuánto tiene a cobrar, cuánto falta
 1. **Dado** un afiliado con pagos habilitados y que ve su comisión, **Cuando** abre el panel, **Entonces** ve "Tus pagos" con los cuatro montos y "Ver detalle de pagos".
 2. **Dado** un afiliado sin la sección de pagos, o que no ve comisión, **Cuando** abre el panel, **Entonces** la tarjeta no aparece y el gráfico ocupa su lugar.
 3. **Dado** que todavía no se informa lo cobrado en el año, **Cuando** ve la tarjeta, **Entonces** ese monto muestra "—" y no un cero.
+5. **Dado** un afiliado que cobra por mes, **Cuando** abre el panel en diciembre, **Entonces** ve "A cobrar en diciembre" con las comisiones confirmadas en noviembre, aunque la venta sea anterior.
+6. **Dado** un afiliado que cobra por quincena o al cierre de cada evento, **Cuando** abre el panel, **Entonces** ve "A cobrar", sin mes, con el total confirmado.
 4. **Dado** cualquier filtro aplicado, **Cuando** mira "Tus pagos", **Entonces** los montos no cambian.
 
 ---
@@ -222,7 +231,7 @@ La persona de un afiliado pausado entiende por qué sus links no suman y qué pu
 **Gráfico y pagos**
 
 - **FR-016**: DEBE mostrar "Ventas y registros por semana" (o "por mes"), con un par de barras por período del rango, cero donde no hubo actividad y leyenda. Los valores exactos DEBEN poder conocerse también con teclado y lector de pantalla.
-- **FR-017**: Si la sección de pagos está habilitada y el afiliado ve su comisión, DEBE mostrar "Tus pagos": "A cobrar en <mes>" destacado, "Por confirmar", "Anulado (reembolsos)" en negativo y "Cobrado en <año>", con "Ver detalle de pagos", que lleva a Pagos.
+- **FR-017**: Si la sección de pagos está habilitada y el afiliado ve su comisión, DEBE mostrar "Tus pagos": "A cobrar en <mes>" destacado, "Por confirmar", "Anulado (reembolsos)" en negativo y "Cobrado en <año>", con "Ver detalle de pagos", que lleva a Pagos. Si el afiliado cobra por mes, "A cobrar en <mes>" DEBE ser el mes en curso y sumar las comisiones confirmadas el mes anterior; si cobra por quincena o al cierre de cada evento, DEBE decir "A cobrar", sin mes, con el total confirmado.
 - **FR-018**: Un monto que todavía no se informa DEBE mostrarse como "—".
 
 **Venues y eventos**
@@ -278,8 +287,8 @@ La persona de un afiliado pausado entiende por qué sus links no suman y qué pu
 
 ## Supuestos
 
-- **Datos simulados**: como en las specs 001 y 002, se construye con mocks. El ajuste al backend se hace junto, cuando cierre (decisión del 2026-12-17).
-- **Referencia del backend**: se tuvo en cuenta su spec del portal, todavía en construcción. Ahí están definidos los modos de comisión, el selector de origen, la pausa y los pagos. Puede cambiar.
+- **Datos simulados**: se construyó con mocks, como las specs 001 y 002. Desde el 2026-12-22 el contrato es el del backend y los mocks usan sus mismos nombres; se borran cuando todo el portal esté conectado.
+- **Referencia del backend**: `backoffice-backend`, rama `feature-portal-afiliados`, `specs/001-portal-afiliado`. Define los modos de comisión, el selector de origen, la pausa y los pagos.
 - **Clicks y registros**: son siempre los de los links del afiliado; el selector de origen solo cambia ventas, valor y comisión.
 - **"Por confirmar"**: comisiones de eventos sin check-in o dentro de las 48 horas.
 - **Cifras del diseño**: son de ejemplo y no coinciden entre sí (164 ventas en los indicadores, 640 en el saludo, 439 en la lista de venues).
@@ -295,13 +304,9 @@ La persona de un afiliado pausado entiende por qué sus links no suman y qué pu
 
 **De la spec 001**: sesión, afiliado elegido y menú de la persona.
 
-**Datos que el diseño pide y la propuesta actual del backend no incluye**; hay que pedirlos antes de que cierre:
+**Del backend** (acordado el 2026-12-22; detalle en `contracts/api.md`): los datos secundarios, las cifras de cada venue y evento, el mes de "A cobrar", si el afiliado tuvo ventas, la hora de los datos y el tope de 12 meses los suma el backend antes de conectar esta pantalla.
 
-1. Variación de clicks y ventas contra los mismos días del período anterior (FR-015).
-2. Qué parte de los clicks se registró y el ticket promedio. Se pueden calcular, pero las cifras las debe entregar el backend (FR-032).
-3. Ventas del mes generadas por los links, para el saludo.
-4. El mes al que corresponde "A cobrar en <mes>".
-5. Si el afiliado tuvo alguna venta, para distinguir "nunca vendió" de "sin ventas en este período".
-6. Confirmar que "Tus pagos" no depende de los filtros.
-7. Fecha y hora de la última actualización de los datos (FR-034).
-8. "Cobrado en el año" llega vacío hasta que exista el módulo de Finanzas.
+**Sigue pendiente**:
+
+1. "Cobrado en el año" llega vacío hasta que exista el módulo de Finanzas; hasta entonces tampoco se descuenta lo ya pagado.
+2. El backend usa siempre la zona horaria de Argentina. En México, las ventas de las últimas 3 horas del día pueden contarse en el día siguiente. Es un pedido aparte y no frena la conexión.

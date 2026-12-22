@@ -27,6 +27,7 @@ Cubren los casos de FR-033.
 | En pausa | Comparte links y ve pagos |
 | En pausa sin comisión | Aviso reducido |
 | Argentina | Pesos argentinos |
+| Quincenal y Por evento | "A cobrar" sin mes |
 | Sin alcance | Sin venues ni eventos |
 | Sin conexión | Falla la consulta del panel |
 | Falla al filtrar | Carga bien y falla en toda consulta posterior |
@@ -66,10 +67,25 @@ Los roles se prueban con las cuentas de la spec 001: `ana.torres@ocesa.com.mx` (
 | 25 | Ver el panel a 320, 375, 768, 1024 y 1440 px | Sin desplazamiento horizontal; orden de FR-028; desde 768 px, "Tus pagos" a la derecha del gráfico y las listas lado a lado; botones de 44 px | FR-027, FR-028, SC-005 |
 | 26 | Cambiar de afiliado con filtros aplicados | Filtros iniciales; nunca se ven datos del anterior | FR-002 |
 | 27 | "Acceso quitado": volver a la pestaña después de 1 minuto | Se aplica la regla de la spec 001 | FR-002 |
-| 28 | "Argentina" | Formato y moneda argentinos | FR-032 |
+| 28 | "Argentina", con `VITE_COUNTRY=ar`: el formato sale del país de la publicación | Formato y moneda argentinos | FR-032 |
 | 29 | Dejar el panel abierto 5 minutos | "actualizado hace 5 min" y fechas del período | FR-034 |
 | 30 | Ingresar con cada rol | El mismo panel | FR-001 |
 | 31 | Recorrer todo con teclado | Foco visible y orden lógico | FR-029 |
+| 32 | "Tus pagos" en Liverpool, "Quincenal" y "Por evento" | Liverpool: "A cobrar en" el mes en curso, "ventas confirmadas de" el anterior. Los otros: "A cobrar", sin mes ni aclaración | FR-017 |
+
+## Contra el backend
+
+Con `VITE_USE_MOCKS=false` y el backend local (`backoffice-backend`, rama `feature-portal-afiliados`, con la Phase 18). Usa la base compartida: solo consultar, con un afiliado que ya exista y haya sido creado en ese mismo backend (ver MEMORY.md). Ingresar actualiza el último ingreso de la persona.
+
+| # | Comprobar | Requisitos |
+|---|-----------|------------|
+| 33 | Abrir el panel: un solo pedido a `/panel` y uno a `/alcance`, sin errores de validación en la consola; las cifras de la pantalla son las de la respuesta | FR-001, FR-032 |
+| 34 | Cada filtro viaja con el nombre del contrato: `period`, `date_from`, `date_to`, `group_by`, `venue_id`, `event_id`, `origin`; `origin` no viaja si no puede elegirlo | FR-008 a FR-011 |
+| 35 | Copiar el link principal y el de un venue: lo copiado es la `url` completa, con `afi` y `afi_link` | FR-006, FR-020 |
+| 36 | Con un afiliado que no ve valor o comisión, la respuesta no trae esos campos y la pantalla no los menciona | FR-014, FR-030, FR-031 |
+| 37 | Simular en el navegador un 404 y un 403 `19028` de `/panel`: el 404 vuelve a pedir el alcance; el 403, la configuración | FR-002, FR-008 |
+| 38 | Apagar el backend: error con "Reintentar"; con cifras en pantalla, se conservan | FR-004 |
+| 39 | Medir la carga y un cambio de filtro, también con 12 meses | SC-001, SC-006 |
 
 ## Cierre
 

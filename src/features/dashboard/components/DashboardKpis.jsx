@@ -45,7 +45,8 @@ function getSpans(index, count) {
 }
 
 /**
- * Indicadores del período. El valor, la comisión y los datos secundarios aparecen solo si vienen.
+ * Indicadores del período. El valor y la comisión aparecen solo si vienen; los datos secundarios, si no son
+ * `null`.
  * @param {{
  *   indicators: import('../schemas/dashboard.schema').Indicators,
  *   period: import('../schemas/dashboard.schema').DashboardFilters['period'],
@@ -55,7 +56,12 @@ function getSpans(index, count) {
  */
 export function DashboardKpis({ indicators, period, country, currency }) {
   const { clicks, registrations, sales, value, commission } = indicators
-  const { clicksChange, salesChange, registrationRate, averageTicket } = indicators
+  const {
+    clicks_change: clicksChange,
+    sales_change: salesChange,
+    registration_rate: registrationRate,
+    average_ticket: averageTicket,
+  } = indicators
   const toMoney = (amount) => formatMoney(amount, { country, currency })
   const changeTexts = CHANGE_TEXTS[period]
 
@@ -64,25 +70,25 @@ export function DashboardKpis({ indicators, period, country, currency }) {
       label: 'Clicks',
       value: formatCount(clicks, country),
       note:
-        clicksChange !== undefined && changeTexts.clicks(formatChange(clicksChange, country)),
+        clicksChange !== null && changeTexts.clicks(formatChange(clicksChange, country)),
     },
     {
       label: 'Registros',
       value: formatCount(registrations, country),
       note:
-        registrationRate !== undefined && `${formatPercent(registrationRate, country)} de clicks`,
+        registrationRate !== null && `${formatPercent(registrationRate, country)} de clicks`,
     },
     {
       label: 'Ventas',
       value: formatCount(sales, country),
-      note: salesChange !== undefined && changeTexts.sales(formatChange(salesChange, country)),
+      note: salesChange !== null && changeTexts.sales(formatChange(salesChange, country)),
     },
   ]
   if (value !== undefined) {
     kpis.push({
       label: 'Valor generado',
       value: toMoney(value),
-      note: averageTicket !== undefined && `Ticket prom. ${toMoney(averageTicket)}`,
+      note: averageTicket !== null && `Ticket prom. ${toMoney(averageTicket)}`,
     })
   }
   if (commission !== undefined) {

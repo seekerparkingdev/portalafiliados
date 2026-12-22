@@ -1,10 +1,7 @@
-import { apiClient } from '@/lib/api-client'
+import { apiClient, unwrap } from '@/lib/api-client'
 import { affiliateScopeSchema, dashboardSchema } from '../schemas/dashboard.schema'
 
-// Contrato propuesto: specs/003-affiliate-dashboard/contracts/api.md
-
-/** @param {number} affiliateId */
-const affiliateUrl = (affiliateId) => `/affiliates/${encodeURIComponent(affiliateId)}`
+// Contrato del backend: specs/003-affiliate-dashboard/contracts/api.md
 
 /**
  * @param {number} affiliateId
@@ -13,26 +10,39 @@ const affiliateUrl = (affiliateId) => `/affiliates/${encodeURIComponent(affiliat
 export async function getAffiliateScope(affiliateId) {
   if (import.meta.env.VITE_USE_MOCKS === 'true') {
     const mock = await import('../mocks/dashboard.mock')
-    return mock.getAffiliateScope(affiliateId)
+    return affiliateScopeSchema.parse(unwrap(await mock.getAffiliateScope(affiliateId)))
   }
-  const { data } = await apiClient.get(`${affiliateUrl(affiliateId)}/scope`)
-  return affiliateScopeSchema.parse(data)
+  return affiliateScopeSchema.parse(unwrap(await apiClient.get(`/portal-afiliados/${affiliateId}/alcance`)))
 }
+
+/**
+ * Parámetros del backend. Axios no envía los que no tienen valor.
+ * @param {import('../schemas/dashboard.schema').DashboardFilters} filters
+ */
+const toParams = ({ period, dateFrom, dateTo, groupBy, venueId, eventId, origin }) => ({
+  period,
+  date_from: dateFrom,
+  date_to: dateTo,
+  group_by: groupBy,
+  venue_id: venueId,
+  event_id: eventId,
+  origin,
+})
 
 /**
  * @param {{
  *   affiliateId: number,
  *   filters: import('../schemas/dashboard.schema').DashboardFilters,
- * }} request Los filtros sin valor no se envían.
+ * }} request
  * @returns {Promise<import('../schemas/dashboard.schema').Dashboard>}
  */
 export async function getDashboard({ affiliateId, filters }) {
+  const params = toParams(filters)
   if (import.meta.env.VITE_USE_MOCKS === 'true') {
     const mock = await import('../mocks/dashboard.mock')
-    return mock.getDashboard({ affiliateId, filters })
+    return dashboardSchema.parse(unwrap(await mock.getDashboard({ affiliateId, params })))
   }
-  const { data } = await apiClient.get(`${affiliateUrl(affiliateId)}/dashboard`, {
-    params: filters,
-  })
-  return dashboardSchema.parse(data)
+  return dashboardSchema.parse(
+    unwrap(await apiClient.get(`/portal-afiliados/${affiliateId}/panel`, { params })),
+  )
 }

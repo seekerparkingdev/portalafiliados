@@ -1,12 +1,14 @@
 # Plan de implementación: Mi panel
 
-**Rama**: `003-affiliate-dashboard` | **Fecha**: 2026-12-17 | **Spec**: [spec.md](./spec.md)
+**Rama**: `003-affiliate-dashboard` | **Fecha**: 2026-12-17; conexión con el backend, 2026-12-22 | **Spec**: [spec.md](./spec.md)
 
 **Entrada**: `specs/003-affiliate-dashboard/spec.md`
 
 ## Resumen
 
 Reemplazar el panel provisional de `/panel` por Mi panel (4.2 y 4.6) con datos simulados, y agregar la navegación del portal. El panel va en una feature nueva, `src/features/dashboard`. La configuración del afiliado (secciones, pausa, comisión visible) se consulta junto con la sesión, en `auth`, porque la necesitan la navegación y todas las secciones futuras.
+
+**2026-12-22**: el panel se conecta con el contrato real del backend. Ver "Conexión con el backend".
 
 ### Qué se construye y qué no
 
@@ -18,7 +20,7 @@ Reemplazar el panel provisional de `/panel` por Mi panel (4.2 y 4.6) con datos s
 | Versión para celular de filtros, pagos y gráfico | Sí, la definimos nosotros |
 | Mis links, Ventas y Pagos | **No**: solo un aviso provisional (FR-025) |
 | Eventos y Cuenta en el menú de la persona | **No**: llegan con 4.7 y 4.8; el menú no cambia (FR-023) |
-| Ajuste al contrato real del backend | **No**: se hace junto con las specs 001 y 002, cuando cierre |
+| Conexión con el backend (2026-12-22) | Sí |
 
 ## Contexto técnico
 
@@ -36,7 +38,7 @@ Reemplazar el panel provisional de `/panel` por Mi panel (4.2 y 4.6) con datos s
 
 **Rendimiento**: indicadores en menos de 3 s y cambios de filtro en menos de 2 s con una conexión móvil normal (SC-001, SC-006)
 
-**Restricciones**: sin backend; lo que la configuración oculta no llega al navegador (FR-031); las cifras no se calculan en la pantalla (FR-032)
+**Restricciones**: contrato del backend con sus nombres (D10); fechas del backend sin zona horaria (D11); lo que la configuración oculta no llega al navegador (FR-031); las cifras no se calculan en la pantalla (FR-032)
 
 **Alcance**: 1 pantalla, la navegación y 3 rutas provisionales; hasta 12 meses por consulta, unas 53 semanas
 
@@ -185,6 +187,34 @@ Por la segunda sesión de aclaraciones de la spec (FR-022 y FR-028). No cambian 
 | Como máximo 3 filas por lista, en vez de 5, con "Todos los links" si Mis links está habilitada | `LinkList.jsx` | Liverpool (3 filas) no cambia; "Listas largas" muestra 3 |
 | Gráfico junto a "Tus pagos" y listas lado a lado desde 768 px, en vez de 1024 px | `DashboardPage.jsx` | Entre 768 y 1023 px el panel se ve como en escritorio; menos de 768 px no cambia. El saludo con el link principal y los filtros siguen cambiando de forma en 1024 px |
 
+## Conexión con el backend (2026-12-22)
+
+Lo que cambia para usar el contrato real ([contracts/api.md](./contracts/api.md)). Decisiones D10 a D14 de [research.md](./research.md). Un solo pedido de panel trae todo, como hasta ahora.
+
+| Pieza | Cambio |
+|-------|--------|
+| `schemas/dashboard.schema.js` | Forma del backend ([data-model.md](./data-model.md)): sus nombres, ids numéricos y `null` donde no hay dato. Los filtros de la página conservan sus nombres (D10) |
+| `api/dashboard.api.js` | `GET /portal-afiliados/{id}/alcance` y `GET /portal-afiliados/{id}/panel`, con `unwrap` y el esquema, también para los mocks. Acá los filtros pasan a los parámetros del backend |
+| `mocks/dashboard.mock.js` | Misma forma, con `mockResponse` y `mockError`. "A cobrar" sigue la regla del mes anterior y la frecuencia del afiliado (D14) |
+| `hooks/useDashboard.js` | Informa el estado HTTP del error y cuándo llegaron las cifras (D11). Ante un 403 `19028` vuelve a pedir la configuración (D13) |
+| `hooks/useDashboardFilters.js` | Venue y evento con id numérico; el selector entrega texto y se convierte acá |
+| `pages/DashboardPage.jsx` | Nombres nuevos; 404 por estado; filas de eventos con una fecha y su `status` |
+| `components/` | `DashboardHeading`, `DashboardKpis`, `MainLinkCard`, `PaymentsCard`, `ResultsStatus`, `SalesChart` y `DashboardFilters` leen los nombres nuevos y no muestran lo que llega en `null` |
+| `src/utils/results-format.js` | Solo el tipo documentado de `formatDiscount`, que suma `fixed`. No cambia su comportamiento: Mis links sigue con `amount` hasta que se conecte |
+
+No se tocan los catálogos compartidos de `src/mocks/`, para no cambiar las demás secciones, que siguen con mocks.
+
+### Qué se ve distinto
+
+| Qué | Antes (mocks) | Ahora | Motivo |
+|-----|---------------|-------|--------|
+| Evento de varios días | "24–26 oct" | "24 oct" | El backend tiene una sola fecha por evento |
+| Evento sin fecha | El venue en su lugar | No existe el caso | La fecha es obligatoria en el backend |
+| "A cobrar en <mes>" | El mes siguiente, con lo confirmado este mes | El mes en curso, con lo confirmado el anterior; sin mes si no cobra por mes | FR-017 |
+| Link principal | `skr.link/liverpool` | La dirección completa, con parámetros | Todavía no hay acortador. Se muestra entera: recortada, quien la copie a mano perdería la atribución |
+
+No hay agregados nuevos.
+
 ## Orden de construcción
 
 1. **Base**: configuración del afiliado, catálogo simulado, esquemas, API, mocks y página.
@@ -196,6 +226,7 @@ Por la segunda sesión de aclaraciones de la spec (FR-022 y FR-028). No cambian 
 7. **Historia 5**: listas.
 8. **Historia 7**: pausa.
 9. **Cierre**: accesibilidad, anchos, velocidad, comparación con Figma y escenarios de las specs 001 y 002.
+10. **Conexión con el backend (2026-12-22)**: esquemas, mocks y API; hooks; componentes y página; recorrido con mocks y contra el backend local.
 
 ## Agregados
 
@@ -229,7 +260,7 @@ No están en el diseño y son visibles, o necesitan permiso. Aprobados por el us
 
 No frenan la construcción, pero sí la salida a producción:
 
-- El contrato real y los pedidos de [contracts/api.md](./contracts/api.md).
+- Desplegar la rama del backend con su Phase 18 y medir ahí la velocidad (SC-001 y SC-006).
 - El módulo de Finanzas, para "Cobrado en el año".
 - La compresión de archivos en el servidor, pendiente desde la spec 002.
 

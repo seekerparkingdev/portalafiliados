@@ -49,10 +49,10 @@ export function DashboardFilters({
 }) {
   const venues = scope?.venues ?? [];
   const events = (scope?.events ?? []).filter(
-    ({ venueId }) => !filters.venueId || venueId === filters.venueId,
+    ({ venue_id: venueId }) => !filters.venueId || venueId === filters.venueId,
   );
   const toOptions = (items) =>
-    items.map(({ id, name }) => ({ value: id, label: name }));
+    items.map(({ id, name }) => ({ value: String(id), label: name }));
 
   return (
     <section aria-label="Filtros" className="flex flex-col gap-3">
@@ -80,7 +80,7 @@ export function DashboardFilters({
             label="Venue"
             placeholder={`Todos mis venues (${venues.length})`}
             options={toOptions(venues)}
-            value={filters.venueId ?? ""}
+            value={String(filters.venueId ?? "")}
             onChange={(event) => onVenueChange(event.target.value)}
             disabled={!scope}
           />
@@ -88,7 +88,7 @@ export function DashboardFilters({
             label="Evento"
             placeholder="Todos mis eventos"
             options={toOptions(events)}
-            value={filters.eventId ?? ""}
+            value={String(filters.eventId ?? "")}
             onChange={(event) => onEventChange(event.target.value)}
             disabled={!scope}
           />

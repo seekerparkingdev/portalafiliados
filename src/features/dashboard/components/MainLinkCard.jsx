@@ -26,7 +26,7 @@ export function MainLinkCard({
   isDisabled = false,
 }) {
   const { url, code } = link
-  const discount = isDisabled ? undefined : link.discount
+  const discount = isDisabled ? null : link.discount
 
   return (
     <section

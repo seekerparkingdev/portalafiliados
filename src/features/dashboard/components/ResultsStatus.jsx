@@ -6,14 +6,15 @@ import { formatDateRange, formatUpdatedAt } from '@/utils/results-format'
  * @param {{
  *   dateFrom: string,
  *   dateTo: string,
- *   updatedAt?: string,
+ *   receivedAt?: number,
  *   isUpdating: boolean,
  *   country: 'mx' | 'ar',
- * }} props Sin `updatedAt` (falló la consulta), solo se muestran las fechas.
+ * }} props `receivedAt`: cuándo llegaron las cifras; sin él (falló la consulta), solo se
+ * muestran las fechas.
  */
-export function ResultsStatus({ dateFrom, dateTo, updatedAt, isUpdating, country }) {
+export function ResultsStatus({ dateFrom, dateTo, receivedAt, isUpdating, country }) {
   const now = useNow()
-  const updateText = updatedAt && formatUpdatedAt(updatedAt, now)
+  const updateText = receivedAt && formatUpdatedAt(receivedAt, now)
 
   return (
     <div className="text-13 leading-tight text-ink-muted">

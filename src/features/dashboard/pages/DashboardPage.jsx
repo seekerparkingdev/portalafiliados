@@ -5,7 +5,7 @@ import { Button } from '@/components/Button'
 import { Spinner } from '@/components/Spinner'
 import { StatusCard } from '@/components/StatusCard'
 import { getToday } from '@/utils/period'
-import { formatCount, formatEventDates, formatMoney } from '@/utils/results-format'
+import { formatCount, formatDay, formatMoney } from '@/utils/results-format'
 import { CopyLabel } from '@/components/CopyLabel'
 import { DashboardFilters } from '../components/DashboardFilters'
 import { DashboardHeading } from '../components/DashboardHeading'
@@ -56,7 +56,7 @@ const formatSales = (count, country) => `${formatCount(count, country)} ${count 
  * @returns {import('../components/LinkList').LinkListRow[]}
  */
 const toVenueRows = (venues, { country, currency }) =>
-  venues.map(({ id, name, clicks, sales, value, linkUrl }) => ({
+  venues.map(({ id, name, clicks, sales, value, link_url: linkUrl }) => ({
     key: `venue-${id}`,
     name,
     detail: `${formatCount(clicks, country)} ${clicks === 1 ? 'click' : 'clicks'} · ${formatSales(sales, country)}`,
@@ -65,19 +65,18 @@ const toVenueRows = (venues, { country, currency }) =>
   }))
 
 /**
- * Filas de "Mis eventos": "8 nov · 201 ventas", o el venue si el evento no tiene fechas. Los terminados
- * no tienen botón de copiar (FR-020).
+ * Filas de "Mis eventos": "8 nov · 201 ventas". Los terminados no tienen botón de copiar (FR-020).
  * @param {import('../schemas/dashboard.schema').EventRow[]} events
  * @param {{ country: 'mx' | 'ar', currency: string }} options
  * @returns {import('../components/LinkList').LinkListRow[]}
  */
 const toEventRows = (events, { country, currency }) =>
-  events.map(({ id, name, venueName, dateFrom, dateTo, isFinished, sales, value, linkUrl }) => ({
+  events.map(({ id, name, date, status, sales, value, link_url: linkUrl }) => ({
     key: `event-${id}`,
     name,
-    detail: `${dateFrom ? formatEventDates({ from: dateFrom, to: dateTo ?? dateFrom }, country) : venueName} · ${formatSales(sales, country)}`,
+    detail: `${formatDay(date.slice(0, 10), country)} · ${formatSales(sales, country)}`,
     value: value === undefined ? undefined : formatMoney(value, { country, currency }),
-    linkUrl: isFinished ? undefined : linkUrl,
+    linkUrl: status === 'past' ? null : linkUrl,
   }))
 
 /** Mi panel (4.2 y 4.6). La configuración del afiliado llega por el contexto de la ruta. */
@@ -95,13 +94,13 @@ export default function DashboardPage() {
   const { summary, results } = useDashboard({ affiliateId, initialFilters, filters })
 
   // Un venue o evento que ya no está en el alcance: se vuelve a consultar y el filtro pasa a "todos".
-  const isOutOfScope = results.errorCode === 'NOT_FOUND'
+  const isOutOfScope = results.errorStatus === 404
   const refetchScope = scope.refetch
   useEffect(() => {
     if (isOutOfScope) refetchScope()
   }, [isOutOfScope, refetchScope])
   const { copiedKey, failure, copy, share } = useCopyLink()
-  const mainLink = summary.data?.mainLink
+  const mainLink = summary.data?.main_link
   // Los pagos salen del resumen: no cambian con los filtros (FR-012).
   const payments = summary.data?.payments
 
@@ -112,7 +111,7 @@ export default function DashboardPage() {
         <div className="flex min-w-0 flex-col gap-4">
           <DashboardHeading
             affiliateName={affiliateName}
-            linkSalesThisMonth={summary.data?.linkSalesThisMonth}
+            linkSalesThisMonth={summary.data?.link_sales_this_month}
             showsCommission={commissionMode !== 'none'}
             isPaused={isPaused}
             country={country}
@@ -181,7 +180,7 @@ export default function DashboardPage() {
           <ResultsStatus
             dateFrom={filters.dateFrom}
             dateTo={filters.dateTo}
-            updatedAt={results.data?.updatedAt}
+            receivedAt={results.receivedAt}
             isUpdating={results.isFetching}
             country={country}
           />
@@ -269,7 +268,7 @@ export default function DashboardPage() {
                 aria-busy={results.isFetching}
                 className={`grid min-w-0 transition-opacity md:col-start-1 md:row-start-1 ${results.isFetching ? 'opacity-60' : ''}`}
               >
-                {summary.data.hasSales ? (
+                {summary.data.has_sales ? (
                   <SalesChart chart={results.data.chart} country={country} />
                 ) : (
                   <NoSalesYet sharesLinks={sharesLinks}>

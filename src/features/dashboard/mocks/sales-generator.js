@@ -3,8 +3,8 @@ import { addDays, addMonths, getMonthStart, getWeekStart } from '@/utils/period'
 /**
  * Origen de ventas: un evento, o las estadías de un venue sin evento.
  * @typedef {Object} SalesSource
- * @property {string} venueId
- * @property {string} [eventId]
+ * @property {number} venueId
+ * @property {number} [eventId]
  * @property {number} weight Tamaño relativo; 0 no tiene actividad.
  * @property {string} [from] Primer día con actividad.
  * @property {string} [to] Último día con actividad.

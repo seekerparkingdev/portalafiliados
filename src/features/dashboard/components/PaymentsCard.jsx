@@ -1,5 +1,6 @@
 import { useId } from 'react'
 import { Link } from 'react-router'
+import { getToday } from '@/utils/period'
 import { formatMoney, formatMonthName } from '@/utils/results-format'
 
 /**
@@ -13,14 +14,23 @@ import { formatMoney, formatMonthName } from '@/utils/results-format'
  */
 export function PaymentsCard({ payments, country, currency, className = '' }) {
   const titleId = useId()
-  const { toCollect, pending, cancelled, collectedThisYear, year, collectMonth, salesMonth } = payments
+  const {
+    to_collect: toCollect,
+    pending,
+    cancelled,
+    collected_year: collectedYear,
+    collect_month: collectMonth,
+    sales_month: salesMonth,
+  } = payments
+  // El backend no manda el año: es el actual en el país del afiliado.
+  const year = getToday(country).slice(0, 4)
   const toMoney = (amount) => formatMoney(amount, { country, currency })
 
   const rows = [
     { label: 'Por confirmar', value: toMoney(pending) },
     // Llega positivo y se muestra como descuento; el cero, sin signo.
     { label: 'Anulado (reembolsos)', value: cancelled > 0 ? `−${toMoney(cancelled)}` : toMoney(0) },
-    { label: `Cobrado en ${year}`, value: collectedThisYear === null ? '—' : toMoney(collectedThisYear) },
+    { label: `Cobrado en ${year}`, value: collectedYear === null ? '—' : toMoney(collectedYear) },
   ]
 
   return (

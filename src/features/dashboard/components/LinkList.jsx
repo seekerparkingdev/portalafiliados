@@ -12,7 +12,7 @@ const MAX_ROWS = 3
  * @property {string} name
  * @property {string} detail "6,210 clicks · 312 ventas" o "8 nov · 201 ventas".
  * @property {string} [value] Valor generado, ya formateado; solo si está permitido.
- * @property {string} [linkUrl] Sin link vigente (o evento terminado), la fila no tiene botón.
+ * @property {string | null} linkUrl Sin link vigente (o evento terminado), la fila no tiene botón.
  */
 
 /**

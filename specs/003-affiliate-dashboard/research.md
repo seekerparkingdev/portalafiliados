@@ -65,3 +65,33 @@
 - **Motivo**: al estar en el flujo, no tapa contenido (FR-024) ni necesita márgenes de compensación.
 - **Ventas siempre habilitada**: el backend no tiene un interruptor para esa sección; solo para links, eventos, pagos y detalle por reserva.
 - **Sección apagada por dirección directa**: lleva a `/panel`. El permiso real lo valida la API.
+
+## D10. Nombres del backend (2026-12-22)
+
+- **Decisión**: esquemas, mocks, hooks y componentes usan los nombres del backend (`main_link`, `link_sales_this_month`, `to_collect`…), sin una capa que los traduzca, como la D12 de la spec 002. Los filtros son estado de la página, no datos del backend: conservan `dateFrom`, `venueId`, etc., que comparten con `CustomRangeForm` y `period.js`, y `api/` los pasa a parámetros.
+- **Ids**: números, como los entrega el backend. El `<select>` trabaja con texto; la conversión se hace en `useDashboardFilters`, en un solo lugar.
+- **Sin dato**: el backend manda `null` cuando no hay dato y omite lo que la configuración oculta. `value` y `commission` son opcionales; las variaciones, el porcentaje de registros, el ticket, `payments` y `main_link` admiten `null`.
+- **Alternativas**: traducir a los nombres anteriores en `api/`: menos cambios hoy, pero dos nombres para cada dato.
+
+## D11. "Actualizado hace…" (2026-12-22)
+
+- **Decisión**: se cuenta desde que llegaron las cifras (`dataUpdatedAt` de TanStack Query), no desde `updated_at`. Mismo motivo que la D11 de la spec 002: la hora llega sin zona horaria. El backend calcula las cifras en cada pedido, así que las dos coinciden salvo la demora de la red.
+- **Efecto**: `updated_at` no se usa y el esquema no lo incluye.
+- **Al cambiar un filtro**: mientras se ven las cifras anteriores dice "Actualizando…", así que no hace falta la hora de los datos anteriores.
+
+## D12. Mes y año de los pagos (2026-12-22)
+
+- **Decisión**: el mes de "A cobrar" sale de `collect_month` y `sales_month`; en `null`, "A cobrar" sin mes. El año de "Cobrado en <año>" es el actual en el país del afiliado (`getToday`), porque el backend no lo manda.
+- **Límite**: `sales_month` es el mes de confirmación. El texto "Comisión de tus ventas confirmadas de octubre" sigue siendo correcto.
+
+## D13. Errores (2026-12-22)
+
+- **Decisión**: por estado HTTP y `codigo`, como en las specs 001 y 002. 404: venue o evento fuera del alcance, se vuelve a pedir el alcance y el filtro pasa a "todos". 403 `19028`: la persona perdió el acceso; `useDashboard` invalida la configuración (`affiliate-access`) y `AffiliateAccessGate` aplica lo que ya hace.
+- **Motivo del 403**: sin esto, el panel mostraría "No pudimos cargar tu panel" hasta que la configuración se vuelva a consultar sola.
+- **Alternativas**: resolverlo en `api-client` para todas las secciones. Conviene cuando se conecte la segunda; hoy sería generalizar con un solo uso.
+
+## D14. Mocks con la forma del backend (2026-12-22)
+
+- **Decisión**: el mock arma ids numéricos a partir de la posición en `SCOPES`, sin cambiar ese catálogo, que usan otras cuatro secciones con ids de texto. "Temporada Grande 2026", que en el catálogo no tiene fecha, recibe una en este mock.
+- **"A cobrar"**: con `settlementFrequency` `month` (o sin ella), lo confirmado el mes anterior y los dos meses; con `fortnight` o `event`, el total confirmado y los meses en `null`.
+- **Motivo**: los mocks se borran cuando todo el portal esté conectado; hasta entonces cada sección cambia por separado.

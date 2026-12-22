@@ -1,5 +1,12 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { useEffect } from 'react'
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { getDashboard } from '../api/dashboard.api'
+
+/** `codigo` del backend: la persona ya no pertenece al afiliado. */
+const NO_ACCESS_CODE = 19028
+
+/** @param {import('@/lib/api-error').ApiError | null} error */
+const isAccessLost = (error) => error?.status === 403 && error.codigo === NO_ACCESS_CODE
 
 /**
  * @param {number} affiliateId
@@ -27,6 +34,13 @@ export function useDashboard({ affiliateId, initialFilters, filters }) {
   const summary = useQuery(createDashboardQuery(affiliateId, initialFilters))
   const results = useQuery(createDashboardQuery(affiliateId, filters))
 
+  // Con la configuración al día, AffiliateAccessGate resuelve el acceso perdido.
+  const queryClient = useQueryClient()
+  const hasLostAccess = isAccessLost(summary.error) || isAccessLost(results.error)
+  useEffect(() => {
+    if (hasLostAccess) queryClient.invalidateQueries({ queryKey: ['affiliate-access'] })
+  }, [hasLostAccess, queryClient])
+
   return {
     summary: {
       data: summary.data,
@@ -37,8 +51,10 @@ export function useDashboard({ affiliateId, initialFilters, filters }) {
     results: {
       data: results.data,
       isError: results.isError && !results.data,
-      /** Código del error de la API (p. ej. `NOT_FOUND`), si falló sin cifras de esos filtros. */
-      errorCode: results.isError && !results.data ? results.error?.code : undefined,
+      /** Estado HTTP del error (p. ej. 404), si falló sin cifras de esos filtros. */
+      errorStatus: results.isError && !results.data ? results.error?.status : undefined,
+      /** Cuándo llegaron las cifras, en milisegundos; sin valor mientras se ven las de otros filtros. */
+      receivedAt: results.dataUpdatedAt || undefined,
       isFetching: results.isFetching,
       retry: results.refetch,
     },

@@ -27,7 +27,7 @@ function Bar({ ratio, x, className }) {
  *   country: 'mx' | 'ar',
  * }} props
  */
-export function SalesChart({ chart: { groupBy, points }, country }) {
+export function SalesChart({ chart: { group_by: groupBy, points }, country }) {
   const titleId = useId()
   const barsRef = useRef(null)
   const lastIndex = points.length - 1
