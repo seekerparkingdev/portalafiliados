@@ -2,7 +2,7 @@ const LABELS = {
   upcoming: { text: 'Próximo', className: 'bg-brand-soft text-brand' },
   ongoing: { text: 'En curso', className: 'bg-warning-bg text-warning' },
   // El diseño no lo muestra: mismo estilo, en gris (A5).
-  finished: { text: 'Finalizado', className: 'bg-track text-ink-muted' },
+  past: { text: 'Finalizado', className: 'bg-track text-ink-muted' },
 }
 
 /**

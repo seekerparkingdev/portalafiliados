@@ -2,39 +2,39 @@ import { formatCount } from '@/utils/results-format'
 import { ShortMoney } from '@/components/ShortMoney'
 
 /**
- * Totales para los filtros elegidos (FR-011, FR-012). Valor, comisión y reservas por links aparecen
+ * Totales para los filtros elegidos (FR-011, FR-012); la cantidad de eventos cuenta todos los estados (FR-013). Valor, comisión y reservas por links aparecen
  * solo si llegan (FR-006, FR-008). 2 columnas debajo de 1024 px y 4 desde ahí, como Mi panel.
  * @param {{
  *   totals: import('../schemas/events.schema').EventsTotals,
- *   includesServiceCharge: boolean,
+ *   withServiceCharge: boolean,
  *   country: 'mx' | 'ar',
  *   currency: string,
  * }} props
  */
-export function EventTotals({ totals, includesServiceCharge, country, currency }) {
+export function EventTotals({ totals, withServiceCharge, country, currency }) {
   const money = (amount) => <ShortMoney amount={amount} country={country} currency={currency} />
   const cards = [
     {
       label: 'Eventos donde participás',
-      value: formatCount(totals.events, country),
-      note: `${formatCount(totals.upcoming, country)} ${totals.upcoming === 1 ? 'próximo' : 'próximos'}`,
+      value: formatCount(totals.counts.all, country),
+      note: `${formatCount(totals.counts.upcoming, country)} ${totals.counts.upcoming === 1 ? 'próximo' : 'próximos'}`,
     },
     {
       label: 'Reservas',
-      value: formatCount(totals.reservations, country),
+      value: formatCount(totals.sales, country),
       note:
-        totals.linkReservations !== undefined &&
-        `${formatCount(totals.linkReservations, country)} vía tus links`,
+        totals.link_sales !== undefined &&
+        `${formatCount(totals.link_sales, country)} vía tus links`,
     },
     totals.value !== undefined && {
       label: 'Valor de las reservas',
       value: money(totals.value),
-      note: !includesServiceCharge && 'sin service charge',
+      note: !withServiceCharge && 'sin service charge',
     },
     totals.commission !== undefined && {
       label: 'Tu comisión',
       value: money(totals.commission),
-      note: totals.pendingCommission > 0 && <>{money(totals.pendingCommission)} por confirmar</>,
+      note: totals.pending > 0 && <>{money(totals.pending)} por confirmar</>,
       isCommission: true,
     },
   ].filter(Boolean)

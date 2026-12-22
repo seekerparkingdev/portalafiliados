@@ -29,11 +29,15 @@ Decisiones técnicas del plan. Cada una dice qué se eligió, por qué y qué se
 
 ## D5. El servidor decide el estado, el orden y los 12 meses
 
+*(Los filtros y los 12 meses cambiaron el 2026-12-22: ver D14.)*
+
 - **Decisión**: cada evento llega con `status` (`upcoming`, `ongoing` o `finished`), ya filtrado y ordenado. El filtro "Próximos" pide `status=upcoming` y el servidor responde próximos y en curso, en el orden de FR-009; "Finalizados" trae solo los de los últimos 12 meses.
 - **Por qué**: FR-009 y FR-013. "En curso" depende del día en la zona horaria del país del afiliado; calcularlo en el navegador podría no coincidir con el servidor.
 - **Descartado**: calcular el estado con las fechas en el navegador.
 
 ## D6. Lo que la configuración oculta no llega
+
+*(`includesServiceCharge` pasó a la configuración del afiliado el 2026-12-22: ver D17.)*
 
 - **Decisión**: `value`, `commission` y `pendingCommission` faltan en la respuesta si la configuración no los permite (como `commissionMode` en Mi panel); `linkReservations` falta si el afiliado no comparte links o ve solo las ventas de sus links. La respuesta trae `includesServiceCharge` para armar la nota y "sin service charge".
 - **Por qué**: FR-006, FR-008, FR-010 y FR-021. La pantalla muestra lo que llega; no decide con la configuración si una columna existe.
@@ -77,6 +81,44 @@ Decisiones técnicas del plan. Cada una dice qué se eligió, por qué y qué se
 
 ## D13. Ventas recibe el evento en la dirección
 
+*(Ventas ya existe, con datos simulados: ver D19.)*
+
 - **Decisión**: hasta que exista Ventas (4.4), `/ventas?evento=<id>` muestra el aviso provisional de la spec 003. No se hace nada más con el parámetro.
 - **Por qué**: supuesto de la spec. Filtrar las ventas es parte de la spec de Ventas, que leerá `evento`.
 - **Descartado**: guardar el evento elegido en un estado global. La dirección ya lo lleva y sobrevive a recargar.
+
+## D14. Los nombres y la forma del backend (2026-12-22)
+
+- **Decisión**: el esquema usa los nombres del backend (`when`, `past`, `parkings`, `sales`, `link_sales`, `summary.counts`, `pagination`), sin traducirlos. Los mocks devuelven la misma respuesta (`{ status, data, codigo }`). "Próximos" es `when=upcoming`, solo los que no empezaron; "Finalizados", `when=past`, sin límite.
+- **Por qué**: es lo que se hizo en las specs 001 a 004; una capa de traducción habría que mantenerla en cada cambio.
+- **Descartado**: adaptar la respuesta a los nombres propuestos.
+
+## D15. Una sola fecha por evento
+
+- **Decisión**: se muestra el día de `date` con `formatDateRange` (inicio y fin iguales). `parking_stay` no se usa y el esquema lo descarta.
+- **Por qué**: FR-005. En los datos reales, 257 de 402 eventos cierran el estacionamiento después de medianoche: como rango parecerían de dos días.
+- **Descartado**: rango con `parking_stay`; mostrar también la hora, que no está en el diseño.
+
+## D16. Los venues del filtro salen del alcance
+
+- **Decisión**: `useEventVenues` pide `GET /alcance` y toma solo los venues (`['event-venues', affiliateId]`). Si falla, el filtro ofrece solo "Todos mis venues" y "Reintentar" lo vuelve a pedir, como Mi panel y Ventas. Un 404 por un venue que salió del alcance vuelve a pedirlos, y el filtro pasa a "Todos mis venues".
+- **Por qué**: `eventos` no trae los venues. Ventas ya pide el alcance con su propia `api/`, y la Constitución (IV) no deja importar de otra feature.
+- **Descartado**: mover el alcance de Mi panel, Ventas y Eventos a un lugar común: Ventas todavía usa otra forma; conviene verlo cuando se conecte. Armar la lista con los venues de los eventos visibles: con páginas quedaría incompleta.
+
+## D17. Qué incluyen los montos sale de la configuración
+
+- **Decisión**: `with_service_charge` y `with_extras` llegan en la configuración del afiliado (`me`), no con los eventos. `event-format.js` arma la nota.
+- **Por qué**: FR-010. Es una regla del afiliado, no de la lista, y Ventas también la necesita.
+- **Descartado**: mandarla en cada respuesta de eventos (D6 original).
+
+## D18. Páginas
+
+- **Decisión**: `Pagination` de `src/components/`, con `current_page`, `per_page` y `total` del backend. La página va en la consulta y vuelve a 1 al cambiar un filtro. Al cambiar de página, la lista sube a la vista y el foco va a su título, como Ventas (spec 006, D13). Si la página ya no existe, vuelve a la primera.
+- **Por qué**: FR-024. El componente ya lo usan Ventas y Pagos.
+- **Descartado**: "Ver más" o desplazamiento infinito: el usuario eligió páginas.
+
+## D19. Ir a Ventas mientras use datos simulados
+
+- **Decisión**: Eventos manda el id numérico del backend en `/ventas?evento=<id>`. Los mocks de Ventas usaban ids de texto; pasan a usar la posición en el catálogo ("1", "2"), los mismos que Mi panel y Eventos.
+- **Por qué**: FR-015. Sin eso, con mocks, Ventas no reconoce el evento y muestra todas las reservas.
+- **Descartado**: conectar Ventas en esta feature.

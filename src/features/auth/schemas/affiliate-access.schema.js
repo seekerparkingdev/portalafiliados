@@ -20,6 +20,8 @@ export const affiliateAccessSchema = z.object({
     reservation_detail: z.boolean(),
   }),
   commission_mode: z.enum(['amount', 'amount_and_value', 'none']),
+  with_service_charge: z.boolean(),
+  with_extras: z.boolean(),
   can_choose_origin: z.boolean(),
   sees_billing_data: z.boolean(),
   affiliates_count: z.number().int(),
@@ -34,6 +36,8 @@ export const affiliateAccessSchema = z.object({
  * @property {{ links: boolean, events: boolean, payments: boolean, reservation_detail: boolean }} sections
  *   `events`: "Resumen de eventos" (spec 005). `reservation_detail`: «Detalle por reserva», habilita Ventas (spec 006).
  * @property {'amount' | 'amount_and_value' | 'none'} commission_mode Qué montos ve.
+ * @property {boolean} with_service_charge El valor de ventas que ve incluye service charge.
+ * @property {boolean} with_extras El valor de ventas que ve incluye extras, con los seguros.
  * @property {boolean} can_choose_origin Si puede elegir entre todas las ventas y las de sus links.
  * @property {boolean} sees_billing_data
  * @property {number} affiliates_count

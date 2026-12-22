@@ -1,5 +1,4 @@
-import { formatDateRange } from '@/utils/results-format'
-import { formatEventReservations, formatParkingLots } from '../utils/event-format'
+import { formatEventDate, formatEventReservations, formatParkings } from '../utils/event-format'
 import { EventLink } from './EventLink'
 import { EventStatusLabel } from './EventStatusLabel'
 import { ShortMoney } from '@/components/ShortMoney'
@@ -13,9 +12,11 @@ import { ShortMoney } from '@/components/ShortMoney'
  *   country: 'mx' | 'ar',
  *   currency: string,
  *   canOpenSales: boolean,
+ *   titleRef?: import('react').Ref<HTMLTableCaptionElement>,
  * }} props Sin `canOpenSales` («Detalle por reserva», spec 006 FR-002) el nombre no enlaza a Ventas.
+ *   `titleRef` recibe el foco al cambiar de página (D18).
  */
-export function EventsTable({ events, totals, country, currency, canOpenSales }) {
+export function EventsTable({ events, totals, country, currency, canOpenSales, titleRef }) {
   const showsValue = totals.value !== undefined
   const showsCommission = totals.commission !== undefined
   const headerClass = 'px-3.5 py-3 text-left text-13 leading-tight font-semibold text-ink-label xl:whitespace-nowrap'
@@ -24,14 +25,16 @@ export function EventsTable({ events, totals, country, currency, canOpenSales })
   return (
     <div className="overflow-hidden rounded-card border border-line bg-white max-md:hidden">
       <table className="w-full border-collapse text-sm">
-        <caption className="sr-only">Eventos</caption>
+        <caption ref={titleRef} tabIndex={-1} className="sr-only">
+          Eventos
+        </caption>
         <thead className="bg-dropzone">
           <tr>
             <th scope="col" className={headerClass}>Evento</th>
             <th scope="col" className={headerClass}>Fecha</th>
             <th scope="col" className={headerClass}>Venue · estacionamientos</th>
             <th scope="col" className={headerClass}>
-              {totals.linkReservations === undefined ? 'Reservas' : 'Reservas (vía tu link)'}
+              {totals.link_sales === undefined ? 'Reservas' : 'Reservas (vía tu link)'}
             </th>
             {showsValue && <th scope="col" className={headerClass}>Valor</th>}
             {showsCommission && <th scope="col" className={headerClass}>Tu comisión</th>}
@@ -48,9 +51,9 @@ export function EventsTable({ events, totals, country, currency, canOpenSales })
               <td className={`${cellClass} min-w-32`}>
                 {canOpenSales ? <EventLink event={event} /> : <span className="font-bold wrap-break-word">{event.name}</span>}
               </td>
-              <td className={`${cellClass} min-w-24`}>{formatDateRange({ from: event.dateFrom, to: event.dateTo }, country)}</td>
+              <td className={`${cellClass} min-w-24`}>{formatEventDate(event, country)}</td>
               <td className={`${cellClass} wrap-break-word`}>
-                {formatParkingLots(event.venueName, event.parkingLots, country)}
+                {formatParkings(event.venue.name, event.parkings, country)}
               </td>
               <td className={cellClass}>{formatEventReservations(event, country)}</td>
               {showsValue && (

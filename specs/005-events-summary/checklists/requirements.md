@@ -34,3 +34,4 @@
 - Las 3 dudas (filtro "Próximos", Eventos en el celular y valor y comisión según la configuración) se resolvieron el 2026-12-18 y están en "Aclaraciones".
 - FR-004 agrega "Ver todos los eventos" a "Mis eventos" de Mi panel (spec 003): lo eligió el usuario como forma de llegar a Eventos en el celular.
 - La mención al código HTTP 403 está solo en "Dependencias", como pedido al backend tomado del documento funcional; no es un requisito de la pantalla.
+- Revalidada el 2026-12-22 con las decisiones para conectar con el backend: 16 de 16. Las aclaraciones reemplazadas de la sesión 2026-12-18 quedan marcadas.

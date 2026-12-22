@@ -80,12 +80,26 @@ function getSalesAffiliate(affiliateId) {
 }
 
 /**
+ * Venues y eventos del afiliado. El catálogo compartido usa nombres cortos como id; acá, la posición en el
+ * catálogo, como en Mi panel y Eventos: así `/ventas?evento=<id>` encuentra el evento (spec 005 D19).
+ * @param {import('@/mocks/affiliates').MockAffiliate} affiliate
+ */
+function getScope({ behavior }) {
+  const { venues, events } = SCOPES[behavior.scope ?? 'short']
+  const venueIds = Object.fromEntries(venues.map(({ id }, index) => [id, String(index + 1)]))
+  return {
+    venues: venues.map((venue) => ({ ...venue, id: venueIds[venue.id] })),
+    events: events.map((event, index) => ({ ...event, id: String(index + 1), venueId: venueIds[event.venueId] })),
+  }
+}
+
+/**
  * De dónde salen las reservas: cada evento (en sus fechas) y las estadías de cada venue sin evento.
  * @param {import('@/mocks/affiliates').MockAffiliate} affiliate
  * @param {string} today
  */
-function getSources({ behavior }, today) {
-  const scope = SCOPES[behavior.scope ?? 'short']
+function getSources(affiliate, today) {
+  const scope = getScope(affiliate)
   const venueNames = Object.fromEntries(scope.venues.map(({ id, name }) => [id, name]))
 
   const events = scope.events.map(({ id, name, venueId, weight, startsIn, days }) => {
@@ -184,8 +198,8 @@ function buildSales(affiliate, { dateFrom, dateTo }) {
  * @param {Omit<import('../schemas/sales.schema').SalesQuery, 'page'>} query
  */
 function getFilteredSales(affiliate, { dateFrom, dateTo, venueId, eventId, origin, status }) {
-  const { access, behavior } = affiliate
-  const scope = SCOPES[behavior.scope ?? 'short']
+  const { access } = affiliate
+  const scope = getScope(affiliate)
   const today = getToday(access.country)
   const event = scope.events.find(({ id }) => id === eventId)
   const isInvalid =
@@ -298,8 +312,7 @@ export async function getAffiliateSales(affiliateId, { page, ...filters }) {
  */
 export async function getSalesScope(affiliateId) {
   await simulateLatency()
-  const { behavior } = getAffiliate(affiliateId)
-  const scope = SCOPES[behavior.scope ?? 'short']
+  const scope = getScope(getAffiliate(affiliateId))
   return parseExact(salesScopeSchema, {
     venues: scope.venues.map(({ id, name }) => ({ id, name })),
     events: scope.events.map(({ id, name, venueId }) => ({ id, name, venueId })),

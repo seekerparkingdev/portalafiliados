@@ -10,6 +10,6 @@ Va dentro de `ProtectedRoute`, `DashboardLayout` y `AffiliateAccessGate`, como l
 
 ## Hacia Ventas
 
-Elegir un evento abre `/ventas?evento=<id>` (FR-015). Hasta que Ventas (4.4) exista, esa dirección muestra el aviso provisional de la spec 003; la spec de Ventas define qué hace con `evento`.
+Elegir un evento abre `/ventas?evento=<id>`, con el id numérico del backend (FR-015, D19). La spec 006 define qué hace Ventas con `evento`. Sin "Detalle por reserva" los eventos no enlazan a Ventas (spec 006, FR-002).
 
 El documento funcional llama a estas rutas `/partners/eventos` y `/partners/ventas`.

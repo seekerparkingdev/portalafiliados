@@ -1,14 +1,14 @@
 import { Button } from '@/components/Button'
 
 /** Cómo se nombra cada estado en "No hay eventos <…> en este venue." */
-const STATUS_WORDS = { upcoming: 'próximos', ongoing: 'en curso', finished: 'finalizados' }
+const STATUS_WORDS = { upcoming: 'próximos', ongoing: 'en curso', past: 'finalizados' }
 
 /**
  * Estados sin eventos (A1, A2): el afiliado no participa en ninguno (`empty`), no tiene próximos
  * (`no-upcoming`, FR-016) o el venue elegido no tiene eventos en ese estado (`no-results`, FR-014).
  * @param {(
  *   | { variant: 'empty' }
- *   | { variant: 'no-upcoming', onShowStatus: (status: 'ongoing' | 'finished') => void }
+ *   | { variant: 'no-upcoming', onShowStatus: (status: 'ongoing' | 'past') => void }
  *   | { variant: 'no-results', status: import('../schemas/events.schema').EventStatus, onShowAllVenues?: () => void }
  * )} props En `no-results`, sin `onShowAllVenues` no hay venue elegido: "No tenés eventos <estado>."
  */
@@ -28,7 +28,7 @@ export function NoEvents(props) {
             <Button variant="secondary" onClick={() => props.onShowStatus('ongoing')}>
               Ver en curso
             </Button>
-            <Button variant="secondary" onClick={() => props.onShowStatus('finished')}>
+            <Button variant="secondary" onClick={() => props.onShowStatus('past')}>
               Ver finalizados
             </Button>
           </div>

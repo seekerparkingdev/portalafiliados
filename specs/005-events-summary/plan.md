@@ -6,19 +6,20 @@
 
 ## Resumen
 
-Agregar la sección Eventos (4.7) en `/eventos` con datos simulados: filtros por estado y venue, cuatro totales y la lista de eventos, como tabla desde 768 px y como tarjetas debajo. Cada evento lleva a Ventas con el evento en la dirección. Va en una feature nueva, `src/features/events`. La configuración del afiliado suma `sections.events`, la navegación suma Eventos solo en el encabezado, y "Mis eventos" de Mi panel suma "Ver todos los eventos".
+Agregar la sección Eventos (4.7) en `/eventos`, construida con datos simulados y conectada al backend real desde el 2026-12-22 (ver "Conexión con el backend"): filtros por estado y venue, cuatro totales y la lista de eventos, como tabla desde 768 px y como tarjetas debajo. Cada evento lleva a Ventas con el evento en la dirección. Va en una feature nueva, `src/features/events`. La configuración del afiliado suma `sections.events`, la navegación suma Eventos solo en el encabezado, y "Mis eventos" de Mi panel suma "Ver todos los eventos".
 
 ### Qué se construye y qué no
 
 | Parte | En este plan |
 |-------|--------------|
 | Filtros, totales, tabla y tarjetas | Sí |
-| Ir a Ventas con el evento | Sí; Ventas sigue con el aviso provisional (D13) |
+| Ir a Ventas con el evento | Sí (D13) |
+| Páginas de 25 eventos | Sí (D18) |
 | Estados de carga, error, vacío, sin próximos y sin resultados | Sí |
 | Versión para celular | Sí, la definimos nosotros (no hay diseño) |
 | "Ver todos los eventos" en Mi panel | Sí (D12) |
 | Filtrar Ventas por el evento | **No**: es parte de la spec de Ventas (4.4) |
-| Ajuste al contrato real del backend | **No**: se hace junto con las specs 001 a 004, cuando cierre |
+| Ajuste al contrato real del backend | Sí, desde el 2026-12-22 |
 
 ## Contexto técnico
 
@@ -36,9 +37,9 @@ Agregar la sección Eventos (4.7) en `/eventos` con datos simulados: filtros por
 
 **Rendimiento**: eventos en menos de 3 s con una conexión móvil normal; cambiar de filtro en menos de 2 s (SC-001, SC-002)
 
-**Restricciones**: sin backend; con la sección apagada no llegan datos y lo que la configuración oculta no llega (FR-021); las cifras no se calculan en la pantalla (FR-022); nada de la regla de comisión ni del service charge por reserva (FR-020)
+**Restricciones**: con la sección apagada no llegan datos y lo que la configuración oculta no llega (FR-021); las cifras no se calculan en la pantalla (FR-022); nada de la regla de comisión ni del service charge por reserva (FR-020)
 
-**Alcance**: 1 pantalla; decenas de eventos por afiliado, sin paginación
+**Alcance**: 1 pantalla; pocos eventos próximos y cientos de finalizados por afiliado, en páginas de 25
 
 No quedan puntos por aclarar.
 
@@ -52,11 +53,11 @@ No quedan puntos por aclarar.
 | II. JavaScript y JSDoc | ✅ | ✅ | Esquema Zod y `@typedef` en `events/schemas/` |
 | III. Solo Tailwind | ✅ | ✅ | Sin colores nuevos; tabla y tarjetas con clases de Tailwind (D8) |
 | IV. Features aisladas | ✅ | ✅ | `events` no importa de otras features; la configuración llega por `AffiliateAccessGate`. Mi panel solo enlaza a `/eventos` (D12) |
-| V. Estado | ✅ | ✅ | Eventos y totales en TanStack Query; los filtros son estado de la página |
+| V. Estado | ✅ | ✅ | Eventos, totales y venues en TanStack Query; los filtros y la página son estado de la página |
 | VI. Mocks | ✅ | ✅ | En `events/mocks/`, validados con `parseExact`, con el catálogo compartido de `src/mocks/scopes.js` (D11) |
 | VII. UI y rutas | ✅ | ✅ | Carga, error y vacío; la ruta va dentro de `ProtectedRoute` y `DashboardLayout` |
 
-Sin excepciones. La constitución no se modifica.
+Sin excepciones. La constitución no se modifica. Revisada el 2026-12-22 con la conexión al backend: sigue cumpliendo (detalle en esa sección).
 
 ## Estructura del proyecto
 
@@ -122,14 +123,14 @@ En este orden; la primera condición que se cumple decide.
 | # | Condición | Vista |
 |---|-----------|-------|
 | 1 | Reglas de `AffiliateAccessGate` (spec 003): sin configuración, persona sin acceso o sección apagada | Lo que define la spec 003; con la sección apagada, `/panel` |
-| 2 | La consulta responde `SECTION_DISABLED` | Se vuelve a consultar la configuración, y la regla 1 lleva a `/panel` |
+| 2 | La consulta responde 403 `19028` o `19029` | Se vuelve a consultar la configuración, y la regla 1 resuelve |
 | 3 | Falla la consulta sin datos anteriores | Título y error con "Reintentar" (A3) |
 | 4 | Carga inicial | Título e indicador de carga |
-| 5 | Sin eventos en ningún estado (`totals.events` = 0 con "Todos mis venues") | Título y estado vacío (A1) |
+| 5 | Sin eventos en ningún estado (`summary.counts.all` = 0 con "Todos mis venues") | Título y estado vacío (A1) |
 | 6 | Falla la consulta con datos a la vista | Título, filtros y totales anteriores; el error con "Reintentar" en lugar de la tabla |
 | 7 | "Próximos" con "Todos mis venues" y lista vacía | Título, filtros, totales y aviso de sin próximos con "Ver en curso" y "Ver finalizados" (A2) |
 | 8 | Lista vacía con otros filtros | Título, filtros, totales y aviso de sin resultados con "Ver todos mis venues" si hay un venue elegido (A2) |
-| 9 | Cualquier otro caso | Título, filtros, totales, cifras al día (A6), tabla o tarjetas y nota al pie |
+| 9 | Cualquier otro caso | Título, filtros, totales, cifras al día (A6), tabla o tarjetas, páginas si hay más de una (A12) y nota al pie |
 
 ## Comportamiento responsivo
 
@@ -141,7 +142,7 @@ En este orden; la primera condición que se cumple decide.
 
 - Los botones de estado, el selector de venue y cada tarjeta miden al menos 44 px de alto (FR-018).
 - Los nombres largos y los montos pasan a otra línea sin cortarse; la página nunca se desplaza hacia los lados.
-- El orden del HTML es el visual: título, filtros, totales, cifras al día, eventos y nota.
+- El orden del HTML es el visual: título, filtros, cifras al día, totales, eventos, páginas y nota.
 
 ## Cambios en lo ya construido
 
@@ -155,6 +156,38 @@ En este orden; la primera condición que se cumple decide.
 | Tres afiliados simulados nuevos | `affiliates.js` | Aparecen en la cuenta `panel@seeker.test` |
 
 Al cerrar se repiten los escenarios de listas, navegación y barra inferior de Mi panel (spec 003) y de navegación de Mis links (spec 004).
+
+## Conexión con el backend (2026-12-22)
+
+Lo que cambia para usar el contrato real ([contracts/api.md](./contracts/api.md)). Decisiones D14 a D19 de [research.md](./research.md). Depende de la Phase 22 del backend.
+
+| Pieza | Cambio |
+|-------|--------|
+| `events/schemas/events.schema.js` | Forma del backend ([data-model.md](./data-model.md)) y los venues del alcance |
+| `events/api/events.api.js` | `GET /portal-afiliados/{id}/eventos` y `/alcance`, con `unwrap` y el esquema, también para los mocks |
+| `events/mocks/events.mock.js` | Misma forma, con `mockResponse` y `mockError`; ids numéricos; páginas; eventos sin estacionamientos |
+| `events/hooks/useAffiliateEvents.js` | Página en la consulta; 403 `19028` o `19029` vuelve a pedir la configuración; hora de llegada de las cifras |
+| `events/hooks/useEventVenues.js` (nuevo) | Venues del alcance para el filtro (D16) |
+| `events/pages/EventsPage.jsx` y `events/components/` | Nombres nuevos, páginas (D18), nota según la configuración (D17) |
+| `events/utils/event-format.js` | "0 estacionamientos" y la nota de los montos |
+| `auth/schemas/affiliate-access.schema.js` y su mock | Suma `with_service_charge` y `with_extras` (D17) |
+| `src/mocks/affiliates.js` | Afiliados "Con extras" y "Muchos eventos" (A13) |
+| `sales/mocks/sales.mock.js` | Los ids simulados de venues y eventos pasan a ser la posición en el catálogo, para que Eventos siga abriendo el evento correcto (D19) |
+
+### Qué se ve distinto
+
+| Qué | Antes (mocks) | Ahora | Motivo |
+|-----|---------------|-------|--------|
+| "Próximos" | Próximos y en curso | Solo los que no empezaron | FR-013, decisión del 2026-12-22 |
+| "Finalizados" | Últimos 12 meses | Todos, en páginas de 25 | FR-013, FR-024 |
+| Fecha de un evento largo | "24 – 26 oct 2026" | "24 oct 2026" | FR-005: hay una sola fecha por evento |
+| Evento sin estacionamientos suyos | No existía | "Auditorio Nacional · 0 estacionamientos" | FR-005 |
+| Nota y total con extras incluidos | No existía | Dice que están incluidos | FR-010 |
+| "Actualizado hace…" | La hora que mandaba el mock | Desde que llegaron las cifras | FR-022, como Mi panel |
+
+**Constitución** (revisada el 2026-12-22): I, sin dependencias nuevas y paginación con TanStack Query. II, esquema y `@typedef` al día. III, solo clases de Tailwind. IV, `events` no importa de otras features: usa `Pagination` de `src/components/` y pide los venues con su propia `api/`, como Ventas (D16). V, los datos no se copian a Zustand. VI, los mocks pasan por el mismo `unwrap` y esquema que la API. VII, conserva los estados de carga, error y vacío.
+
+**Queda para la spec 006**: Ventas todavía no está conectada, así que contra el backend real elegir un evento abre una pantalla con error hasta que se conecte. Además, Ventas abre un evento con los últimos 12 meses: uno terminado antes se vería sin reservas. Se define al conectar Ventas.
 
 ## Orden de construcción
 
@@ -179,10 +212,12 @@ No están en el diseño ni en el pedido con estas palabras, y son visibles. Apro
 | A5 | Estado "Finalizado", con el mismo estilo que "Próximo" pero en gris | FR-005; el diseño solo muestra "Próximo" y "En curso" |
 | A6 | Debajo de los filtros: "Actualizado hace 5 min" | FR-022 y regla del proyecto sobre cifras (`AGENTS.md`) |
 | A7 | En el celular, una tarjeta por evento: nombre y estado; fecha; venue y estacionamientos; y "Reservas", "Valor" y "Tu comisión" con su nombre | FR-018 y su aclaración; no hay diseño |
-| A8 | Con service charge, la nota dice "Los montos incluyen service charge y no incluyen extras ni seguros." y el total de valor no lleva "sin service charge" | FR-010 |
+| A8 | Con service charge, la nota dice "Los montos incluyen service charge y no incluyen extras ni seguros." y el total de valor no lleva "sin service charge". Desde el 2026-12-22, con extras: "Los montos incluyen extras y seguros y no incluyen service charge."; con los dos: "Los montos incluyen service charge, extras y seguros." | FR-010 |
 | A9 | Afiliados simulados "Con service charge", "Sin eventos próximos" y "Eventos apagados" en la cuenta de prueba | FR-023: casos reproducibles |
 | A10 | Sin resultados con "Todos mis venues" en "En curso" o "Finalizados": "No tenés eventos <en curso / finalizados>.", sin botón. Aprobado el 2026-12-18, durante la implementación | FR-014 y FR-016 (A2 solo cubría un venue elegido) |
 | A11 | Mientras llegan los datos de otro filtro, "Actualizando…" en lugar de "Actualizado hace <n> min", y lo anuncia el lector de pantalla, como Mi panel (spec 003). Aprobado el 2026-12-18, después de implementar | FR-022 y A6 |
+| A12 | Debajo de la lista, "Mostrando 1–25 de 400" con "Anterior" y "Siguiente", como Ventas. Aprobado el 2026-12-22 | FR-024 |
+| A13 | Afiliados simulados "Con extras" y "Muchos eventos" en la cuenta de prueba | FR-023: casos reproducibles |
 
 ## Diferencias con el diseño
 
@@ -191,15 +226,18 @@ No están en el diseño ni en el pedido con estas palabras, y son visibles. Apro
 | Botones de estado de unos 34 px de alto | 44 px | Alto mínimo de los botones de la app; FR-018 |
 | "Reservas (vía tu link)" siempre | "Reservas" si no se muestran las reservas por links | FR-006 |
 | Columnas y total de valor y comisión siempre | Según la configuración | FR-008 |
+| "Próximos" muestra uno "En curso" | Solo los que no empezaron | Decisión del 2026-12-22 (FR-013) |
+| Fecha como rango | El día en que empieza | FR-005 |
+| Sin páginas | Páginas de 25 | FR-024 |
 | "Auditorio Nacional · 3" | "Auditorio Nacional · 3 estacionamientos" | Aclaración de la spec (FR-005) |
-| "Clic en un evento → Ventas filtradas por ese evento." | El mismo texto | Se mantiene, aunque Ventas todavía muestre el aviso provisional |
+| "Clic en un evento → Ventas filtradas por ese evento." | El mismo texto | Se mantiene; no aparece sin "Detalle por reserva" (spec 006) |
 
 ## Antes de publicar
 
 No frenan la construcción, pero sí la salida a producción:
 
-- El contrato real y los pedidos de [contracts/api.md](./contracts/api.md), incluido `sections.events`.
-- Ventas (4.4) filtrando por el evento de la dirección.
+- Desplegar en el backend los ajustes de su Phase 22.
+- Conectar Ventas (spec 006) con el backend.
 - La compresión de archivos en el servidor, pendiente desde la spec 002.
 
 ## Complejidad

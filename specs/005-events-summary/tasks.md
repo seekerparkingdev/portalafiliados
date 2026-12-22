@@ -163,9 +163,37 @@ Fase 1 ─► Fase 2 ─► Historia 1 ─┬─► Historia 2 ─┐
 ## Fuera de estas tareas
 
 - Filtrar Ventas por el evento de la dirección: spec de Ventas (4.4).
-- Conexión con la API real y los pedidos de `contracts/api.md`: cuando cierre el backend.
+- Conexión con la API real: Fase 10.
 - SC-003 con 50 eventos reales: se mide con el backend real; con los mocks se verifica con "Listas largas".
 
 ## Fase 9: Convergencia
 
 - [X] T034 Pedir aprobación y registrar como agregado A11 en `plan.md` el texto "Actualizando…" que reemplaza a "Actualizado hace <n> min" mientras llegan los datos de otro filtro en `src/features/events/pages/EventsPage.jsx` (el mismo de Mi panel, spec 003), o quitarlo y dejar solo la opacidad y `aria-busy` si no se aprueba, según FR-022 y A6 (unrequested)
+
+## Fase 10: Conexión con el backend (2026-12-22)
+
+**Objetivo**: usar el contrato real ([contracts/api.md](./contracts/api.md)) con sus nombres, con los mocks en la misma forma, y las decisiones del 2026-12-22. Plan › "Conexión con el backend"; decisiones D14 a D19. Depende de la Phase 22 del backend.
+
+**Prueba independiente**: escenarios E1 a E31 con mocks, E32 contra el backend local y E33 contra una API simulada.
+
+- [X] T035 [P] Sumar `with_service_charge` y `with_extras` a `src/features/auth/schemas/affiliate-access.schema.js` y a `src/features/auth/mocks/affiliate-access.mock.js`; en `src/mocks/affiliates.js`, `includesExtras`, los afiliados "Con extras" y "Muchos eventos" al final de la lista, para no correr los ids de los demás (D17, A13, FR-010, FR-023)
+- [X] T036 [P] Reescribir `src/features/events/schemas/events.schema.js` con la forma de [data-model.md](./data-model.md), con sus `@typedef` y el esquema de los venues del alcance (D14, D15, FR-005, FR-006, FR-008, FR-024)
+- [X] T037 Reescribir `src/features/events/mocks/events.mock.js` con `mockResponse` y `mockError`: ids numéricos por posición, tres estados sin superponerse, sin límite de 12 meses, totales por estado y venue con `counts` fijo, páginas de 25, eventos sin estacionamientos, venues del alcance, 403 `19028` y `19029` y 404 (depende de T035 y T036; FR-003, FR-009, FR-013, FR-023, FR-024)
+- [X] T038 Reescribir `src/features/events/api/events.api.js`: `eventos` y `alcance` con `unwrap` y el esquema, también para los mocks (depende de T036 y T037; D14, D16, FR-021, FR-023)
+- [X] T039 En `src/features/events/hooks/`: `useAffiliateEvents.js` con la página, el acceso perdido y la hora de llegada de las cifras; crear `useEventVenues.js` (depende de T038; D16, D18, FR-001, FR-013, FR-016, FR-022, FR-024)
+- [X] T040 [P] En `src/features/events/utils/event-format.js`: "0 estacionamientos", `link_sales` y la nota de los montos según `with_service_charge` y `with_extras` (depende de T036; FR-005, FR-006, FR-010, A8)
+- [X] T041 [US1] [US2] [US3] En `src/features/events/components/`: nombres nuevos en `EventsTable.jsx`, `EventCards.jsx`, `EventTotals.jsx`, `EventFilters.jsx`, `EventStatusLabel.jsx`, `EventLink.jsx` y `NoEvents.jsx`; la tabla y las tarjetas reciben el foco al cambiar de página (depende de T036 y T040; FR-005, FR-011, FR-012, FR-013, FR-015, FR-018, FR-019, FR-024)
+- [X] T042 [US3] En `src/features/events/pages/EventsPage.jsx`: venues del alcance, 404, páginas con `Pagination`, vuelta a la primera página, nota y hora de llegada (depende de T039 a T041; FR-010, FR-013, FR-014, FR-016, FR-022, FR-024, A12)
+- [X] T043 [US4] En `src/features/sales/mocks/sales.mock.js`, ids de venues y eventos por posición en el catálogo, para que `/ventas?evento=<id>` elija el evento (D19, FR-015)
+- [X] T044 Buscar restos del contrato propuesto en `src/features/events/` y `src/mocks/`; `npm run lint`, `npm run build` y revisar que el build no contenga mocks (depende de T042 y T043; Constitución VI)
+- [X] T045 Con mocks, recorrer E1 a E31 de `quickstart.md`, también a 320, 375, 768, 1024 y 1440 px, y confirmar que Mi panel, Mis links y Ventas siguen igual (depende de T044; FR-018, FR-019, SC-005)
+- [ ] T046 E32 (solo consultas) y E33; corregir el contrato si algo difiere y actualizar el estado de `spec.md` y `MEMORY.md` (depende de T045 y de la Phase 22 del backend; FR-020, FR-021, FR-023, SC-004)
+  - 2026-12-22: E33 hecho. Las respuestas reales del afiliado 21 (402 eventos, tres estados) cumplen el esquema y se ven bien servidas por una API simulada. Falta abrir la pantalla con sesión iniciada contra el backend local (E32).
+
+**Orden**: T035 y T036 → T037 → T038 → T039 y T040 → T041 → T042 → T043 → T044 → T045 → T046.
+
+## Fase 11: Convergencia
+
+- [X] T047 En `src/features/events/pages/EventsPage.jsx`, decidir "Todavía no participás en eventos." solo con los datos de los filtros elegidos: al volver a "Todos mis venues" desde un venue sin eventos, siguen los filtros y, si falla, el error con "Reintentar", según FR-016 (contradicts)
+- [X] T048 En `src/features/events/pages/EventsPage.jsx`, no decir que no hay eventos del filtro nuevo hasta que llegue su respuesta, según FR-016 (partial)
+- [X] T049 En `src/features/events/pages/EventsPage.jsx`, llevar el foco al título de la lista también al volver a una página ya cargada, y que no salte al cambiar un filtro después, según FR-019 y D18 (partial)
