@@ -167,6 +167,8 @@ Lo que cambia en `src/features/shared-view` para usar el contrato real. El compo
 | `components/ResultsBreakdown.jsx` + `utils/venue-event-rows.js` | Filas desde `by_venue_event`: sin las de 0 reservas, ordenadas por `sales`, con nombre y detalle de D10 |
 | `src/utils/results-format.js` | `formatPeriod` (solo la usa esta feature) lee `fixed` y `date_from` / `date_to`; función nueva de moneda a país (`MXN` → `mx`, `ARS` → `ar`); `formatUpdatedAt` acepta la fecha como texto o como milisegundos. Las demás funciones, que usan Ventas, Pagos y Panel, no cambian |
 
+**Ajuste (2026-12-22)**: `updated_at` admite `null` en `schemas/shared-view.schema.js` (D11). No cambia lo que se ve.
+
 ## Orden de construcción
 
 1. **Base**: cliente HTTP, componentes compartidos, colores, esquemas, API, mocks, encabezado y ruta.

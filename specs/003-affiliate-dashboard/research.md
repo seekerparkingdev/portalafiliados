@@ -75,7 +75,7 @@
 
 ## D11. "Actualizado hace…" (2026-12-22)
 
-- **Decisión**: se cuenta desde que llegaron las cifras (`dataUpdatedAt` de TanStack Query), no desde `updated_at`. Mismo motivo que la D11 de la spec 002: la hora llega sin zona horaria. El backend calcula las cifras en cada pedido, así que las dos coinciden salvo la demora de la red.
+- **Decisión**: se cuenta desde que llegaron las cifras (`dataUpdatedAt` de TanStack Query), no desde `updated_at`. Mismo motivo que la D11 de la spec 002: la hora llega sin zona horaria. El backend calcula las cifras en cada pedido, así que las dos coinciden salvo la demora de la red. Desde el 2026-12-22 `updated_at` es hasta cuándo están al día los clicks: sin acortador, la hora del pedido, así que nada cambia. Cuando haya acortador, revisar si la pantalla debe mostrar esa hora.
 - **Efecto**: `updated_at` no se usa y el esquema no lo incluye.
 - **Al cambiar un filtro**: mientras se ven las cifras anteriores dice "Actualizando…", así que no hace falta la hora de los datos anteriores.
 

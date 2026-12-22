@@ -11,7 +11,7 @@ Lo que recibe y guarda la página, con los nombres del backend (decisión del 20
 | `affiliate.name` | texto | No vacío |
 | `currency` | `MXN` \| `ARS` | Define el país ("México" o "Argentina"), el idioma (`es-MX` o `es-AR`) y la moneda de las cifras |
 | `period` | `Period` | |
-| `updated_at` | `AAAA-MM-DD HH:MM:SS` | Se valida el formato pero no se usa: no trae zona horaria (D11) |
+| `updated_at` | `AAAA-MM-DD HH:MM:SS` o `null` | Hasta cuándo están al día los clicks. Se valida el formato pero no se usa: no trae zona horaria (D11) |
 | `kpis.clicks`, `kpis.registrations`, `kpis.sales` | entero ≥ 0 | Siempre. En pantalla: Clicks, Personas registradas y Reservas |
 | `kpis.generated_value` | número ≥ 0 | Ausente si el link no lo muestra |
 | `kpis.average_ticket` | número ≥ 0 | Ausente como el anterior. El esquema lo descarta: no se muestra |

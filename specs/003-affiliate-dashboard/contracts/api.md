@@ -28,16 +28,16 @@ Todas las respuestas vienen en `{ status, data, codigo }`, bajo `/api/admin/v1/p
 | `main_link` | `{ url, discount, code }` o `null` | `null` si no comparte links o no tiene. `discount` es `{ type, value }` (`type`: `percentage` o `fixed`) o `null` (sin descuento o en pausa). Hasta que haya acortador, `url` es la dirección completa con sus parámetros (`?afi=…&afi_link=…`), que son los que atribuyen la venta |
 | `indicators.clicks`, `registrations`, `sales` | entero | |
 | `indicators.value`, `commission` | número | No vienen si la configuración los oculta |
-| `indicators.clicks_change`, `sales_change` **(+)** | número o `null` | 0.12 = +12 %. `null` si el período anterior no tuvo datos |
-| `indicators.registration_rate` **(+)** | número o `null` | Registros sobre clicks. `null` con cero clicks |
+| `indicators.clicks_change`, `sales_change` **(+)** | número o `null` | En %: 12.5 = +12,5 %. `null` si el período anterior no tuvo datos |
+| `indicators.registration_rate` **(+)** | número o `null` | Registros sobre clicks, en %: 30 = 30 %. `null` con cero clicks |
 | `indicators.average_ticket` **(+)** | número o `null` | Solo viene si viene `value`. `null` sin ventas |
 | `chart` | `{ group_by, points[] }` | `points`: `{ start, sales, registrations }`, con ceros |
 | `payments` | objeto o `null` | `to_collect`, `pending`, `cancelled`, `collected_year` (`null` hasta Finanzas), `collect_month` **(+)** y `sales_month` **(+)** (`AAAA-MM`, o `null` si no cobra por mes). `sales_month` es el mes en que se confirmaron, no el de la venta |
 | `venues[]` | `{ id, name, link_url }` | Suma `clicks`, `sales` y `value` (si se ve) **(+)** |
 | `events[]` | `{ id, name, date, venue_id, link_url }` | Suma `status` (`upcoming`, `ongoing`, `past`), `sales` y `value` (si se ve) **(+)** |
 | `link_sales_this_month` **(+)** | entero o `null` | Ventas por links del mes en curso. `null` si no comparte links |
-| `has_sales` **(+)** | sí/no | Si tuvo alguna venta sin anular, en cualquier fecha |
-| `updated_at` **(+)** | `AAAA-MM-DD HH:mm:ss` | Hora de los datos, como en la vista compartida |
+| `has_sales` **(+)** | sí/no | Si tuvo alguna venta sin anular, en cualquier fecha y sin contar las de eventos cancelados |
+| `updated_at` **(+)** | `AAAA-MM-DD HH:mm:ss` o `null` | Hasta cuándo están al día los clicks. `null` si hay acortador y todavía no se pidieron. El panel no lo usa (D11) |
 
 Reglas:
 

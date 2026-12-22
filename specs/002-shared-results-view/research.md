@@ -72,6 +72,7 @@
 
 - **Decisión**: la página no interpreta `updated_at` ni `expires_at`. "Actualizado hace…" se cuenta desde que llegaron las cifras (D4), y el vencimiento del permiso lo controla el backend (D3).
 - **Motivo**: el backend las envía como `AAAA-MM-DD HH:MM:SS`, en su zona horaria, que hoy es la de Argentina también en la publicación de México (pregunta 6 de la sección 4 de la spec). Leerlas en la zona del navegador correría la hora. Como el backend calcula las cifras en cada pedido, la hora de llegada es la del cálculo, con la diferencia de la demora de la red.
+- **Ajuste (2026-12-22)**: `updated_at` pasó a ser hasta cuándo están al día los clicks y puede ser `null`. Sin acortador es la hora del pedido, así que nada cambia; cuando lo haya, revisar si la página debe mostrar esa hora.
 - **Alternativas**: pedir al backend fechas ISO con zona: rompería "mismo dato, misma forma" con el resto de su API. Fijar `-03:00` en el front: se rompe si el backend corrige su zona horaria.
 
 ## D12. Nombres del backend

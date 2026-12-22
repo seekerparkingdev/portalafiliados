@@ -51,7 +51,7 @@ export const sharedResultsSchema = z.object({
   affiliate: affiliateSchema,
   currency: z.enum(["MXN", "ARS"]),
   period: periodSchema,
-  updated_at: backendDateTimeSchema,
+  updated_at: backendDateTimeSchema.nullable(),
   kpis: z.object({
     clicks: countSchema,
     registrations: countSchema,
@@ -118,7 +118,7 @@ export const sharedResultsSchema = z.object({
  * @property {Affiliate} affiliate
  * @property {'MXN' | 'ARS'} currency
  * @property {Period} period
- * @property {string} updated_at AAAA-MM-DD HH:MM:SS, sin zona horaria. No se usa (D11).
+ * @property {string | null} updated_at AAAA-MM-DD HH:MM:SS, sin zona horaria. No se usa (D11).
  * @property {Kpis} kpis
  * @property {VenueEventRow[]} by_venue_event
  */

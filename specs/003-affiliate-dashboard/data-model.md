@@ -70,8 +70,8 @@ Nombres y formas del backend (D10). "`null`": no hay dato y no se muestra.
 |-------|------|-------|
 | `indicators.clicks`, `registrations`, `sales` | entero ≥ 0 | |
 | `indicators.value`, `commission` | número ≥ 0 | Ausentes si la configuración los oculta |
-| `indicators.clicks_change`, `sales_change` | número o `null` | 0.12 = +12 % |
-| `indicators.registration_rate` | número ≥ 0 o `null` | `null` con cero clicks |
+| `indicators.clicks_change`, `sales_change` | número o `null` | En %: 12.5 = +12,5 % |
+| `indicators.registration_rate` | número ≥ 0 o `null` | En %: 30 = 30 %. `null` con cero clicks |
 | `indicators.average_ticket` | número ≥ 0 o `null` | Ausente sin `value`; `null` sin ventas |
 | `chart.group_by` | `week` \| `month` | |
 | `chart.points` | lista de `{ start, sales, registrations }` | `start` es `AAAA-MM-DD`; un punto por período, con ceros |
@@ -82,7 +82,7 @@ Nombres y formas del backend (D10). "`null`": no hay dato y no se muestra.
 
 **EventRow**: `id`, `name`, `date` (`AAAA-MM-DD HH:mm:ss`; se muestra el día), `status` (`upcoming`, `ongoing`, `past`), `sales`, `value?`, `link_url` (dirección o `null`). Con `past` no hay botón de copiar.
 
-`updated_at` y el `venue_id` de cada evento también llegan, pero el panel no los usa y el esquema los descarta (D11).
+`updated_at` (puede ser `null`) y el `venue_id` de cada evento también llegan, pero el panel no los usa y el esquema los descarta (D11).
 
 ## Nunca vienen
 

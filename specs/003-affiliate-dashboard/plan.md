@@ -204,6 +204,8 @@ Lo que cambia para usar el contrato real ([contracts/api.md](./contracts/api.md)
 
 No se tocan los catálogos compartidos de `src/mocks/`, para no cambiar las demás secciones, que siguen con mocks.
 
+**Porcentajes (2026-12-22, commit `77072789` del backend)**: `clicks_change`, `sales_change` y `registration_rate` llegan en %. `formatPercent` y `formatChange` de `src/utils/results-format.js` pasan a recibir el valor en %, como ya llega el descuento, y los mocks lo entregan igual. Lo que se ve no cambia.
+
 ### Qué se ve distinto
 
 | Qué | Antes (mocks) | Ahora | Motivo |

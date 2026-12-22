@@ -142,6 +142,10 @@
 
 ---
 
+## Fase 9: Hora de actualización vacía (2026-12-22)
+
+- [X] T047 Aceptar `updated_at` en `null` en `src/features/shared-view/schemas/shared-view.schema.js` y comprobar, con la API simulada, que los resultados se muestran con `null` y con fecha (D11; aclaración del 2026-12-22)
+
 ## Dependencias
 
 ```text

@@ -36,6 +36,10 @@ Se comparó la página con el backend real (`backoffice-backend`, rama `feature-
 - P: ¿Cuándo se calculan las cifras? → R: Al momento de cada pedido; "actualizado hace…" sale de la hora que envía el backend.
 - P: ¿De dónde sale el país del antetítulo? → R: De la moneda: cada país tiene su propia publicación del backend (MXN es México y ARS, Argentina).
 
+### Sesión 2026-12-22
+
+- P: El backend puede enviar vacía la hora de actualización, si todavía no pidió los clicks al acortador. ¿Qué hace la página? → R: muestra los resultados igual; "actualizado hace…" se cuenta desde que llegaron las cifras, como hasta ahora.
+
 ## 1. Resumen y objetivo
 
 Un afiliado suele tener que mostrar sus resultados a personas que no usan el portal: dirección, marketing o un socio. La vista compartida les da una página de solo lectura, sin cuenta ni contraseña, con los resultados consolidados del período.

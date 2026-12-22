@@ -45,6 +45,7 @@ Archivo de Figma "Seeker Side Proyects + Ajustes", página "Seeker Parking V.2 -
 - P: ¿Qué datos secundarios se suman al backend? → R: todos: variación de clicks y ventas, parte de los clicks que se registró, ticket promedio y ventas del mes por links (FR-003, FR-015).
 - P: ¿Qué suma "A cobrar en <mes>", si todavía no hay registro de pagos? → R: las comisiones confirmadas el mes anterior, sin importar la fecha de la venta. Lo confirmado en el mes en curso aparece el mes siguiente, y lo anterior no se ve en la tarjeta (FR-017).
 - P: ¿Qué ven en "A cobrar" los afiliados que cobran por quincena o al cierre de cada evento? → R: "A cobrar", sin mes, con el total confirmado, hasta que existan las liquidaciones (FR-017).
+- P: El backend pasó a enviar las variaciones y la parte de los clicks que se registró ya en porcentaje (12.5 es 12,5 %), ¿cambia lo que se ve? → R: no; el panel las muestra igual que antes y se adapta al formato nuevo (FR-015).
 
 ## Escenarios de usuario y pruebas *(obligatorio)*
 
@@ -210,7 +211,7 @@ La persona de un afiliado pausado entiende por qué sus links no suman y qué pu
 
 **Link principal**
 
-- **FR-005**: Si el afiliado comparte links, DEBE mostrar "Tu link principal · todos tus venues", el link, "Copiar" y "Compartir", y "Tus clientes reciben <descuento> · Código <código>". Sin descuento, solo el código.
+- **FR-005**: Si el afiliado comparte links y tiene un link principal (el vigente más viejo a su página, que indica el sistema de Seeker), DEBE mostrar "Tu link principal · todos tus venues", el link, "Copiar" y "Compartir", y "Tus clientes reciben <descuento> · Código <código>". Sin descuento, solo el código.
 - **FR-006**: Copiar DEBE mostrar «¡Copiado!» durante 2 segundos en el botón usado y anunciarlo a lectores de pantalla.
 - **FR-007**: Compartir DEBE abrir el menú del dispositivo con el link y, si no existe, copiarlo.
 

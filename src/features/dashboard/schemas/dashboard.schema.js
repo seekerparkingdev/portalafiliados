@@ -125,9 +125,9 @@ export const dashboardSchema = z.object({
  * @property {number} sales
  * @property {number} [value]
  * @property {number} [commission]
- * @property {number | null} clicks_change 0.12 es +12 %.
+ * @property {number | null} clicks_change En %: 12.5 es +12,5 %.
  * @property {number | null} sales_change
- * @property {number | null} registration_rate Parte de los clicks.
+ * @property {number | null} registration_rate Parte de los clicks, en %.
  * @property {number | null} [average_ticket]
  */
 

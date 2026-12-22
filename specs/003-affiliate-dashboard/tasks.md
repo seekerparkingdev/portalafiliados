@@ -245,3 +245,10 @@ Fase 1 ─► Fase 2 ─► Historia 1 ─► Historia 2 ─► Historia 6 ─�
 **Punto de control**: el panel funciona igual con mocks y con el backend local.
 
 **Orden**: T054 y T055 → T056 → T057 → T058. T059 a T062 pueden ir en paralelo después de T054. T063 a T066, una después de otra.
+
+## Fase 15: Porcentajes del backend (2026-12-22)
+
+**Objetivo**: leer las variaciones y la tasa de registro en %, como las envía el backend desde `77072789`. Lo que se ve no cambia.
+
+- [X] T067 En `src/utils/results-format.js`, `formatPercent` y `formatChange` reciben el valor en %; en `src/features/dashboard/`, ajustar `mocks/dashboard.mock.js` y el JSDoc de `schemas/dashboard.schema.js` (FR-015)
+- [X] T068 `npm run lint`, `npm run build` y, con mocks y con la API simulada, comprobar los porcentajes de Mi panel y los descuentos de Mi panel y Mis links (depende de T067; FR-005, FR-015)

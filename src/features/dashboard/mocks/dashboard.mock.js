@@ -96,8 +96,9 @@ function getPreviousRange({ period, dateFrom, dateTo }) {
   return { dateFrom: addDays(dateFrom, -days), dateTo: addDays(dateFrom, -1) }
 }
 
-/** Sin nada antes no hay con qué comparar. */
-const getChange = (current, previous) => (previous > 0 ? (current - previous) / previous : null)
+/** En %, como el backend. Sin nada antes no hay con qué comparar. */
+const getChange = (current, previous) =>
+  previous > 0 ? ((current - previous) / previous) * 100 : null
 
 /**
  * Vigentes antes que terminados; después, más ventas y fecha más cercana a hoy.
@@ -225,7 +226,7 @@ export async function getDashboard({ affiliateId, params }) {
         commission: showsCommission ? current.commission : undefined,
         clicks_change: getChange(current.clicks, previous.clicks),
         sales_change: getChange(current.sales, previous.sales),
-        registration_rate: current.clicks > 0 ? current.registrations / current.clicks : null,
+        registration_rate: current.clicks > 0 ? (current.registrations / current.clicks) * 100 : null,
         ...(showsValue && {
           average_ticket: current.sales > 0 ? current.value / current.sales : null,
         }),
