@@ -1,5 +1,5 @@
 import { formatMoney } from '@/utils/results-format'
-import { formatSaleDate } from '../utils/sale-format'
+import { formatReservationCode, formatSaleDate } from '../utils/sale-format'
 import { CommissionStatusLabel } from './CommissionStatusLabel'
 import { OriginLabel } from './OriginLabel'
 
@@ -16,7 +16,7 @@ import { OriginLabel } from './OriginLabel'
  * }} props `titleRef` recibe el foco al cambiar de página (D13).
  */
 export function SalesTable({ sales, totals, country, currency, today, titleRef }) {
-  const showsOrigin = totals.linkReservations !== undefined
+  const showsOrigin = totals.link_sales !== undefined
   const showsAmount = totals.value !== undefined
   const showsCommission = totals.commission !== undefined
   // De 768 a 1023 px el texto pasa de línea y el relleno es menor, para que entren todas las columnas
@@ -48,22 +48,22 @@ export function SalesTable({ sales, totals, country, currency, today, titleRef }
       <tbody>
         {sales.map((sale) => (
           <tr key={sale.id} className="border-t border-line">
-            <td className={`${cellClass} lg:whitespace-nowrap`}>{formatSaleDate(sale.createdAt, country, today)}</td>
-            <td className={`${cellClass} font-bold whitespace-nowrap`}>#{sale.code}</td>
+            <td className={`${cellClass} lg:whitespace-nowrap`}>{formatSaleDate(sale.date, today)}</td>
+            <td className={`${cellClass} font-bold whitespace-nowrap`}>{formatReservationCode(sale.reservation)}</td>
             {/* Ancho mínimo para que los nombres pasen de línea entre palabras, no dentro de ellas. */}
             <td className={`${cellClass} min-w-28 wrap-break-word`}>
-              <span className="block leading-tight font-semibold">{sale.event?.name ?? sale.venue.name}</span>
-              {sale.event && <span className="block text-xs leading-tight text-ink-muted">{sale.venue.name}</span>}
+              <span className="block leading-tight font-semibold">{sale.event?.name ?? sale.venue?.name}</span>
+              {sale.event && <span className="block text-xs leading-tight text-ink-muted">{sale.venue?.name}</span>}
             </td>
             <td className={`${cellClass} whitespace-nowrap`}>{sale.customer}</td>
             {showsOrigin && (
               <td className={cellClass}>
-                <OriginLabel origin={sale.origin} />
+                <OriginLabel isAttributed={sale.attributed} />
               </td>
             )}
             {showsAmount && (
               <td className={`${cellClass} font-bold whitespace-nowrap`}>
-                {formatMoney(sale.amount, { country, currency })}
+                {formatMoney(sale.value, { country, currency })}
               </td>
             )}
             {showsCommission && (
@@ -72,7 +72,7 @@ export function SalesTable({ sales, totals, country, currency, today, titleRef }
                   {formatMoney(sale.commission, { country, currency, cents: 'always' })}
                 </td>
                 <td className={cellClass}>
-                  <CommissionStatusLabel status={sale.commissionStatus} />
+                  <CommissionStatusLabel status={sale.commission_status} />
                 </td>
               </>
             )}

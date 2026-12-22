@@ -128,9 +128,9 @@ En este orden; la primera condición que se cumple decide.
 | # | Condición | Vista |
 |---|-----------|-------|
 | 1 | Reglas de `AffiliateAccessGate` (spec 003): sin configuración, persona sin acceso o sin «Detalle por reserva» | Lo que define la spec 003; sin «Detalle por reserva», `/panel` |
-| 2 | La consulta responde `SECTION_DISABLED` | Se vuelve a consultar la configuración, y la regla 1 lleva a `/panel` |
-| 3 | Falla la consulta sin datos anteriores | Título y error con "Reintentar" (A3) |
-| 4 | Carga inicial | Título, "Descargar CSV" deshabilitado e indicador de carga |
+| 2 | La consulta responde 403 con `codigo` 19028 o 19029 | Se vuelve a consultar la configuración, y la regla 1 lleva a `/panel` |
+| 3 | Falla la consulta sin datos anteriores, o la de eventos con un evento en la dirección | Título y error con "Reintentar" (A3) |
+| 4 | Carga inicial, o mientras se resuelve el evento de la dirección | Título, "Descargar CSV" deshabilitado e indicador de carga |
 | 5 | Falla la consulta con datos a la vista | Título, filtros y totales anteriores; el error con "Reintentar" en lugar de la lista |
 | 6 | Sin filas con venue, evento, origen y estado en "todos" | Título, filtros, totales en cero y "sin reservas en el período" (A1) |
 | 7 | Sin filas con algún otro filtro | Título, filtros, totales en cero y "sin resultados" con "Ver todas" (A2) |
@@ -208,6 +208,25 @@ No frenan la construcción, pero sí la salida a producción:
 
 - El contrato real y los pedidos de [contracts/api.md](./contracts/api.md), incluidos `sections.sales` y el CSV.
 - La compresión de archivos en el servidor, pendiente desde la spec 002.
+
+## Conexión con el backend (2026-12-22)
+
+Decisiones D14 a D18 de [research.md](./research.md). Depende de la Phase 24 del backend (`specs/001-portal-afiliado`). Sin dependencias, rutas ni carpetas nuevas.
+
+| Archivo | Cambio |
+|---------|--------|
+| `sales/schemas/sales.schema.js` | Forma y nombres del backend (`data`, `summary`, `pagination`), eventos del filtro, venues y exportación (D14) |
+| `sales/api/sales.api.js` | `ventas`, `ventas/eventos`, `alcance` (venues), `ventas/exportar` y `exportaciones/{id}` con `unwrap` (D14, D16, D17) |
+| `sales/mocks/sales.mock.js` | Misma respuesta que el backend, con compras de varios lugares, reservas sin número y CSV preparado aparte (D14, D17) |
+| `sales/hooks/` | Acceso perdido por `codigo`, hora de llegada, venues y eventos, "Todas las fechas" y espera del CSV (D15 a D18) |
+| `sales/components/`, `sales/utils/`, `sales/pages/SalesPage.jsx` | Nombres nuevos, número de reserva de respaldo, venue no encontrado y las correcciones de foco y avisos que ya tiene Eventos (D18) |
+
+| # | Agregado | Por qué |
+|---|----------|---------|
+| A12 | Opción "Todas las fechas" en "Período", solo con un evento elegido. Aprobada el 2026-12-22 | FR-013, FR-015 |
+| A13 | Afiliado simulado "CSV grande" en la cuenta de prueba, al final de la lista | FR-025: casos reproducibles |
+
+**Constitución**: sin cambios respecto de la verificación de arriba. El contrato cambia con aprobación del usuario (decisiones del 2026-12-22).
 
 ## Complejidad
 

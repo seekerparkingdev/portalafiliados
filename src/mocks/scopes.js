@@ -59,3 +59,23 @@ export const getMainLinkUrl = (affiliateKey) => `https://skr.link/${affiliateKey
  * @param {string} id
  */
 export const getScopeLinkUrl = (affiliateKey, id) => `https://skr.link/${affiliateKey}-${id}`
+
+/** Cada cuántos de los eventos terminados ninguno de sus estacionamientos participa. */
+const NO_PARKINGS_EVERY = 4
+const DAYS_BETWEEN_PAST_EVENTS = 20
+
+/**
+ * Eventos terminados además de los del catálogo ("Muchos eventos"), uno cada 20 días hacia atrás.
+ * @param {string[]} venueIds
+ * @param {number} [count]
+ */
+export const getPastEvents = (venueIds, count = 0) =>
+  Array.from({ length: count }, (_, index) => ({
+    id: `pasado-${index + 1}`,
+    name: `Función ${index + 1}`,
+    venueId: venueIds[index % venueIds.length],
+    weight: 0.4,
+    startsIn: -DAYS_BETWEEN_PAST_EVENTS * (index + 1),
+    days: 1,
+    hasNoParkings: index % NO_PARKINGS_EVERY === 0,
+  }))

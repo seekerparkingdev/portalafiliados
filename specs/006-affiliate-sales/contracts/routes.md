@@ -10,7 +10,7 @@ Va dentro de `ProtectedRoute`, `DashboardLayout` y `AffiliateAccessGate`, como l
 
 ## Desde Resumen de eventos
 
-`/ventas?evento=<id>` abre Ventas con ese evento, su venue y los últimos 12 meses (FR-015). Después de leerlo, la dirección vuelve a `/ventas` sin sumar un paso al historial. Un `evento` que no está en el alcance se ignora.
+`/ventas?evento=<id>` abre Ventas con ese evento, su venue y "Todas las fechas" (FR-015). Después de leerlo, la dirección vuelve a `/ventas` sin sumar un paso al historial. Un `evento` que no está en el alcance se ignora.
 
 Sin «Detalle por reserva», Eventos no enlaza a Ventas (FR-002).
 

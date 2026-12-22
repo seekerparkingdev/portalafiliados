@@ -1,5 +1,5 @@
-import { useEffect, useRef } from 'react'
-import { useOutletContext } from 'react-router'
+import { useEffect, useRef, useState } from 'react'
+import { useOutletContext, useSearchParams } from 'react-router'
 import { Button } from '@/components/Button'
 import { Pagination } from '@/components/Pagination'
 import { Spinner } from '@/components/Spinner'
@@ -59,39 +59,65 @@ function SalesDetail() {
   const showsCommission = commissionMode !== 'none'
   const today = getToday(country)
 
-  const scope = useSalesScope(affiliateId)
+  // Evento con el que se abrió desde Resumen de eventos; la dirección se limpia después (D12).
+  const [searchParams] = useSearchParams()
+  const [linkedEventId] = useState(() => {
+    const id = Number(searchParams.get('evento'))
+    return Number.isInteger(id) && id > 0 ? id : undefined
+  })
+  const salesScope = useSalesScope(affiliateId, linkedEventId)
+  const { scope } = salesScope
   const salesFilters = useSalesFilters({
     country,
     canChooseOrigin,
     showsCommission,
-    scope: scope.data,
-    isScopeSettled: !scope.isPending,
+    scope,
+    isScopeSettled: salesScope.isSettled,
+    linkedEventId,
   })
-  const { filters, query } = salesFilters
-  const sales = useAffiliateSales(affiliateId, query, { enabled: salesFilters.isReady })
+  const { filters, query, isReady } = salesFilters
+  const sales = useAffiliateSales(affiliateId, query, { enabled: isReady })
   const download = useDownloadSales(affiliateId)
   const now = useNow()
-  const { data } = sales
+  // Hasta resolver el evento de la dirección no se muestran cifras: podría haber otras ya cargadas.
+  const data = isReady ? sales.data : undefined
 
   const listRef = useRef(/** @type {HTMLDivElement | null} */ (null))
   const tableTitleRef = useRef(/** @type {HTMLTableCaptionElement | null} */ (null))
   const cardsTitleRef = useRef(/** @type {HTMLHeadingElement | null} */ (null))
   const focusAfterPageChange = useRef(false)
 
-  const isUpdating = sales.isFetching && sales.isShowingPrevious
+  // Hay menos páginas que antes y la elegida ya no existe: vuelve a la primera.
+  if (data && !sales.isShowingPrevious && salesFilters.page > data.pagination.last_page) salesFilters.goToPage(1)
+
+  // El venue o el evento elegido salió del alcance: se vuelven a pedir las opciones de los filtros (D18).
+  const isFilterNotFound = sales.error?.status === 404
+  const { refetchVenues, refetchEvents } = salesScope
+  useEffect(() => {
+    if (!isFilterNotFound) return
+    refetchVenues()
+    refetchEvents()
+  }, [isFilterNotFound, refetchVenues, refetchEvents])
+
+  // En ese caso se espera a las opciones nuevas antes de mostrar el error.
+  const isError = isReady
+    ? sales.isError && !(isFilterNotFound && salesScope.isFetching)
+    : salesScope.isEventsError
+  const isUpdating = sales.isShowingPrevious && !isError
   // Falla con datos a la vista: se conservan filtros y totales, y el error reemplaza la lista.
-  const hasErrorWithData = sales.isError && Boolean(data)
-  const hasData = Boolean(data) && !sales.isSectionDisabled
+  const hasErrorWithData = sales.isShowingPrevious && isError
+  const hasData = Boolean(data) && !sales.isAccessLost
   const hasOnlyPeriod = !filters.venueId && !filters.eventId && filters.origin === 'all' && filters.status === 'all'
 
-  // Al cambiar de página, cuando llega la nueva, el foco va al título de la lista (D13).
-  const isPageShown = data?.page === salesFilters.page && !sales.isShowingPrevious
+  // Al cambiar de página, cuando llega la nueva, el foco va al título de la lista (D13). Una página ya
+  // cargada se muestra enseguida: por eso también depende de `salesFilters.page`.
+  const isPageShown = data?.pagination.current_page === salesFilters.page && !sales.isShowingPrevious
   useEffect(() => {
     if (!focusAfterPageChange.current || !isPageShown) return
     focusAfterPageChange.current = false
     const title = window.matchMedia(DESKTOP_QUERY).matches ? tableTitleRef.current : cardsTitleRef.current
     title?.focus({ preventScroll: true })
-  }, [isPageShown])
+  }, [salesFilters.page, isPageShown])
 
   /** @param {number} page */
   const goToPage = (page) => {
@@ -100,10 +126,23 @@ function SalesDetail() {
     listRef.current?.scrollIntoView({ block: 'start' })
   }
 
+  /**
+   * Cambiar un filtro deja el foco en el filtro, aunque haya un cambio de página sin terminar.
+   * @template {unknown[]} T
+   * @param {(...args: T) => void} change
+   */
+  const withFocusKept = (change) => (/** @type {T} */ ...args) => {
+    focusAfterPageChange.current = false
+    change(...args)
+  }
+
   const retry = () => {
-    sales.refetch()
-    // Si fallaron los venues y eventos, se vuelven a pedir con la lista.
-    if (scope.isError) scope.refetch()
+    if (isReady) sales.refetch()
+    // Si fallaron los venues o los eventos, se vuelven a pedir con la lista.
+    if (salesScope.isError) {
+      refetchVenues()
+      refetchEvents()
+    }
   }
 
   const description = `Reservas de tus venues y eventos${
@@ -118,18 +157,18 @@ function SalesDetail() {
           <p className="text-15 text-ink-muted">{description}</p>
         </div>
         <DownloadSalesButton
-          isDisabled={!hasData || sales.isError}
+          isDisabled={!hasData || hasErrorWithData}
           isPreparing={download.isPending}
           onDownload={() => download.mutate(query)}
         />
       </div>
       {download.isError && <DownloadSalesError onRetry={() => download.mutate(query)} />}
 
-      {sales.isError && !data && !sales.isSectionDisabled && (
+      {isError && !data && !sales.isAccessLost && (
         <LoadError onRetry={retry} isRetrying={sales.isFetching} />
       )}
-      {/* Con la sección apagada se espera a que la configuración lleve a /panel. */}
-      {((!sales.isError && !data) || sales.isSectionDisabled) && <Spinner className="flex-1" />}
+      {/* Sin acceso o con la sección apagada se espera a que la configuración lo resuelva. */}
+      {((!isError && !data) || sales.isAccessLost) && <Spinner className="flex-1" />}
 
       {hasData && (
         <>
@@ -138,22 +177,22 @@ function SalesDetail() {
               filters={filters}
               selectedPeriod={salesFilters.selectedPeriod}
               activeCount={salesFilters.activeCount}
-              scope={scope.data}
+              scope={scope}
               canChooseOrigin={canChooseOrigin}
               showsCommission={showsCommission}
               today={today}
-              onPeriodChange={salesFilters.selectPeriod}
-              onRangeApply={salesFilters.applyRange}
-              onVenueChange={salesFilters.selectVenue}
-              onEventChange={salesFilters.selectEvent}
-              onOriginChange={salesFilters.selectOrigin}
-              onStatusChange={salesFilters.selectStatus}
+              onPeriodChange={withFocusKept(salesFilters.selectPeriod)}
+              onRangeApply={withFocusKept(salesFilters.applyRange)}
+              onVenueChange={withFocusKept(salesFilters.selectVenue)}
+              onEventChange={withFocusKept(salesFilters.selectEvent)}
+              onOriginChange={withFocusKept(salesFilters.selectOrigin)}
+              onStatusChange={withFocusKept(salesFilters.selectStatus)}
             />
             <p className="text-13 leading-tight text-ink-muted">
               {isUpdating ? (
                 <span aria-hidden="true">Actualizando…</span>
               ) : (
-                formatUpdatedAt(data.updatedAt, now).replace(/^a/, 'A')
+                formatUpdatedAt(sales.receivedAt, now).replace(/^a/, 'A')
               )}
             </p>
             {/* Aparte, para no anunciar cada minuto el tiempo transcurrido. */}
@@ -166,31 +205,34 @@ function SalesDetail() {
             aria-busy={isUpdating}
             className={`flex flex-col gap-5.5 transition-opacity ${isUpdating ? 'opacity-60' : ''}`}
           >
-            <SalesTotals totals={data.totals} country={country} currency={currency} />
+            <SalesTotals totals={data.summary} country={country} currency={currency} />
 
             {hasErrorWithData && <LoadError onRetry={retry} isRetrying={sales.isFetching} />}
             {!hasErrorWithData && (
               <div ref={listRef} className="flex scroll-mt-4 flex-col gap-3">
                 <div className="overflow-hidden rounded-card border border-line bg-white">
-                  {data.totalRows === 0 ? (
-                    hasOnlyPeriod ? (
+                  {data.pagination.total === 0 ? (
+                    // La lista vacía es de los filtros anteriores: todavía no se sabe si hay con los nuevos.
+                    isUpdating ? (
+                      <Spinner className="py-10" />
+                    ) : hasOnlyPeriod ? (
                       <NoSales variant="empty" />
                     ) : (
-                      <NoSales variant="no-results" onShowAll={salesFilters.showAll} />
+                      <NoSales variant="no-results" onShowAll={withFocusKept(salesFilters.showAll)} />
                     )
                   ) : (
                     <>
                       <SalesTable
-                        sales={data.sales}
-                        totals={data.totals}
+                        sales={data.data}
+                        totals={data.summary}
                         country={country}
                         currency={currency}
                         today={today}
                         titleRef={tableTitleRef}
                       />
                       <SalesCards
-                        sales={data.sales}
-                        totals={data.totals}
+                        sales={data.data}
+                        totals={data.summary}
                         country={country}
                         currency={currency}
                         today={today}
@@ -204,9 +246,9 @@ function SalesDetail() {
                 </div>
                 <Pagination
                   label="Páginas de reservas"
-                  page={data.page}
-                  pageSize={data.pageSize}
-                  totalRows={data.totalRows}
+                  page={data.pagination.current_page}
+                  pageSize={data.pagination.per_page}
+                  totalRows={data.pagination.total}
                   country={country}
                   onPageChange={goToPage}
                 />

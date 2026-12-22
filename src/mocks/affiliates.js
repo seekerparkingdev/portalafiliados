@@ -21,10 +21,11 @@ import { env } from '@/config/env'
  * @property {boolean} [eventsFail] Falla Resumen de eventos.
  * @property {boolean} [salesFail] Falla Ventas.
  * @property {boolean} [salesExportFails] Falla la descarga del CSV de Ventas.
+ * @property {boolean} [salesExportQueued] El CSV de Ventas se prepara aparte, como con más de 1.000 reservas.
  * @property {boolean} [commissionOnlyOwn] Ve todas las ventas del evento pero solo cobra por las suyas.
  * @property {boolean} [includesServiceCharge] Sus montos incluyen service charge.
  * @property {boolean} [includesExtras] Sus montos incluyen extras, con los seguros.
- * @property {number} [extraPastEvents] Eventos terminados además de los del catálogo, solo en Resumen de eventos.
+ * @property {number} [extraPastEvents] Eventos terminados además de los del catálogo, en Resumen de eventos y Ventas.
  * @property {boolean} [onlyFinishedEvents] Todos sus eventos ya terminaron.
  * @property {boolean} [noLinks] Comparte links pero Seeker todavía no le asignó ninguno.
  * @property {boolean} [failsAfterFirst] El panel falla después de la primera consulta.
@@ -175,6 +176,8 @@ const PANEL_AFFILIATES = [
   // Resumen de eventos (spec 005). Al final, para no correr los ids de los demás.
   createAffiliate('con-extras', 'Con extras', {}, { includesExtras: true }),
   createAffiliate('muchos-eventos', 'Muchos eventos', {}, { extraPastEvents: 60 }),
+  // Ventas (spec 006).
+  createAffiliate('csv-grande', 'CSV grande', {}, { salesExportQueued: true }),
 ]
 
 /** @type {MockAffiliate[]} */

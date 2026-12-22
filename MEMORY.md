@@ -16,7 +16,8 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
   revisar «actualizado hace…» en 002 y 003 (hoy cuenta desde que llegan las cifras).
 - 005 Eventos (4.7): conectada y probada con el backend el 2026-12-22 (sus Phases 22 y 23).
   El front exige `with_service_charge` y `with_extras` en `me`: publicar antes el backend.
-- 006 Ventas, 007 Pagos y 008 Cuenta y equipo: hechas con mocks;
+- 006 Ventas (4.4): conectada y probada con el backend el 2026-12-22 (su Phase 24).
+- 007 Pagos y 008 Cuenta y equipo: hechas con mocks;
   se prueban con `panel@seeker.test`. Carga 2,9 s de 3 s en 4G (sin margen). El backend ya tiene endpoints para
   todas (sin conectar). Pendientes: 007 T043 (cuando cierre el backend) y 008 T041 (Figma, sin cuota).
 - Backend: `Backend v2/backoffice-backend` (rama `feature-portal-afiliados`), Docker en `http://localhost`, Mailpit

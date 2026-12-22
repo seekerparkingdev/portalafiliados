@@ -13,20 +13,20 @@ import { formatCount } from '@/utils/results-format'
 export function SalesTotals({ totals, country, currency }) {
   const money = (amount) => <ShortMoney amount={amount} country={country} currency={currency} />
   const reservationNotes = [
-    totals.linkReservations !== undefined && `${formatCount(totals.linkReservations, country)} vía tus links`,
-    totals.cancelledReservations > 0 &&
-      `${formatCount(totals.cancelledReservations, country)} ${
-        totals.cancelledReservations === 1 ? 'anulada no se cuenta' : 'anuladas no se cuentan'
+    totals.link_sales !== undefined && `${formatCount(totals.link_sales, country)} vía tus links`,
+    totals.cancelled_sales > 0 &&
+      `${formatCount(totals.cancelled_sales, country)} ${
+        totals.cancelled_sales === 1 ? 'anulada no se cuenta' : 'anuladas no se cuentan'
       }`,
   ].filter(Boolean)
 
   const cards = [
-    { label: 'Reservas', value: formatCount(totals.reservations, country), notes: reservationNotes },
+    { label: 'Reservas', value: formatCount(totals.sales, country), notes: reservationNotes },
     totals.value !== undefined && { label: 'Valor de las reservas', value: money(totals.value), notes: [] },
     totals.commission !== undefined && {
       label: 'Tu comisión',
       value: money(totals.commission),
-      notes: totals.pendingCommission > 0 ? [<>{money(totals.pendingCommission)} por confirmar</>] : [],
+      notes: totals.pending > 0 ? [<>{money(totals.pending)} por confirmar</>] : [],
       isCommission: true,
     },
   ].filter(Boolean)

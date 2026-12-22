@@ -84,3 +84,31 @@ Decisiones técnicas tomadas para el plan. No quedan puntos por aclarar.
 - **Decisión**: "Anterior" y "Siguiente" debajo de la tabla, con "Mostrando 1–50 de 3,425" anunciado a lectores de pantalla. Al cambiar de página, el foco va al título de la tabla y la página sube hasta el comienzo de la lista. Cambiar un filtro vuelve a la página 1.
 - **Motivo**: FR-017 y FR-024.
 - **Alternativas**: números de página (no se pidió; con miles de filas no aporta).
+
+## D14. Los nombres y la forma del backend (2026-12-22)
+
+- **Decisión**: el esquema usa los nombres del backend sin traducirlos, como en las specs 001 a 005. La página se pide con `per_page=50`. Los mocks devuelven `{ status, data, codigo }`.
+- **Descartado**: adaptar la respuesta a los nombres propuestos.
+
+## D15. "Todas las fechas"
+
+*(Reemplaza los 12 meses de D12.)*
+
+- **Decisión**: con `?evento=<id>`, el período es `all`: no se envían `date_from` ni `date_to`. La opción aparece solo con un evento elegido; al quitar el evento, el período vuelve a "Este mes". "Personalizado" sigue con un máximo de 12 meses.
+- **Por qué**: FR-013 y FR-015. Sin evento, "Todas las fechas" sumaría toda la historia del afiliado, que nadie pidió.
+
+## D16. Venues y eventos de los filtros
+
+- **Decisión**: los venues salen de `alcance`; los eventos, de `ventas/eventos`, con el `event_id` de la dirección para que ese evento esté aunque no tenga reservas. Si falla una de las dos, ese filtro solo ofrece "todos".
+- **Por qué**: `alcance` trae solo los eventos que no terminaron.
+
+## D17. CSV preparado aparte
+
+- **Decisión**: si `ventas/exportar` responde 202, el hook consulta `exportaciones/{id}` cada 3 segundos hasta `completed` y baja el archivo; con `failed` o `expired`, o si pasan 5 minutos, muestra el error de A8. Al salir de Ventas deja de consultar.
+- **Por qué**: FR-020, sin instalar una librería de tiempo real.
+- **Descartado**: escuchar Reverb (dependencia nueva) y esperar una sola respuesta larga.
+
+## D18. Errores, hora y foco
+
+- **Decisión**: 403 con `codigo` 19028 o 19029 vuelve a consultar la configuración; 404 (venue o evento que ya no ve) vuelve a pedir los filtros; "Actualizado hace…" usa la hora en que llegaron las cifras. El foco y los avisos de "sin reservas" siguen las correcciones de Eventos (spec 005, T047 a T049).
+- **Fecha**: `date` llega sin zona, en hora de Argentina, y se muestra como llega. Para México falta que el backend use la hora del país.

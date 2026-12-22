@@ -2,7 +2,7 @@ import { ApiError } from '@/lib/api-error'
 import { findMockAffiliate } from '@/mocks/affiliates'
 import { mockError, mockResponse } from '@/mocks/backend-response'
 import { parseExact } from '@/mocks/parse-exact'
-import { SCOPES } from '@/mocks/scopes'
+import { getPastEvents, SCOPES } from '@/mocks/scopes'
 import { simulateLatency } from '@/mocks/simulate-latency'
 import { addDays, getToday } from '@/utils/period'
 import { eventsSummarySchema, eventVenuesSchema } from '../schemas/events.schema'
@@ -23,10 +23,6 @@ const PARKINGS = {
 /** "Temporada Grande 2026" no tiene fechas en el catálogo: se muestra en curso. */
 const SEASON_DAYS_BEFORE = 30
 const SEASON_DAYS = 90
-
-/** Cada cuántos de los eventos de "Muchos eventos" ninguno de sus estacionamientos participa. */
-const NO_PARKINGS_EVERY = 4
-const DAYS_BETWEEN_PAST_EVENTS = 20
 
 const PAGE_SIZE = 25
 const TICKET = 500
@@ -81,15 +77,7 @@ function buildEvents(affiliate, today) {
   const { behavior } = affiliate
   const venues = getVenues(affiliate)
   const catalog = SCOPES[behavior.scope ?? 'short'].events
-  const pastEvents = Array.from({ length: behavior.extraPastEvents ?? 0 }, (_, index) => ({
-    id: `pasado-${index + 1}`,
-    name: `Función ${index + 1}`,
-    venueId: venues[index % venues.length].key,
-    weight: 0.4,
-    startsIn: -DAYS_BETWEEN_PAST_EVENTS * (index + 1),
-    days: 1,
-    hasNoParkings: index % NO_PARKINGS_EVERY === 0,
-  }))
+  const pastEvents = getPastEvents(venues.map(({ key }) => key), behavior.extraPastEvents)
 
   return [...catalog, ...pastEvents]
     .map(({ id: key, name, venueId, weight, startsIn = -SEASON_DAYS_BEFORE, days = SEASON_DAYS, hasNoParkings }, index) => {

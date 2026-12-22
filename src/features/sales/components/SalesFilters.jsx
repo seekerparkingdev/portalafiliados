@@ -8,6 +8,9 @@ const PERIOD_OPTIONS = [
   { value: 'custom', label: 'Personalizado' },
 ]
 
+/** Solo con un evento elegido (A12). */
+const ALL_DATES_OPTION = { value: 'all', label: 'Todas las fechas' }
+
 const ORIGIN_OPTIONS = [
   { value: 'all', label: 'Todas' },
   { value: 'links', label: 'Vía tus links' },
@@ -24,20 +27,20 @@ const STATUS_OPTIONS = [
 /**
  * Filtros de Ventas (FR-013). Desde 768 px, en una fila como el diseño (pasan a otra si no entran);
  * debajo, el período y "Filtros (n)", que despliega los demás (A6, D9). Origen solo si el afiliado ve
- * todas las ventas (A11) y Estado solo si ve la comisión. Sin alcance (cargando o con error), venue y
+ * todas las ventas (A11) y Estado solo si ve la comisión. Sin sus opciones (cargando o con error), venue y
  * evento solo ofrecen "todos", como Mi panel.
  * @param {{
  *   filters: import('../hooks/useSalesFilters').SalesFilters,
- *   selectedPeriod: 'week' | 'month' | 'custom',
+ *   selectedPeriod: import('../hooks/useSalesFilters').SalesPeriod,
  *   activeCount: number,
- *   scope?: import('../schemas/sales.schema').SalesScope,
+ *   scope: import('../schemas/sales.schema').SalesScope,
  *   canChooseOrigin: boolean,
  *   showsCommission: boolean,
  *   today: string,
- *   onPeriodChange: (period: 'week' | 'month' | 'custom') => void,
+ *   onPeriodChange: (period: import('../hooks/useSalesFilters').SalesPeriod) => void,
  *   onRangeApply: (range: import('@/utils/period').CustomRange) => void,
- *   onVenueChange: (id: string) => void,
- *   onEventChange: (id: string) => void,
+ *   onVenueChange: (id?: number) => void,
+ *   onEventChange: (id?: number) => void,
  *   onOriginChange: (origin: 'all' | 'links' | 'event') => void,
  *   onStatusChange: (status: 'all' | 'pending' | 'confirmed' | 'cancelled') => void,
  * }} props
@@ -59,9 +62,10 @@ export function SalesFilters({
 }) {
   const [isOpen, setIsOpen] = useState(false)
   const panelId = useId()
-  const venues = scope?.venues ?? []
-  const events = (scope?.events ?? []).filter(({ venueId }) => !filters.venueId || venueId === filters.venueId)
-  const toOptions = (items) => items.map(({ id, name }) => ({ value: id, label: name }))
+  const events = scope.events?.filter((event) => !filters.venueId || event.venue_id === filters.venueId)
+  const toOptions = (items = []) => items.map(({ id, name }) => ({ value: String(id), label: name }))
+  /** @param {string} value Vacío: todos. */
+  const toId = (value) => (value ? Number(value) : undefined)
 
   return (
     <section aria-label="Filtros" className="flex flex-col gap-3 rounded-card border border-line bg-white p-4">
@@ -71,7 +75,7 @@ export function SalesFilters({
         <SelectField
           label="Período"
           placeholder={null}
-          options={PERIOD_OPTIONS}
+          options={filters.eventId ? [...PERIOD_OPTIONS, ALL_DATES_OPTION] : PERIOD_OPTIONS}
           value={selectedPeriod}
           onChange={(event) => onPeriodChange(event.target.value)}
         />
@@ -89,18 +93,18 @@ export function SalesFilters({
           <SelectField
             label="Venue"
             placeholder="Todos mis venues"
-            options={toOptions(venues)}
+            options={toOptions(scope.venues)}
             value={filters.venueId ?? ''}
-            onChange={(event) => onVenueChange(event.target.value)}
-            disabled={!scope}
+            onChange={(event) => onVenueChange(toId(event.target.value))}
+            disabled={!scope.venues}
           />
           <SelectField
             label="Evento"
             placeholder="Todos mis eventos"
             options={toOptions(events)}
             value={filters.eventId ?? ''}
-            onChange={(event) => onEventChange(event.target.value)}
-            disabled={!scope}
+            onChange={(event) => onEventChange(toId(event.target.value))}
+            disabled={!scope.events}
           />
           {canChooseOrigin && (
             <SelectField
@@ -125,7 +129,7 @@ export function SalesFilters({
       {selectedPeriod === 'custom' && (
         <CustomRangeForm
           today={today}
-          defaultValues={{ dateFrom: filters.dateFrom, dateTo: filters.dateTo }}
+          defaultValues={{ dateFrom: filters.dateFrom ?? '', dateTo: filters.dateTo ?? '' }}
           onApply={onRangeApply}
         />
       )}

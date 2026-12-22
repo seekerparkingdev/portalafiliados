@@ -1,5 +1,5 @@
 import { formatMoney } from '@/utils/results-format'
-import { formatSaleDate } from '../utils/sale-format'
+import { formatReservationCode, formatSaleDate } from '../utils/sale-format'
 import { CommissionStatusLabel } from './CommissionStatusLabel'
 import { OriginLabel } from './OriginLabel'
 
@@ -18,7 +18,7 @@ import { OriginLabel } from './OriginLabel'
 export function SalesCards({ sales, totals, country, currency, today, titleRef }) {
   const figures = (sale) =>
     [
-      totals.value !== undefined && { label: 'Monto', value: formatMoney(sale.amount, { country, currency }) },
+      totals.value !== undefined && { label: 'Monto', value: formatMoney(sale.value, { country, currency }) },
       totals.commission !== undefined && {
         label: 'Tu comisión',
         value: formatMoney(sale.commission, { country, currency, cents: 'always' }),
@@ -36,17 +36,17 @@ export function SalesCards({ sales, totals, country, currency, today, titleRef }
           <li key={sale.id} className="flex flex-col gap-2 p-4">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0 wrap-break-word">
-                <p className="text-15 leading-tight font-semibold">{sale.event?.name ?? sale.venue.name}</p>
-                {sale.event && <p className="text-xs leading-tight text-ink-muted">{sale.venue.name}</p>}
+                <p className="text-15 leading-tight font-semibold">{sale.event?.name ?? sale.venue?.name}</p>
+                {sale.event && <p className="text-xs leading-tight text-ink-muted">{sale.venue?.name}</p>}
               </div>
-              {sale.commissionStatus && <CommissionStatusLabel status={sale.commissionStatus} />}
+              {sale.commission_status && <CommissionStatusLabel status={sale.commission_status} />}
             </div>
             <p className="text-13 leading-snug text-ink-muted">
-              {formatSaleDate(sale.createdAt, country, today)} · <span className="font-bold text-ink">#{sale.code}</span>
+              {formatSaleDate(sale.date, today)} · <span className="font-bold text-ink">{formatReservationCode(sale.reservation)}</span>
             </p>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-13">
               <span>{sale.customer}</span>
-              {sale.origin && <OriginLabel origin={sale.origin} />}
+              {sale.attributed !== undefined && <OriginLabel isAttributed={sale.attributed} />}
             </div>
             {figures(sale).length > 0 && (
               <dl className="flex flex-wrap gap-x-5 gap-y-2 border-t border-track pt-2">

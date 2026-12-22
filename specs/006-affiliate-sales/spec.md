@@ -4,7 +4,7 @@
 
 **Creada**: 2026-12-18
 
-**Estado**: Borrador, sin aclaraciones pendientes
+**Estado**: Conectada con el backend real y probada por el usuario el 2026-12-22, sin aclaraciones pendientes
 
 **Pedido original**: "Ventas (pantalla 4.4, ruta /partners/ventas): listado detallado por reserva dentro del alcance del afiliado. Corresponde a la opción «detalle por reserva» del Paso 4 del alta y viene desactivada por defecto en la mayoría de los tipos de socio; si está apagada, no aparece en la navegación y el sistema la rechaza (403). Incluye solo las reservas de los venues, estacionamientos, eventos y tipos de vehículo habilitados. Con visibilidad de «todas las ventas», tiene un filtro por Origen que distingue las ventas atribuidas (vía su link o cupón) de las demás ventas del evento, sin revelar si otra venta vino de otro afiliado. Clic en un evento desde Resumen de eventos abre esta vista filtrada por ese evento. Cada reserva muestra fecha, evento, monto, comisión, estado y origen; el cliente siempre enmascarado (J*** M.). Montos según la configuración: por defecto sin service charge y sin extras, seguros, traslados ni otros cargos. La comisión muestra solo el monto calculado si está habilitada; si ve todas las ventas pero solo comisiona por las atribuidas, las demás aparecen con comisión $0. Nunca se exponen porcentajes, fórmulas, bases ni el service charge por reserva. Se descarga en CSV con las mismas restricciones. En el celular, Ventas es una de las pestañas de la barra inferior."
 
@@ -30,11 +30,20 @@ Archivo de Figma "Seeker Side Proyects + Ajustes", página "Seeker Parking V.2 -
 - P: La columna Estado muestra el estado de la comisión; ¿cuáles se muestran, si la documentación también nombra "Liquidada" y "Pagada"? → R: solo los tres del diseño: "Por confirmar", "Confirmada" y "Anulada"; una comisión liquidada, pagada o ajustada se muestra como "Confirmada" (FR-011).
 - P: ¿Qué opciones tiene el filtro "Período"? → R: como Mi panel: "Esta semana", "Este mes" y "Personalizado" (FR-013).
 - P: ¿Cómo se recorre una lista de miles de reservas, si el diseño no tiene paginación? → R: en páginas de 50, de la más nueva a la más vieja, con "Anterior", "Siguiente" y cuántas se están viendo del total (FR-017).
-- P: Al llegar desde un evento de Resumen de eventos, ¿qué período se usa, si el evento puede ser de hace meses? → R: "Personalizado" con los últimos 12 meses (el máximo), para ver todas sus reservas; la persona lo puede cambiar (FR-015).
+- P: Al llegar desde un evento de Resumen de eventos, ¿qué período se usa, si el evento puede ser de hace meses? → R: "Personalizado" con los últimos 12 meses (el máximo), para ver todas sus reservas; la persona lo puede cambiar (FR-015). *(Reemplazada el 2026-12-22.)*
 - P: ¿Qué origen muestra una reserva atribuida por el cupón del afiliado? → R: "Vía tu link", como todo lo atribuido al afiliado; solo se usan los dos textos del diseño (FR-008).
 - P: Con "No ver comisión", ¿se muestran la columna Estado y su filtro? → R: no; son el estado de la comisión y se ocultan con ella (FR-010).
 - P: Si el total "Reservas" no cuenta las anuladas pero la lista sí las muestra, ¿cómo se explica que no coincida con la cantidad de la paginación? → R: "Reservas" sigue sin contarlas, como Mi panel, y si hay anuladas lo aclara debajo: "<n> anuladas no se cuentan"; la paginación cuenta todas las filas (FR-017, FR-018).
 - P: En el celular, ¿cómo se muestran los 5 filtros, si no hay diseño? → R: debajo de 768 px se ve el período y un botón "Filtros" con la cantidad en uso, que despliega los demás; desde 768 px, la fila del diseño (FR-023).
+
+### Sesión 2026-12-22
+
+Para conectar con el backend real.
+
+- P: Al abrir un evento desde Resumen de eventos, ¿qué reservas se ven, si "Finalizados" ya no tiene límite de antigüedad? → R: todas las del evento, sin límite de fechas; el período muestra "Todas las fechas" (FR-013, FR-015). Reemplaza los 12 meses del 2026-12-18.
+- P: ¿Qué eventos ofrece el filtro "Evento"? → R: los que tienen reservas, terminados o no, más el que se abrió desde Resumen de eventos (FR-013).
+- P: ¿Qué pasa con un CSV de más de 1.000 reservas, que el sistema prepara aparte? → R: el botón queda en "Preparando…" y el archivo se baja solo cuando está listo; al salir de Ventas hay que pedirlo de nuevo (FR-020).
+- P: Una compra con varios lugares, ¿cómo se ve? → R: una fila por lugar, con el mismo número de reserva; "Reservas" cuenta compras, como Mi panel (FR-006, FR-018).
 
 ## Escenarios de usuario y pruebas *(obligatorio)*
 
@@ -106,7 +115,7 @@ La persona llega a las reservas de un evento desde Resumen de eventos y descarga
 
 **Escenarios de aceptación**:
 
-1. **Dado** un evento en Resumen de eventos, **Cuando** la persona hace clic en él, **Entonces** abre Ventas con ese evento y su venue elegidos en los filtros y el período "Personalizado" con los últimos 12 meses.
+1. **Dado** un evento en Resumen de eventos, **Cuando** la persona hace clic en él, **Entonces** abre Ventas con ese evento y su venue elegidos en los filtros, el período "Todas las fechas" y todas sus reservas.
 2. **Dado** cualquier combinación de filtros, **Cuando** toca "Descargar CSV", **Entonces** descarga todas las reservas de esos filtros (no solo la página a la vista), con las mismas columnas que ve (evento y venue por separado) y sin nada de lo que la configuración le oculta.
 3. **Dado** que la descarga falla, **Cuando** la persona la intenta, **Entonces** ve un mensaje que lo explica y puede volver a intentarlo, sin perder la lista.
 4. **Dado** un afiliado sin «Detalle por reserva», **Cuando** mira Resumen de eventos, **Entonces** el nombre del evento no lleva a Ventas.
@@ -142,7 +151,10 @@ La persona entiende qué pasa cuando no hay reservas, cuando los filtros no encu
 - **Comisión ajustada por un reembolso parcial**: se muestra el monto nuevo que entregue el sistema de Seeker, con el estado "Confirmada" o "Por confirmar" que corresponda.
 - **Venta del evento con comisión**: si la regla del afiliado paga comisión por las otras ventas del evento, la fila muestra ese monto (en el diseño, "$4.05"); si no, "$0.00".
 - **Evento de la dirección fuera del alcance** (dirección vieja o modificada a mano): se ignora el evento y se muestran todos los eventos.
+- **No se puede saber si el evento de la dirección es del alcance** (falla esa consulta): se muestra el error con "Reintentar", sin cifras de otro período ni perder el evento (FR-015, FR-021).
 - **Nombres largos** de evento o venue: pasan de línea sin cortar palabras ni desbordar la tabla.
+- **Compra con varios lugares**: una fila por lugar con el mismo número de reserva; puede haber más filas que "Reservas".
+- **Reserva sin número**: se muestra el número de compra que entrega el sistema de Seeker, como en el CSV.
 - **Fecha y hora**: en la hora del país del afiliado (México o Argentina).
 
 ## Requisitos *(obligatorio)*
@@ -159,7 +171,7 @@ La persona entiende qué pasa cuando no hay reservas, cuando los filtros no encu
 **Lista de reservas**
 
 - **FR-005**: DEBE mostrar el título "Ventas", el texto "Reservas de tus venues y eventos, incluidas las que no vinieron de tus links." y el botón "Descargar CSV". Si el afiliado solo ve las ventas de sus links, el texto DEBE omitir ", incluidas las que no vinieron de tus links".
-- **FR-006**: Cada reserva DEBE mostrar fecha y hora ("20 oct 14:02"), número de reserva ("#SK-884120"), evento con su venue debajo, cliente, origen, monto, comisión y estado, como en el diseño, de la más nueva a la más vieja.
+- **FR-006**: Cada reserva DEBE mostrar fecha y hora ("20 oct 14:02"), número de reserva ("#SK-884120"), evento con su venue debajo, cliente, origen, monto, comisión y estado, como en el diseño, de la más nueva a la más vieja. Cada lugar de una compra es una fila.
 - **FR-007**: El cliente DEBE mostrarse tal como lo entrega enmascarado el sistema de Seeker; el portal NO DEBE recibir, guardar ni registrar el nombre completo ni otros datos personales. Debajo de la tabla DEBE decir "Los datos de clientes se muestran parcialmente por privacidad.".
 - **FR-008**: El origen DEBE ser "Vía tu link" para las reservas atribuidas al afiliado y "Venta del evento" para las demás, sin indicar si otra venta vino de otro afiliado. Lo atribuido por el cupón del afiliado también dice "Vía tu link".
 - **FR-009**: La columna Origen y el filtro "Origen" DEBEN aparecer solo si el afiliado comparte links y alguna regla le permite ver todas las ventas (la misma condición del selector de Mi panel).
@@ -169,20 +181,20 @@ La persona entiende qué pasa cuando no hay reservas, cuando los filtros no encu
 
 **Filtros y páginas**
 
-- **FR-013**: DEBE permitir filtrar por "Período" ("Esta semana", "Este mes" o "Personalizado", con "Este mes" como valor inicial y las reglas de fechas de Mi panel), "Venue", "Evento" (solo los del venue elegido), "Origen" (FR-009) y "Estado" ("Todos", "Por confirmar", "Confirmada" o "Anulada", salvo con "No ver comisión"), solo entre los venues y eventos de su alcance.
+- **FR-013**: DEBE permitir filtrar por "Período" ("Esta semana", "Este mes" o "Personalizado", con "Este mes" como valor inicial y las reglas de fechas de Mi panel), "Venue", "Evento" (solo los del venue elegido), "Origen" (FR-009) y "Estado" ("Todos", "Por confirmar", "Confirmada" o "Anulada", salvo con "No ver comisión"), solo entre los venues y eventos de su alcance. "Evento" DEBE ofrecer los que tienen reservas, terminados o no, más el que llegó en la dirección. Con un evento elegido, "Período" DEBE ofrecer también "Todas las fechas"; al volver a "Todos mis eventos" con esa opción, DEBE volver a "Este mes".
 - **FR-014**: Los filtros DEBEN aplicarse a la lista, a los totales y al CSV. Los pide al sistema de Seeker y no se recuerdan al salir de la sección.
-- **FR-015**: La dirección DEBE poder llevar un evento elegido (lo usa Resumen de eventos); en ese caso el evento y su venue DEBEN quedar elegidos en los filtros, y el período DEBE ser "Personalizado" con los últimos 12 meses.
+- **FR-015**: La dirección DEBE poder llevar un evento elegido (lo usa Resumen de eventos); en ese caso el evento y su venue DEBEN quedar elegidos en los filtros, y el período DEBE ser "Todas las fechas", sin límite de antigüedad.
 - **FR-016**: Mientras se actualiza la lista después de un cambio, DEBEN seguir a la vista los datos anteriores con una señal de que se están actualizando, como en Eventos.
 - **FR-017**: La lista DEBE mostrarse en páginas de 50 reservas, con "Anterior", "Siguiente" y "Mostrando <desde>–<hasta> de <total>", donde el total cuenta todas las filas, incluidas las anuladas. Cambiar un filtro DEBE volver a la primera página.
 
 **Totales**
 
-- **FR-018**: DEBE mostrar "Reservas", "Valor de las reservas" y "Tu comisión" de todas las reservas de los filtros elegidos, como en el diseño. "Reservas" no cuenta las anuladas y lleva "<n> vía tus links" si se cumple FR-009 y "<n> anuladas no se cuentan" si hay anuladas. "Tu comisión" lleva "<monto> por confirmar" si es mayor que cero. Los montos de un millón o más se abrevian como en Eventos, con el monto completo disponible para lectores de pantalla.
+- **FR-018**: DEBE mostrar "Reservas", "Valor de las reservas" y "Tu comisión" de todas las reservas de los filtros elegidos, como en el diseño. "Reservas" no cuenta las anuladas y lleva "<n> vía tus links" si se cumple FR-009 y "<n> anuladas no se cuentan" si hay anuladas. "Tu comisión" lleva "<monto> por confirmar" si es mayor que cero. Los montos de un millón o más se abrevian como en Eventos, con el monto completo disponible para lectores de pantalla. "Reservas" cuenta compras, como Mi panel, aunque la lista tenga una fila por lugar.
 - **FR-019**: DEBE mostrar cuándo se actualizaron los datos por última vez, como Mi panel y Eventos.
 
 **Descarga**
 
-- **FR-020**: "Descargar CSV" DEBE descargar todas las reservas de los filtros elegidos con las mismas columnas visibles (evento y venue en columnas separadas, para usarlo en una planilla) y las mismas reglas de FR-007, FR-010 y FR-022. Mientras se prepara, el botón DEBE indicarlo y no permitir otra descarga; si falla, DEBE explicarlo y permitir reintentar.
+- **FR-020**: "Descargar CSV" DEBE descargar todas las reservas de los filtros elegidos con las mismas columnas visibles (evento y venue en columnas separadas, para usarlo en una planilla) y las mismas reglas de FR-007, FR-010 y FR-022. Mientras se prepara, el botón DEBE indicarlo y no permitir otra descarga; si falla, DEBE explicarlo y permitir reintentar. Si el sistema prepara el archivo aparte, el botón DEBE seguir en "Preparando…" y el archivo DEBE bajarse solo al estar listo.
 
 **Estados, privacidad y adaptación**
 

@@ -1,5 +1,25 @@
 # Modelo de datos: Ventas
 
+## Forma del backend (vigente desde el 2026-12-22)
+
+Reemplaza a `SalesQuery`, `SalesPage`, `SalesTotals`, `Sale` y `SalesScope` de más abajo, que quedan como referencia de las reglas.
+
+| Antes | Ahora |
+|-------|-------|
+| `dateFrom`, `dateTo`, `venueId`, `eventId`, `status` | `date_from`, `date_to` (los dos o ninguno), `venue_id`, `event_id`, `commission_status`; ids numéricos; `per_page` 50 |
+| `sales[]` | `data[]` |
+| `code`, `createdAt` | `reservation { id, code }` (`code` puede ser null: se muestra `id`), `date` (`AAAA-MM-DD HH:mm:ss`) |
+| `event`, `venue` opcionales | `event` y `venue` pueden ser null |
+| `origin` | `attributed` (sí/no), solo con `can_choose_origin` |
+| `amount`, `commissionStatus` | `value`, `commission_status` |
+| `totals.reservations`, `linkReservations`, `cancelledReservations`, `pendingCommission` | `summary.sales`, `link_sales`, `cancelled_sales`, `pending`; `value` y `commission` igual |
+| `page`, `pageSize`, `totalRows` | `pagination { current_page, last_page, per_page, total }` |
+| `updatedAt` | No llega: se usa la hora de llegada (D18) |
+| `SalesScope.events` | `ventas/eventos`: `[{ id, name, venue_id }]` |
+| Período inicial con `?evento=` | `all`: sin fechas (D15) |
+
+Exportación preparada aparte: `{ id, estado }` con `estado` `pending`, `processing`, `completed`, `failed` o `expired`; el resto se descarta.
+
 Lo que la pantalla recibe y envía. Los esquemas Zod y los `@typedef` van en `src/features/sales/schemas/sales.schema.js`. Ningún dato de esta lista se calcula en el navegador.
 
 ## Configuración del afiliado (cambia)

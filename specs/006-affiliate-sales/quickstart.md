@@ -46,13 +46,13 @@ Son los de las specs 003 a 005; esta feature agrega tres (A10).
 | E10 | Liverpool, "Estado: Por confirmar" | Solo por confirmar (US3) |
 | E11 | Listas largas, ir a la página 2 y volver | "Mostrando 51–100 de <total>", el foco en el título de la tabla; cambiar un filtro vuelve a la página 1 (FR-017, D13) |
 | E12 | Liverpool, filtros que no encuentran nada | "No hay reservas con estos filtros." y "Ver todas" (A2) |
-| E13 | Eventos de Liverpool, clic en un evento finalizado | Ventas con ese evento, su venue y "Personalizado" de los últimos 12 meses; la dirección queda en `/ventas` (US4, FR-015, D12) |
+| E13 | Eventos de Liverpool, clic en un evento finalizado | Ventas con ese evento, su venue y "Todas las fechas", con todas sus reservas; la dirección queda en `/ventas` (US4, FR-015, D12) |
 | E14 | Escribir `/ventas?evento=no-existe` | Se ignora: todos los eventos (casos límite) |
-| E15 | Liverpool, "Descargar CSV" con un evento elegido | "Preparando…" y se guarda `ventas-liverpool-<desde>-<hasta>.csv` con todas las reservas de esos filtros (no solo la página), las mismas columnas y nada de lo oculto (FR-020) |
+| E15 | Liverpool, "Descargar CSV" con un evento elegido | "Preparando…" y se guarda `ventas-<id del afiliado>-<desde>-<hasta>.csv` (o `-todas-las-fechas.csv`) con todas las reservas de esos filtros (no solo la página), las mismas columnas y nada de lo oculto (FR-020) |
 | E16 | Solo comisión y Sin comisión, descargar | El CSV no tiene las columnas ocultas (FR-020, SC-004) |
 | E17 | Falla la descarga | "No pudimos descargar el CSV." con "Reintentar"; la lista sigue igual (A8) |
 | E18 | Sin detalle por reserva | Ventas no aparece; `/ventas` lleva a `/panel`; en Eventos el nombre no es enlace y la nota no menciona Ventas (FR-001, FR-002, A9) |
-| E19 | Revisión de código: el mock de reservas responde `SECTION_DISABLED` sin `sections.sales`, y `useAffiliateSales` vuelve a pedir la configuración al recibirlo (no se puede apagar la sección en vivo con los mocks) | `AffiliateAccessGate` lleva a `/panel` (FR-003) |
+| E19 | Revisión de código: el mock de reservas responde 403 con `codigo` 19029 sin `sections.sales`, y `useAffiliateSales` vuelve a pedir la configuración al recibirlo (no se puede apagar la sección en vivo con los mocks) | `AffiliateAccessGate` lleva a `/panel` (FR-003) |
 | E20 | Sin conexión | "No pudimos cargar tus ventas" con "Reintentar"; el resto del portal funciona (A3) |
 | E21 | Falla al filtrar, cambiar un filtro y después de página | Se conservan filtros y totales; el error con "Reintentar" reemplaza la lista (US5) |
 | E22 | Sin ventas | Totales en cero y "No hay reservas en este período." (A1) |
@@ -66,5 +66,10 @@ Son los de las specs 003 a 005; esta feature agrega tres (A10).
 | E30 | 4G normal (8,1 Mb/s, 165 ms, sin caché) | Reservas en menos de 3 s; cambio de filtro o de página en menos de 2 s (SC-001, SC-002) |
 | E31 | Listas largas, CSV de un mes con 5.000 reservas | Se descarga en menos de 10 s y tiene las mismas filas que la lista (SC-005) |
 | E32 | `npm run build` sin mocks | El build no contiene datos simulados de Ventas |
+| E33 | Liverpool, con un evento elegido y "Todas las fechas", volver a "Todos mis eventos" | El período vuelve a "Este mes" y la opción desaparece (FR-013, A12) |
+| E34 | Liverpool, una compra de dos lugares | Dos filas con el mismo número; "Reservas" la cuenta una vez; una reserva sin número muestra el de la compra (FR-006, FR-018) |
+| E35 | CSV grande, "Descargar CSV" | "Preparando…" hasta que está listo y se baja solo; si se sale de Ventas, no baja (FR-020) |
+| E36 | API simulada: 403 `19028` y `19029`, 404, CSV que falla, evento sin reservas y fuera del alcance | Lo que dice `contracts/api.md` |
+| E37 | Contra el backend local, con el afiliado 21 (solo consultas) | Lista, totales, filtros y evento terminado; sin valor, porque ve solo su comisión |
 
 Al terminar, repetir los escenarios de período y navegación de Mi panel (spec 003) y E1 a E10 de Eventos (spec 005).

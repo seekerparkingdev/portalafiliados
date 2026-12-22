@@ -181,3 +181,32 @@ Fase 1 ─► Fase 2 ─► Historia 1 ─┬─► Historia 2 ─┐
 ## Fase 10: Convergencia
 
 - [X] T041 En `src/features/sales/components/CommissionStatusLabel.jsx` y `OriginLabel.jsx`, dejar que el texto pase de línea solo de 768 a 1023 px (la tabla) y mantenerlo en una línea en las tarjetas del celular y desde 1024 px; verificar con "Listas largas" a 320 px que "Por confirmar" ocupa una línea, y a 768 px que la tabla sigue sin superar su caja, según A7, T038 y FR-023 (partial)
+
+## Fase 11: Conexión con el backend (2026-12-22)
+
+**Objetivo**: usar el contrato real ([contracts/api.md](./contracts/api.md)), con los mocks en la misma forma, y las decisiones del 2026-12-22. Decisiones D14 a D18. Depende de la Phase 24 del backend.
+
+**Prueba independiente**: E1 a E35 con mocks, E36 con API simulada y E37 contra el backend local.
+
+- [X] T042 Reescribir `src/features/sales/schemas/sales.schema.js` con la forma de [data-model.md](./data-model.md) (D14, FR-006, FR-009, FR-010, FR-018)
+- [X] T043 Reescribir las respuestas de `src/features/sales/mocks/sales.mock.js` y sumar "CSV grande" a `src/mocks/affiliates.js` (depende de T042; D14, D17, A13, FR-025)
+- [X] T044 Reescribir `src/features/sales/api/sales.api.js` con las seis operaciones (depende de T042 y T043; D14, D16, D17, FR-014)
+- [X] T045 En `src/features/sales/hooks/`: `useAffiliateSales.js` (acceso perdido y hora de llegada), `useSalesScope.js` (venues y eventos), `useSalesFilters.js` ("Todas las fechas") y `useDownloadSales.js` (espera del CSV) (depende de T044; D15 a D18, FR-003, FR-013, FR-015, FR-019, FR-020)
+- [X] T046 [US1] [US2] [US3] En `src/features/sales/components/` y `utils/sale-format.js`: nombres nuevos, número de respaldo y la opción "Todas las fechas" (depende de T042; FR-006, FR-011, FR-013, FR-018, A12)
+- [X] T047 [US3] [US5] En `src/features/sales/pages/SalesPage.jsx`: 404, hora de llegada, foco y avisos sin adelantarse a la respuesta (depende de T045 y T046; D18, FR-016, FR-017, FR-021, FR-024)
+- [X] T048 `npm run lint`, `npm run build`, build sin mocks y sin restos del contrato propuesto (depende de T047; Constitución VI)
+- [X] T049 Recorrer E1 a E36, también de 320 a 1440 px, y repetir Eventos, Mis links y Mi panel (depende de T048; FR-023, SC-001, SC-002, SC-004 a SC-006)
+- [X] T050 E37; actualizar el estado de `spec.md` y `MEMORY.md` (depende de T049 y de la Phase 24 del backend; FR-020, SC-003)
+
+**Orden**: T042 → T043 → T044 → T045 y T046 → T047 → T048 → T049 → T050.
+
+## Fase 12: Convergence (2026-12-22)
+
+Correcciones de la revisión de la Fase 11.
+
+- [X] T051 En `useSalesFilters.js`, `useSalesScope.js` y `SalesPage.jsx`: si fallan los eventos, error con "Reintentar" sin perder el evento de la dirección; mientras se resuelve, no mostrar cifras de otro período ni permitir el CSV per FR-015, FR-021 (partial)
+- [X] T052 En `SalesPage.jsx`: "Descargar CSV" sigue disponible si falla una actualización con la lista a la vista per FR-020, plan: «Qué se muestra» (partial)
+- [X] T053 En `useDownloadSales.js`: un corte momentáneo al consultar el CSV no lo descarta per FR-020, plan: D17 (partial)
+- [X] T054 En `useSalesFilters.js`: un venue o evento que sale del alcance se quita del todo y vuelve a la página 1 per FR-017 (partial)
+- [X] T055 En `SalesPage.jsx`: ignorar un `?evento` que no es un número entero positivo per casos límite (partial)
+- [X] T056 En `sales.mock.js`: los eventos del filtro también responden 403 con la sección apagada per FR-003, FR-025 (partial)
