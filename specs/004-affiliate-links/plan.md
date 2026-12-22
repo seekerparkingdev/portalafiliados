@@ -25,7 +25,7 @@ Reemplazar el aviso provisional de `/mis-links` por Mis links (4.3 y 4.3b) con d
 
 **Lenguaje/Versión**: JavaScript ES2022+ (`.js`/`.jsx`) con JSDoc; React 19.3
 
-**Dependencias principales**: las ya instaladas (React Router 8, TanStack Query 5, Zod 4, Axios 1, Tailwind CSS 4). **No se agrega ninguna** (D7)
+**Dependencias principales**: las ya instaladas (React Router 8, TanStack Query 5, Zod 4, Axios 1, Tailwind CSS 4). Desde el 2026-12-22, `laravel-echo` y `pusher-js` para el aviso de la historia (D16)
 
 **Almacenamiento**: ninguno; el filtro, la búsqueda y el link del mensaje viven en memoria
 
@@ -188,6 +188,23 @@ Lo que cambia para usar el contrato real ([contracts/api.md](./contracts/api.md)
 
 Agregados: A12 y A13.
 
+## Historia en segundo plano (2026-12-22)
+
+El backend pasó a generar la historia en una cola (su Phase 27): la primera vez responde 202, sin archivo, y avisa por Reverb. Contrato en [contracts/api.md](./contracts/api.md); decisión D16.
+
+| Pieza | Cambio |
+|-------|--------|
+| `package.json` | Suma `laravel-echo` y `pusher-js` |
+| `src/config/env.js`, `.env.example` | `VITE_REVERB_APP_KEY`, la clave pública de Reverb |
+| `vite.config.js` | Con `VITE_API_PROXY`, `/app/` también va al backend, como WebSocket |
+| `src/lib/realtime.js` (nuevo) | Escucha los avisos de un usuario en su canal privado |
+| `schemas/links.schema.js` | Avisos `portal_story.completed` y `portal_story.failed` |
+| `api/links.api.js` | Un 202 no es un archivo |
+| `hooks/useDownloadLinkFile.js` | Espera el aviso y descarga; corta al salir de la página o a los 2 minutos |
+| `components/ShareMessagePanel.jsx`, `pages/LinksPage.jsx` | "Preparando…" (A14) y el id del usuario |
+
+El QR no cambia. Lo demás que cambió en el backend ese día (claves de Ventas y Mi panel, `updated_at` en `null`, páginas de eventos) no cambia lo que usa el portal.
+
 ## Orden de construcción
 
 1. **Base**: mover lo compartido (D2) y el catálogo (D10), esquema, API, mocks, ruta y página con carga, error y vacío.
@@ -218,6 +235,7 @@ No están en el diseño ni en el pedido con estas palabras, y son visibles. Apro
 | A11 | Textos de copia fallida y de carga: "No pudimos copiar el mensaje. Seleccionalo y copialo a mano." si falla "Copiar mensaje"; "QR…" en el botón QR mientras descarga; "Procesando…" (el de los botones de la app) en "Descargar historia" mientras se genera. Aprobado el 2026-12-18, después de implementar | FR-018, FR-015 y FR-019 (A9 solo cubría el link) |
 | A12 | En el mensaje listo, con el link de un evento cancelado: "El evento de este link se canceló y ya no se puede compartir." Aprobado el 2026-12-22 | FR-020 |
 | A13 | En el selector "Link", el nombre con su detalle ("Vibra Liverpool Fest · Auditorio Nacional · 8 nov") en lugar del nombre con el link. Aprobado el 2026-12-22 | FR-017; con el link completo, las opciones no se pueden leer |
+| A14 | "Preparando…" en "Descargar historia" mientras se genera, en lugar de "Procesando…" (A11), como "Descargar CSV" de Ventas. Aprobado el 2026-12-22 | FR-019 |
 
 ## Diferencias con el diseño
 
@@ -234,8 +252,13 @@ No frenan la construcción, pero sí la salida a producción:
 
 - El contrato real y los pedidos de [contracts/api.md](./contracts/api.md).
 - QR e historias reales generados por el backend, y comprobar SC-006 (llevan al link correcto).
+- `VITE_REVERB_APP_KEY` en cada entorno, con la `REVERB_APP_KEY` de su backend.
 - La compresión de archivos en el servidor, pendiente desde la spec 002.
 
 ## Complejidad
 
-Sin desviaciones de la constitución.
+| Desvío | Por qué | Alternativa descartada |
+|--------|---------|------------------------|
+| Dos dependencias fuera del stack fijo (principio I): `laravel-echo` y `pusher-js` | El backend avisa por Reverb que la historia está lista, y no hay otra forma de recibirlo en el momento. Elegido por el usuario el 2026-12-22. No reemplazan a TanStack Query ni a Axios: la descarga y el permiso del canal siguen por ahí | Consultar cada 3 segundos (D16) |
+
+La constitución no se modificó: sumarlas al stack como enmienda queda a decisión del usuario.

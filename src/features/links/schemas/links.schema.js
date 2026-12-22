@@ -29,6 +29,12 @@ const affiliateLinkSchema = z.object({
 /** Ya ordenados por el sistema de Seeker (FR-008). */
 export const affiliateLinksSchema = z.array(affiliateLinkSchema)
 
+/** Avisos en tiempo real de la historia de un link (contracts/api.md, "Historia en segundo plano"). */
+export const storyNotificationSchema = z.object({
+  tipo: z.enum(['portal_story.completed', 'portal_story.failed']),
+  datos: z.object({ id_afiliado: z.int(), id_link: z.int() }),
+})
+
 /**
  * @typedef {'active' | 'expiring' | 'expired' | 'paused' | 'cancelled'} LinkStatus `expiring`: vence en 7
  * días o menos. `expired`: venció o su evento ya terminó. `cancelled`: se canceló su evento.

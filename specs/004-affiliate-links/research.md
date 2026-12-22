@@ -89,3 +89,10 @@ Decisiones técnicas del plan. Cada una dice qué se eligió, por qué y qué se
 - **Decisión**: se corta solo a la vista, con `truncate`. El texto completo sigue en la página: seleccionarlo a mano también da el link entero.
 - **Por qué**: FR-005 y FR-012, sin perder la atribución de la venta.
 - **Descartado**: recortar el texto en JavaScript.
+
+## D16. Historia generada en segundo plano (2026-12-22)
+
+- **Decisión**: si `historia` responde 202, el portal escucha el aviso de Reverb con `laravel-echo` y `pusher-js`. Se conecta solo en ese momento y se desconecta al terminar, al fallar, a los 2 minutos o al salir de Mis links. Cada vez que el canal queda suscripto (también al reconectar) vuelve a pedir la historia una vez, por si terminó antes de empezar a escuchar.
+- **Por qué**: lo eligió el usuario el 2026-12-22; el aviso y la falla llegan en el momento. Las librerías se descargan solo ante un 202, así que no pesan en la carga de Mis links (SC-001). El permiso del canal se pide con el `apiClient`, la única instancia de Axios.
+- **Descartado**: consultar cada 3 segundos, como el CSV de Ventas (spec 006, D17). No avisa las fallas y cada consulta después de una falla la vuelve a encolar.
+- **Límite**: sin `VITE_REVERB_APP_KEY`, o con un backend que no emite por Reverb (`BROADCAST_CONNECTION=log`, como el Docker local), una historia nueva termina en el aviso de falla. Si se generó igual, al reintentar se descarga.

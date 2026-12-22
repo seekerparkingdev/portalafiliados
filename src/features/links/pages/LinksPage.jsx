@@ -39,14 +39,14 @@ function openWhatsApp(message) {
  * roles ven lo mismo (FR-002). Qué se muestra: tabla "Qué se muestra" del plan.
  */
 export default function LinksPage() {
-  const { affiliate, country } = useOutletContext()
+  const { affiliate, country, user } = useOutletContext()
   const { id: affiliateId, currency, paused: isPaused } = affiliate
   const links = useAffiliateLinks(affiliateId)
   const now = useNow()
   const allLinks = links.data ?? []
   const { copiedKey, failure, copy, share } = useCopyLink()
   const filters = useLinkFilters(allLinks, affiliate.name)
-  const qrDownload = useDownloadLinkFile(affiliateId)
+  const qrDownload = useDownloadLinkFile(affiliateId, user.id)
   /** @param {number} linkId */
   const isQrFor = (linkId) => qrDownload.variables?.linkId === linkId
 
@@ -54,7 +54,7 @@ export default function LinksPage() {
   const [chosenLinkId, setChosenLinkId] = useState(/** @type {number | null} */ (null))
   const messageLink =
     allLinks.find(({ id }) => id === chosenLinkId) ?? allLinks.find((link) => link.can_download) ?? allLinks[0]
-  const storyDownload = useDownloadLinkFile(affiliateId)
+  const storyDownload = useDownloadLinkFile(affiliateId, user.id)
   const isStoryForMessageLink = storyDownload.variables?.linkId === messageLink?.id
 
   return (

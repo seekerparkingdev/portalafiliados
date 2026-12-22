@@ -18,16 +18,17 @@ export async function getAffiliateLinks(affiliateId) {
  *   linkId: number,
  *   file: import('../schemas/links.schema').LinkFile,
  * }} request
- * @returns {Promise<Blob>}
+ * @returns {Promise<Blob | null>} `null` si la historia todavía se está generando (202, D16).
  */
 export async function getLinkFile({ affiliateId, linkId, file }) {
   const linkUrl = `/portal-afiliados/${affiliateId}/links/${linkId}`
-  const { data } =
+  const { status, data } =
     file === 'story'
       ? await apiClient.get(`${linkUrl}/historia`, { responseType: 'blob' })
       : await apiClient.get(`${linkUrl}/qr`, {
           params: { format: file === 'qr-svg' ? 'svg' : 'png' },
           responseType: 'blob',
         })
-  return data
+  // Con `responseType: 'blob'` el JSON del 202 también llega como archivo.
+  return status === 202 ? null : data
 }

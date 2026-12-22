@@ -11,7 +11,8 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - 003 Mi panel (4.2/4.6): conectada y probada con el backend real el 2026-12-22 (su Phase 18).
   Falta medir la velocidad con el backend desplegado: contra la base de develop tarda ~11 s por la red.
 - 004 Mis links (4.3): conectada y probada con el backend el 2026-12-22 (sus Phases 19 a 21); falta probar el QR en PNG
-  y la historia (al Docker local le falta `puppeteer`).
+  y la historia. Desde el 22-dic la historia se genera en la cola: 202 y aviso por Reverb (`src/lib/realtime.js`, 004 D16),
+  probado con API y WebSocket simulados. Falta T060 en develop; el Docker local no emite avisos (`BROADCAST_CONNECTION=log`).
 - Los porcentajes del backend llegan en % (12.5 es 12,5 %). Con acortador, `updated_at` será la hora de los clicks: ahí
   revisar «actualizado hace…» en 002 y 003 (hoy cuenta desde que llegan las cifras).
 - 005 Eventos (4.7): conectada y probada con el backend el 2026-12-22 (sus Phases 22 y 23).
@@ -28,7 +29,7 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
   `localhost:8025`. Usa la base compartida de develop con otra `APP_KEY`: crear y activar afiliados con el mismo
   backend (si no, `validar` da 500 al descifrar la CLABE/CBU). Develop (seekerdev.com) tiene una versión vieja
   del portal. Detalle en `specs/001-portal-access/contracts/api.md`.
-- Antes de publicar: API real del resto de las features, `X-Robots-Tag` y compresión en el servidor.
+- Antes de publicar: `VITE_REVERB_APP_KEY` en cada entorno; API real del resto de las features, `X-Robots-Tag` y compresión en el servidor.
 - Repo `seekerparkingdev/portalafiliados` (`origin`, rama `master`); el viejo quedó como `old`. Pendiente de un
   admin: rama por defecto a `master` y crear `staging` (`Tomasdmiguel` tiene push, no admin).
 
@@ -37,6 +38,7 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - Solo frontend: el backend es la autoridad de seguridad y datos. JS + JSDoc, sin TypeScript (equipo chico).
 - Mocks borrados el 2026-12-22 (están en git, commit `dc1dd45`): todo va contra la API. Queda solo
   `settlements.mock.js`, autónomo (`ACTIVE_CASE` elige el caso), hasta que exista Finanzas.
+- `laravel-echo` y `pusher-js` (22-dic, elegidos por el usuario): excepción al stack en el plan de 004; la constitución no se tocó.
 - Features aisladas. `src/index.css` es el único CSS.
 - Rutas públicas: login, activación, recuperación y `/r/:token`. Roles Admin, Finanzas, Lectura.
 - Commits y push los hace el usuario. Documentos de Spec Kit en español, títulos incluidos.

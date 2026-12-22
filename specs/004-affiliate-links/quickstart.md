@@ -67,5 +67,13 @@ Contra el backend local (sin mocks), con un afiliado que comparta links:
 | 29 | Abrir Mis links | Las tarjetas coinciden con la respuesta de `/links`: orden, estado, descuento y cifras | FR-005 a FR-008 |
 | 30 | Descargar QR (PNG y SVG) e historia, y escanear los QR | Llevan al link de la tarjeta | FR-015, FR-019, SC-006 |
 | 31 | 403 `19028` y `19029` en la lista; 409, 404 y 500 en una descarga (API simulada) | Se vuelve a pedir la configuración; aviso de no disponible con la lista actualizada; aviso de falla | FR-001, FR-016, FR-020 |
+| 33 | Historia que responde 202 y después llega `portal_story.completed` | "Preparando…" y se descarga sola un PNG, una sola vez; la conexión se cierra | FR-019 |
+| 34 | 202 y la historia termina antes de quedar suscripto | Se descarga igual, sin aviso | FR-019 |
+| 35 | 202 y llega `portal_story.failed` | Aviso de falla, lista actualizada y se puede reintentar | FR-020 |
+| 36 | 202 y no llega ningún aviso, o Reverb no autoriza el canal | Aviso de falla (a los 2 minutos o en el momento), sin descarga | FR-020 |
+| 37 | 202, con avisos de otro link o de una exportación en el medio | Se ignoran: sigue "Preparando…" | FR-019 |
+| 38 | 202 y salir de Mis links | Se corta la conexión y no se descarga nada | FR-019 |
+
+Los escenarios 33 a 38 necesitan un backend con Reverb (develop) o una API y un WebSocket simulados: el Docker local no emite avisos.
 
 Al cerrar se repiten los escenarios de copiar y de listas de Mi panel (spec 003), porque comparten código.

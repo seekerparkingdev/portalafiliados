@@ -47,6 +47,7 @@ npm run dev
 | `VITE_USE_MOCKS` | `true` usa el mock de liquidaciones y facturas, lo único sin backend (y sin ruta) |
 | `VITE_API_URL` | Base de la API con su prefijo, p. ej. `http://localhost/api/admin/v1/` |
 | `VITE_API_PROXY` | Backend local para el proxy de desarrollo (evita CORS). Vacío: sin proxy |
+| `VITE_REVERB_APP_KEY` | Clave pública de Reverb del backend, para el aviso de que la historia de un link está lista |
 | `VITE_COUNTRY` | País de la publicación: `mx` (por defecto) o `ar` |
 
 Pon las variables en `.env.development.local`: en `.env` o `.env.local` también entran al build de producción. No se suben archivos `.env`, salvo `.env.example`.

@@ -19,8 +19,15 @@ export default defineConfig(({ mode }) => {
   const { VITE_API_PROXY } = loadEnv(mode, process.cwd());
 
   return {
-    // En desarrollo, /api va al backend local para evitar CORS; solo si VITE_API_PROXY está definida.
-    server: VITE_API_PROXY ? { proxy: { "/api": { target: VITE_API_PROXY, changeOrigin: true } } } : undefined,
+    // En desarrollo, /api y /app (WebSocket de Reverb) van al backend local para evitar CORS; solo si VITE_API_PROXY está definida.
+    server: VITE_API_PROXY
+      ? {
+          proxy: {
+            "/api": { target: VITE_API_PROXY, changeOrigin: true },
+            "/app/": { target: VITE_API_PROXY, changeOrigin: true, ws: true },
+          },
+        }
+      : undefined,
     devtools: {
       // Remove this `apply` property to enable devtools for build as well
       apply: "serve",

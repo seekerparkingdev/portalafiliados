@@ -216,3 +216,19 @@ Fase 1 ─► Fase 2 ─► Historia 1 ─► Historia 2 ─┬─► Historia 3
 - [X] T051 [US1] Sumar `is_main` a `src/features/links/schemas/links.schema.js` y a `src/features/links/mocks/links.mock.js`; en "Listas largas", un segundo link a la página del afiliado, vigente (FR-005, FR-008, FR-030)
 - [X] T052 [US1] En `src/features/links/components/LinkCard.jsx`, "Tu link principal" solo con `is_main` y "Página del afiliado" en los demás links a la página del afiliado (depende de T051; FR-005)
 - [X] T053 Sumar el caso a `quickstart.md`; `npm run lint`, `npm run build` y recorrer Mis links con mocks, y Mi panel y Mis links con la API simulada sin link principal (depende de T052; FR-005, FR-008, FR-009 y FR-005 de la spec 003)
+
+## Fase 13: Historia en segundo plano (2026-12-22)
+
+**Objetivo**: descargar la historia cuando el backend la genera en la cola (202 y aviso por Reverb). Plan › "Historia en segundo plano"; decisión D16. Depende de la Phase 27 del backend.
+
+**Prueba independiente**: escenarios 33 a 38 de `quickstart.md`.
+
+- [X] T054 Instalar `laravel-echo` y `pusher-js`; sumar `VITE_REVERB_APP_KEY` a `src/config/env.js` y `.env.example`, y `/app/` al proxy de `vite.config.js` (D16, FR-019)
+- [X] T055 Crear `src/lib/realtime.js`: avisos del canal privado del usuario, con el permiso pedido por `apiClient` y las librerías descargadas al usarlas (depende de T054; D16, FR-019)
+- [X] T056 [P] [US5] En `src/features/links/schemas/links.schema.js`, los avisos de la historia; en `src/features/links/api/links.api.js`, distinguir el 202 del archivo (FR-019, FR-020)
+- [X] T057 [US5] En `src/features/links/hooks/useDownloadLinkFile.js`, esperar el aviso, descargar, y cortar al fallar, a los 2 minutos o al salir (depende de T055 y T056; FR-019, FR-020)
+- [X] T058 [US5] "Preparando…" en `src/features/links/components/ShareMessagePanel.jsx` y el id del usuario en `src/features/links/pages/LinksPage.jsx` (depende de T057; A14, FR-019)
+- [X] T059 `npm run lint`, `npm run build` y escenarios 33 a 38 con una API y un WebSocket simulados (depende de T058; FR-019, FR-020)
+- [ ] T060 Escenarios 30 y 33 contra un backend con Reverb (develop), con su `VITE_REVERB_APP_KEY` (depende de T059; SC-006)
+
+**Orden**: T054 → T055 y T056 → T057 → T058 → T059 → T060.

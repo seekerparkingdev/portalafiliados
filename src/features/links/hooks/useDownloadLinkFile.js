@@ -1,8 +1,15 @@
+import { useEffect, useRef } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { ApiError } from '@/lib/api-error'
+import { listenToNotifications } from '@/lib/realtime'
 import { saveFile } from '@/utils/download-file'
 import { normalizeText } from '@/utils/normalize-text'
 import { getLinkFile } from '../api/links.api'
+import { storyNotificationSchema } from '../schemas/links.schema'
 import { getAffiliateLinksKey } from './useAffiliateLinks'
+
+const MAX_STORY_WAIT_MS = 2 * 60_000
+const STORY_FAILED = 'STORY_FAILED'
 
 const FILE_NAMES = {
   'qr-png': (name) => `qr-${name}.png`,
@@ -26,22 +33,74 @@ const getFileName = (linkName, linkId) =>
 export const isLinkUnavailable = (error) => error?.status === 409 || error?.status === 404
 
 /**
+ * Espera la historia que el servidor genera aparte y la descarga (D16).
+ * @param {{ affiliateId: number, linkId: number, userId: number, signal: AbortSignal }} request
+ * @returns {Promise<Blob | null>} `null` si se dejó de esperar.
+ */
+async function waitForStory({ affiliateId, linkId, userId, signal }) {
+  if (signal.aborted) return null
+  const connection = new AbortController()
+  let timeoutId
+
+  try {
+    return await new Promise((resolve, reject) => {
+      signal.addEventListener('abort', () => resolve(null), { once: true })
+      timeoutId = setTimeout(() => reject(new Error('La historia tardó demasiado')), MAX_STORY_WAIT_MS)
+
+      const download = () =>
+        getLinkFile({ affiliateId, linkId, file: 'story' }).then((file) => file && resolve(file), reject)
+
+      listenToNotifications({
+        userId,
+        signal: connection.signal,
+        // Pudo terminar antes de empezar a escuchar.
+        onSubscribed: download,
+        onNotification: (notification) => {
+          const { success, data } = storyNotificationSchema.safeParse(notification)
+          if (!success || data.datos.id_afiliado !== affiliateId || data.datos.id_link !== linkId) return
+          if (data.tipo === 'portal_story.completed') download()
+          else reject(new ApiError({ code: STORY_FAILED }))
+        },
+        onError: reject,
+      })
+    })
+  } finally {
+    clearTimeout(timeoutId)
+    connection.abort()
+  }
+}
+
+/**
  * Descarga el QR o la historia de un link y lo guarda con un nombre que lo identifica (D6, FR-015,
  * FR-019). Si el link ya no se puede compartir, vuelve a consultar la lista para mostrar su estado; si se
- * perdió el acceso o la sección, la configuración.
+ * perdió el acceso o la sección, la configuración. La historia puede tardar: se espera hasta que esté
+ * lista, salvo que se salga de la página.
  * @param {number} affiliateId
+ * @param {number} userId A quién le llega el aviso de la historia.
  */
-export function useDownloadLinkFile(affiliateId) {
+export function useDownloadLinkFile(affiliateId, userId) {
   const queryClient = useQueryClient()
+  const controllerRef = useRef(/** @type {AbortController | null} */ (null))
+  useEffect(() => {
+    const controller = new AbortController()
+    controllerRef.current = controller
+    return () => controller.abort()
+  }, [])
 
   return useMutation({
     /** @param {{ linkId: number, linkName: string, file: import('../schemas/links.schema').LinkFile }} request */
     mutationFn: async ({ linkId, linkName, file }) => {
-      const blob = await getLinkFile({ affiliateId, linkId, file })
+      const { signal } = controllerRef.current
+      const blob =
+        (await getLinkFile({ affiliateId, linkId, file })) ??
+        (await waitForStory({ affiliateId, linkId, userId, signal }))
+      if (!blob) return
       saveFile(blob, FILE_NAMES[file](getFileName(linkName, linkId)))
     },
     onError: (error) => {
-      if (isLinkUnavailable(error)) queryClient.invalidateQueries({ queryKey: getAffiliateLinksKey(affiliateId) })
+      // Si falló la historia, el link pudo dejar de estar disponible mientras se generaba.
+      if (isLinkUnavailable(error) || error?.code === STORY_FAILED)
+        queryClient.invalidateQueries({ queryKey: getAffiliateLinksKey(affiliateId) })
       if (error?.status === 403) queryClient.invalidateQueries({ queryKey: ['affiliate-access'] })
     },
   })

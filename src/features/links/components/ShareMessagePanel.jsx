@@ -77,6 +77,7 @@ export function ShareMessagePanel({
             variant="secondary"
             isDisabled={isDisabled}
             isLoading={isStoryLoading}
+            loadingLabel="Preparando…"
             aria-describedby={disabledReason ? reasonId : undefined}
             onClick={onDownloadStory}
           >
