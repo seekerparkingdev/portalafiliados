@@ -185,3 +185,30 @@ Fase 1 ─► Fase 2 ─► Historia 1 ─┬─► Historia 2 ─┐
 ## Fase 10: Correcciones de la revisión del PR
 
 - [X] T044 En `src/features/payments/pages/PaymentsPage.jsx`, mostrar "Guardamos tus datos…" una sola vez: tomarlo del estado de la navegación al entrar y limpiarlo del historial (conservando la liquidación elegida en la dirección), para que no vuelva al recargar ni al volver atrás, según plan A14 y FR-024 (partial). Mismo arreglo que T046 de la spec 008
+
+## Fase 11: Conexión con el backend, etapa 1 (2026-12-22)
+
+**Objetivo**: Pagos muestra los montos, la cuenta y los datos para cobrar del backend real, y la cuenta nueva se confirma desde el email. Lo de Finanzas queda guardado sin mostrarse. Plan › "Conexión con el backend".
+
+**Prueba independiente**: E1 a E11 de "Etapa 1" en quickstart.md, con datos simulados; E12 con el backend.
+
+- [X] T045 Separar lo de Finanzas sin cambiarlo: `api/settlements.api.js`, `mocks/settlements.mock.js`, `schemas/settlements.schema.js` y `pages/SettlementsPage.jsx` en `src/features/payments/`, sin ruta ni quien los importe; quitar el aviso de `src/app/CurrentNavigation.jsx` (Etapas, D19)
+- [X] T046 [P] Pasar `PaymentsCard` a `src/components/` y su esquema a `src/utils/payments-summary.schema.js`, con el enlace y "Cobrado en" opcionales; Mi panel no cambia (FR-034, FR-035, A22)
+- [X] T047 `src/features/payments/schemas/payments.schema.js`, `api/payments.api.js` y `utils/`: las cinco operaciones del contrato y la fecha límite en la zona del país (depende de T045 y T046; D17, D18, D20, FR-038)
+- [X] T048 `src/features/payments/mocks/payments.mock.js`, `src/mocks/payout-accounts.js`, `src/mocks/affiliates.js` y `sees_billing_data` en `affiliate-access.mock.js`, con los casos de la etapa 1 (depende de T047; FR-032)
+- [X] T049 `src/features/payments/hooks/`: montos, datos para cobrar, cambio de cuenta, completar y confirmar, y volver a consultar la configuración con 19028, 19029 o 19030 (depende de T047; FR-002, FR-003, FR-025)
+- [X] T050 [US5] [US6] `src/app/sections.js` y `PaymentsPage.jsx`: quién ve qué, con carga y error por recuadro (depende de T046 y T049; D16, FR-001, FR-003, FR-026, FR-030, FR-034, A28)
+- [X] T051 [US4] `PayoutAccountCard.jsx` y `BankAccountForm.jsx`: cuenta, datos que faltan, cambio sin confirmar y errores del campo (depende de T049; FR-021 a FR-024, A24, A25)
+- [X] T052 [US4] `PayoutDataPage.jsx` y `src/components/PayoutDataFields.jsx`: solo lo que falta, el resto sin editar; quitar `withCompanyFields` y los esquemas que solo usaba (depende de T049; FR-024, A26)
+- [X] T053 [US4] `ConfirmBankAccountPage.jsx`, `src/app/pages.js` y `router.jsx` (depende de T049; FR-036, FR-037, A23, A27)
+- [X] T054 `npm run lint`, `npm run build` y revisar que la publicación no tenga datos simulados ni lo de Finanzas (depende de T050 a T053; Constitución VI, Etapas)
+- [X] T055 Recorrer E1 a E11, incluidas las regresiones (depende de T054; SC-001, SC-004, SC-006 a SC-008)
+- [ ] T056 E12 con el backend, con OK para escribir en develop; actualizar el estado de `spec.md` y `MEMORY.md` (depende de T055; SC-007)
+
+**Orden**: T045 y T046 → T047 → T048 y T049 → T050 a T053 → T054 → T055 → T056.
+
+## Fase 12: Convergence (2026-12-22)
+
+- [X] T057 En `useCompletePayoutData.js` y `PayoutDataPage.jsx`: usar la respuesta al guardar, para que Pagos no muestre "Faltan tus datos" junto a "Guardamos tus datos" per FR-024 (partial)
+- [X] T058 En `useRequestBankChange.js`: una consulta anterior al pedido no borra el aviso del cambio pedido per FR-022, FR-023 (partial)
+- [X] T059 En los dos hooks: si la persona ya salió, la respuesta no deja los datos para cobrar en la caché per FR-025 (partial)

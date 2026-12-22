@@ -4,7 +4,7 @@ import { formatPeriod } from '../utils/settlement-format'
  * Período de una fila del historial. Si está abierta es un botón que la muestra arriba; la que está
  * arriba dice "En pantalla" (A17, FR-008).
  * @param {{
- *   row: import('../schemas/payments.schema').SettlementRow,
+ *   row: import('../schemas/settlements.schema').SettlementRow,
  *   country: 'mx' | 'ar',
  *   isShown: boolean,
  *   onSelect: (settlementId: string) => void,

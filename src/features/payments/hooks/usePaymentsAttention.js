@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { getPaymentsAttention } from '../api/payments.api'
+import { getPaymentsAttention } from '../api/settlements.api'
 
 /**
  * Si "Pagos" lleva el punto de aviso: factura por subir, rechazada o pago no visto. Lo decide el

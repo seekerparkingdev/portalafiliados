@@ -1,106 +1,110 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { Alert } from '@/components/Alert'
 import { Button } from '@/components/Button'
 import { Spinner } from '@/components/Spinner'
-import { usePayoutAccount } from '../hooks/usePayoutAccount'
-import { formatDateTime } from '../utils/settlement-format'
+import { getMissingPayoutFields } from '@/utils/payout-data'
+import { usePayoutData } from '../hooks/usePayoutData'
+import { formatDeadline } from '../utils/payout-format'
 import { BankAccountForm } from './BankAccountForm'
 
-const LINK_CLASS =
-  'inline-flex min-h-11 cursor-pointer items-center self-start text-sm font-semibold text-action underline underline-offset-2 hover:text-action-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action'
+const ACCOUNT_LABELS = { mx: 'CLABE terminada en', ar: 'CBU / CVU terminado en' }
 
 /**
- * "Tu cuenta de cobro": la cuenta enmascarada, el cambio y los datos pendientes, con su propia carga
- * y error (A9, A13, A14, FR-021 a FR-024).
- * @param {{
- *   affiliateId: number,
- *   country: 'mx' | 'ar',
- *   canManage: boolean,
- *   savedNotice?: string,
- * }} props
+ * "Tu cuenta de cobro", solo para Admin y Finanzas: la cuenta enmascarada, su cambio y los datos que faltan, con su
+ * propia carga y error (A13, A14, A24, FR-021 a FR-024).
+ * @param {{ affiliateId: number, country: 'mx' | 'ar', savedNotice?: string }} props
  */
-export function PayoutAccountCard({ affiliateId, country, canManage, savedNotice }) {
-  const account = usePayoutAccount(affiliateId)
+export function PayoutAccountCard({ affiliateId, country, savedNotice }) {
+  const payoutData = usePayoutData(affiliateId, true)
   const [isEditing, setIsEditing] = useState(false)
-  const [hasSaved, setHasSaved] = useState(false)
+  const [hasRequested, setHasRequested] = useState(false)
   const updateButtonRef = useRef(/** @type {HTMLButtonElement | null} */ (null))
 
+  const mustReturnFocus = useRef(false)
+
   const closeForm = () => {
+    mustReturnFocus.current = true
     setIsEditing(false)
-    // El foco vuelve al botón que abrió el formulario.
-    requestAnimationFrame(() => updateButtonRef.current?.focus())
   }
 
+  // Al cerrar el formulario, el foco vuelve al botón que lo abrió.
+  useEffect(() => {
+    if (isEditing || !mustReturnFocus.current) return
+    mustReturnFocus.current = false
+    updateButtonRef.current?.focus()
+  }, [isEditing])
+
   let content
-  if (account.isPending) {
+  if (payoutData.isPending) {
     content = <Spinner className="py-4" />
-  } else if (account.isError) {
+  } else if (!payoutData.data) {
     content = (
       <div className="flex flex-col items-start gap-3">
-        <p className="text-sm text-ink-label">No pudimos cargar tu cuenta de cobro</p>
-        <Button variant="secondary" onClick={() => account.refetch()} isLoading={account.isFetching}>
+        <p role="alert" className="text-sm text-ink-label">
+          No pudimos cargar tu cuenta de cobro
+        </p>
+        <Button variant="secondary" onClick={() => payoutData.refetch()} isLoading={payoutData.isFetching}>
           Reintentar
         </Button>
       </div>
     )
-  } else if (account.data.status === 'pending') {
+  } else {
+    const { bank_account: bankAccount, pending_bank_change: pendingChange } = payoutData.data
+    const deadline = pendingChange && formatDeadline(pendingChange.expires_at, country)
     content = (
       <div className="flex flex-col gap-3">
-        <Alert variant="warning">Faltan tus datos para cobrar. Sin ellos no podemos pagarte.</Alert>
-        {canManage && (
-          <Button as={Link} to="/pagos/datos-para-cobrar">
-            Completar datos para cobrar
-          </Button>
+        {getMissingPayoutFields(payoutData.data).length > 0 && (
+          <>
+            <Alert variant="warning">Faltan tus datos para cobrar. Sin ellos no podemos pagarte.</Alert>
+            <Button as={Link} to="/pagos/datos-para-cobrar">
+              Completar datos para cobrar
+            </Button>
+          </>
         )}
-      </div>
-    )
-  } else {
-    const { kind, lastDigits, holdUntil, status } = account.data
-    const isOnHold = status === 'awaiting_confirmation' || status === 'on_hold'
-    content = (
-      <div className="flex flex-col gap-1">
-        <p className="text-sm">
-          {kind === 'clabe' ? 'CLABE terminada en' : 'CBU / CVU terminado en'}{' '}
-          <span className="font-bold">{lastDigits}</span>
-        </p>
-        {hasSaved && (
-          <Alert variant="success">
-            Te enviamos un email para confirmar la nueva cuenta. Los pagos quedan en espera 24 h.
-          </Alert>
-        )}
-        {isOnHold && holdUntil && !hasSaved && (
-          <Alert variant="warning">
-            Pagos en espera hasta el {formatDateTime(holdUntil, country)}. Confirmá la cuenta nueva desde el email
-            que te enviamos.
-          </Alert>
-        )}
-        {canManage &&
-          (isEditing ? (
-            <div className="pt-2">
-              <BankAccountForm
-                affiliateId={affiliateId}
-                kind={kind}
-                onSaved={() => {
-                  setHasSaved(true)
-                  closeForm()
+        {bankAccount && (
+          <div className="flex flex-col gap-1">
+            <p className="text-sm">
+              {ACCOUNT_LABELS[country]} <span className="font-bold">{bankAccount.slice(-4)}</span>
+            </p>
+            {deadline && hasRequested && (
+              <Alert variant="success">
+                Te enviamos un email para confirmar la nueva cuenta. Tenés hasta el {deadline}; mientras tanto sigue
+                vigente la anterior.
+              </Alert>
+            )}
+            {deadline && !hasRequested && (
+              <Alert variant="warning">
+                Hay un cambio de cuenta sin confirmar. Se puede confirmar hasta el {deadline} desde el email que
+                recibió quien lo pidió; mientras tanto sigue vigente la anterior.
+              </Alert>
+            )}
+            {isEditing ? (
+              <div className="pt-2">
+                <BankAccountForm
+                  affiliateId={affiliateId}
+                  onSaved={() => {
+                    setHasRequested(true)
+                    closeForm()
+                  }}
+                  onCancel={closeForm}
+                />
+              </div>
+            ) : (
+              <button
+                ref={updateButtonRef}
+                type="button"
+                onClick={() => {
+                  setHasRequested(false)
+                  setIsEditing(true)
                 }}
-                onCancel={closeForm}
-              />
-            </div>
-          ) : (
-            <button
-              ref={updateButtonRef}
-              type="button"
-              onClick={() => {
-                setHasSaved(false)
-                setIsEditing(true)
-              }}
-              className={LINK_CLASS}
-            >
-              Actualizar datos bancarios
-            </button>
-          ))}
+                className="inline-flex min-h-11 cursor-pointer items-center self-start text-sm font-semibold text-action underline underline-offset-2 hover:text-action-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
+              >
+                Actualizar datos bancarios
+              </button>
+            )}
+          </div>
+        )}
       </div>
     )
   }

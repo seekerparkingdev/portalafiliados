@@ -13,8 +13,8 @@ import { DashboardKpis } from '../components/DashboardKpis'
 import { LinkList } from '../components/LinkList'
 import { MainLinkCard } from '../components/MainLinkCard'
 import { NoSalesYet } from '../components/NoSalesYet'
+import { PaymentsCard } from '@/components/PaymentsCard'
 import { PausedNotice } from '@/components/PausedNotice'
-import { PaymentsCard } from '../components/PaymentsCard'
 import { ResultsStatus } from '../components/ResultsStatus'
 import { SalesChart } from '../components/SalesChart'
 import { useCopyLink } from '@/hooks/useCopyLink'
@@ -239,6 +239,7 @@ export default function DashboardPage() {
             {payments && (
               <PaymentsCard
                 payments={payments}
+                detailPath="/pagos"
                 country={country}
                 currency={currency}
                 className="md:col-start-2 md:row-start-1"

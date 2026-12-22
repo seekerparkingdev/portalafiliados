@@ -14,7 +14,7 @@ const BAR = {
 /**
  * Avance de la liquidación: "Liquidado → Subí la factura → Revisión de Seeker → Pagado" o, sin factura
  * obligatoria, "Liquidado → Pagado". No se muestra con `accumulated` (FR-006, FR-031).
- * @param {{ status: import('../schemas/payments.schema').SettlementStatus, requiresInvoice: boolean }} props
+ * @param {{ status: import('../schemas/settlements.schema').SettlementStatus, requiresInvoice: boolean }} props
  */
 export function SettlementSteps({ status, requiresInvoice }) {
   if (status === 'accumulated') return null

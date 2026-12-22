@@ -61,3 +61,31 @@ npm run build
 ```
 
 Y el build sin mocks no contiene datos simulados de Pagos.
+
+## Etapa 1: conexión con el backend (2026-12-22)
+
+Los escenarios de arriba son de la etapa 2. Para esta etapa:
+
+1. **E1, montos**: iguales a "Tus pagos" de Mi panel, con y sin cobro por mes; sin "Cobrado en" (FR-034, FR-035, SC-007).
+2. **E2, quién ve qué**: Admin, Finanzas y Lectura, con y sin comisión, según la tabla del plan. Revisar en la red que Lectura no pide `datos-cobro` (FR-001, FR-003, SC-004).
+3. **E3, cambio de cuenta**: con espacios, con 17 dígitos y con una que Seeker rechaza. Después, el aviso con la fecha límite y los 4 dígitos anteriores; al recargar, el aviso de cambio sin confirmar (FR-022, FR-023).
+4. **E4, hora**: con `VITE_COUNTRY=mx`, 3 horas menos que la del backend; con `ar`, la misma (FR-038).
+5. **E5, confirmar**: abrir el link no cambia nada; el botón confirma; usarlo otra vez, vencido o sin `token` dice que ya no sirve; con y sin sesión (FR-036, FR-037, SC-008).
+6. **E6, completar datos**: todos y solo algunos; razón social y RFC sin editar; otra persona los cargó mientras tanto (FR-024).
+7. **E7, fallas**: montos y cuenta por separado; sección apagada y rol cambiado con Pagos abierto; en pausa (FR-002, FR-026).
+8. **E8, lo oculto**: ningún pedido a liquidaciones ni avisos, sin punto en "Pagos"; la publicación no contiene esas pantallas ni datos simulados (Etapas).
+9. **E9, privacidad**: ni cuenta ni código del link en el almacenamiento ni en la consola (FR-025).
+10. **E10, anchos y teclado**: 320 a 1440 px, con teclado y áreas de 44 px (FR-030, FR-031, SC-006). Montos en menos de 3 s con 4G (SC-001).
+11. **E11, regresiones**: activación (paso 2), "Tus pagos" de Mi panel y Cuenta y equipo.
+12. **E12, backend real**: E1 a E3, E5 y E6 contra el Docker local, con el email en Mailpit. Escribe en la base de develop: pedir OK antes.
+
+### Casos simulados de la etapa 1
+
+| Caso | Dónde |
+|------|-------|
+| Todo cargado; otra frecuencia; sin comisión; sección apagada | Liverpool; Quincenal; Sin comisión; Secciones apagadas |
+| Faltan todos los datos; falta solo la constancia; los carga otra persona | Datos para cobrar pendientes; Falta la constancia; Datos cargados por otra persona |
+| Cambio sin confirmar | Cuenta en espera |
+| Cuenta que no es válida | 18 ceros (22 en Argentina) |
+| Falla la carga | Sin conexión |
+| Links del email | `/confirmar-cuenta?token=demo-vigente` (sirve una vez), `demo-intentos` (demasiados intentos) y cualquier otro (ya no sirve) |

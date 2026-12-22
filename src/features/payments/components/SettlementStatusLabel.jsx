@@ -17,7 +17,7 @@ const SIZES = {
 
 /**
  * Estado de la liquidación como texto, no solo por color (A1, FR-005).
- * @param {{ status: import('../schemas/payments.schema').SettlementStatus, variant: 'card' | 'history' }} props
+ * @param {{ status: import('../schemas/settlements.schema').SettlementStatus, variant: 'card' | 'history' }} props
  */
 export function SettlementStatusLabel({ status, variant }) {
   return (

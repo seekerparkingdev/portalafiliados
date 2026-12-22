@@ -1,158 +1,80 @@
-import { env } from '@/config/env'
-import { apiClient } from '@/lib/api-client'
-import {
-  argentinaPayoutDataSummarySchema,
-  payoutDataSummarySchema,
-} from '@/utils/payout-data.schema'
-import {
-  payoutAccountSchema,
-  paymentsAttentionSchema,
-  settlementSchema,
-  settlementsPageSchema,
-} from '../schemas/payments.schema'
+import { apiClient, unwrap } from '@/lib/api-client'
+import { paymentsSummarySchema } from '@/utils/payments-summary.schema'
+import { payoutDataResponseSchema } from '@/utils/payout-data.schema'
 
-// Contrato propuesto: specs/007-affiliate-payments/contracts/api.md. El servidor elige la liquidación
-// de la tarjeta, ordena, pagina, suma y valida las facturas (research D4, D5).
+// Contrato del backend: specs/007-affiliate-payments/contracts/api.md ("Contrato real de la etapa 1").
 
-/** @param {number} affiliateId */
-const affiliateUrl = (affiliateId) => `/affiliates/${encodeURIComponent(affiliateId)}`
+/** `codigo` del backend: alguno de los datos enviados ya estaba cargado (A26). */
+export const PAYOUT_DATA_EXISTS_CODIGO = 19034
 
 /**
+ * Montos de las comisiones, los mismos de Mi panel. Solo si el afiliado ve su comisión (FR-034).
  * @param {number} affiliateId
- * @param {string} settlementId
+ * @returns {Promise<import('@/utils/payments-summary.schema').PaymentsSummary>}
  */
-const settlementUrl = (affiliateId, settlementId) =>
-  `${affiliateUrl(affiliateId)}/settlements/${encodeURIComponent(settlementId)}`
-
-/**
- * Historial en páginas de 12, con la liquidación de la tarjeta (D3).
- * @param {number} affiliateId
- * @param {number} page
- * @returns {Promise<import('../schemas/payments.schema').SettlementsPage>}
- */
-export async function getSettlements(affiliateId, page) {
+export async function getPaymentsSummary(affiliateId) {
   if (import.meta.env.VITE_USE_MOCKS === 'true') {
     const mock = await import('../mocks/payments.mock')
-    return mock.getSettlements(affiliateId, page)
+    return paymentsSummarySchema.parse(unwrap(await mock.getPaymentsSummary(affiliateId)))
   }
-  const { data } = await apiClient.get(`${affiliateUrl(affiliateId)}/settlements`, { params: { page } })
-  return settlementsPageSchema.parse(data)
+  return paymentsSummarySchema.parse(unwrap(await apiClient.get(`/portal-afiliados/${affiliateId}/pagos`)))
 }
 
 /**
- * Una liquidación elegida en el historial o con `?liquidacion=` (D1).
+ * Datos para cobrar, con la cuenta enmascarada. Solo Admin y Finanzas (FR-003, FR-021).
  * @param {number} affiliateId
- * @param {string} settlementId
- * @returns {Promise<import('../schemas/payments.schema').Settlement>}
+ * @returns {Promise<import('@/utils/payout-data.schema').PayoutDataResponse>}
  */
-export async function getSettlement(affiliateId, settlementId) {
+export async function getPayoutData(affiliateId) {
   if (import.meta.env.VITE_USE_MOCKS === 'true') {
     const mock = await import('../mocks/payments.mock')
-    return mock.getSettlement(affiliateId, settlementId)
+    return payoutDataResponseSchema.parse(unwrap(await mock.getPayoutData(affiliateId)))
   }
-  const { data } = await apiClient.get(settlementUrl(affiliateId, settlementId))
-  return settlementSchema.parse(data)
+  return payoutDataResponseSchema.parse(unwrap(await apiClient.get(`/portal-afiliados/${affiliateId}/datos-cobro`)))
 }
 
 /**
- * Sube o reemplaza la factura, como `multipart/form-data` (D5).
+ * Pide cambiar la CLABE o el CBU/CVU: sigue la anterior hasta confirmar desde el email (FR-022).
  * @param {number} affiliateId
- * @param {string} settlementId
- * @param {import('../schemas/payments.schema').InvoiceForm} form
- * @returns {Promise<import('../schemas/payments.schema').Settlement>}
+ * @param {import('../schemas/payments.schema').BankAccountForm} form
+ * @returns {Promise<import('@/utils/payout-data.schema').PayoutDataResponse>}
  */
-export async function uploadInvoice(affiliateId, settlementId, form) {
+export async function requestBankChange(affiliateId, form) {
   if (import.meta.env.VITE_USE_MOCKS === 'true') {
     const mock = await import('../mocks/payments.mock')
-    return mock.uploadInvoice(affiliateId, settlementId, form)
+    return payoutDataResponseSchema.parse(unwrap(await mock.requestBankChange(affiliateId, form)))
   }
-  const { data } = await apiClient.postForm(`${settlementUrl(affiliateId, settlementId)}/invoice`, form)
-  return settlementSchema.parse(data)
+  return payoutDataResponseSchema.parse(
+    unwrap(await apiClient.post(`/portal-afiliados/${affiliateId}/datos-cobro/cuenta`, form)),
+  )
 }
 
 /**
- * Comprobante de pago, como archivo (D12).
+ * Guarda los datos para cobrar que faltaban, sin confirmación por email. Puede llevar un archivo: va como
+ * multipart (FR-024).
  * @param {number} affiliateId
- * @param {string} settlementId
- * @returns {Promise<Blob>}
+ * @param {import('@/utils/payout-data.schema').PayoutFieldsForm} form
+ * @returns {Promise<import('@/utils/payout-data.schema').PayoutDataResponse>}
  */
-export async function getReceipt(affiliateId, settlementId) {
+export async function completePayoutData(affiliateId, form) {
   if (import.meta.env.VITE_USE_MOCKS === 'true') {
     const mock = await import('../mocks/payments.mock')
-    return mock.getReceipt(affiliateId, settlementId)
+    return payoutDataResponseSchema.parse(unwrap(await mock.completePayoutData(affiliateId, form)))
   }
-  const { data } = await apiClient.get(`${settlementUrl(affiliateId, settlementId)}/receipt`, {
-    responseType: 'blob',
-  })
-  return data
+  return payoutDataResponseSchema.parse(
+    unwrap(await apiClient.postForm(`/portal-afiliados/${affiliateId}/datos-cobro/activacion`, form)),
+  )
 }
 
 /**
- * Cuenta de cobro enmascarada (FR-021).
- * @param {number} affiliateId
- * @returns {Promise<import('../schemas/payments.schema').PayoutAccount>}
+ * Confirma la cuenta nueva con el código del link del email. Es pública: no lleva la sesión (D18).
+ * @param {string} token
  */
-export async function getPayoutAccount(affiliateId) {
+export async function confirmBankChange(token) {
   if (import.meta.env.VITE_USE_MOCKS === 'true') {
     const mock = await import('../mocks/payments.mock')
-    return mock.getPayoutAccount(affiliateId)
+    await mock.confirmBankChange(token)
+    return
   }
-  const { data } = await apiClient.get(`${affiliateUrl(affiliateId)}/payout-account`)
-  return payoutAccountSchema.parse(data)
-}
-
-/**
- * Cambia la CLABE o el CBU / CVU (D10).
- * @param {number} affiliateId
- * @param {{ clabe: string } | { cbu: string }} form
- * @returns {Promise<import('../schemas/payments.schema').PayoutAccount>}
- */
-export async function updatePayoutAccount(affiliateId, form) {
-  if (import.meta.env.VITE_USE_MOCKS === 'true') {
-    const mock = await import('../mocks/payments.mock')
-    return mock.updatePayoutAccount(affiliateId, form)
-  }
-  const { data } = await apiClient.put(`${affiliateUrl(affiliateId)}/payout-account`, form)
-  return payoutAccountSchema.parse(data)
-}
-
-/**
- * Completa los datos para cobrar: la operación de la activación (spec 001), con un archivo (D8).
- * @param {number} affiliateId
- * @param {import('../schemas/payments.schema').PayoutDataForm} form
- * @returns {Promise<import('@/utils/payout-data.schema').AnyPayoutDataSummary>}
- */
-export async function savePayoutData(affiliateId, form) {
-  if (import.meta.env.VITE_USE_MOCKS === 'true') {
-    const mock = await import('../mocks/payments.mock')
-    return mock.savePayoutData(affiliateId, form)
-  }
-  const { data } = await apiClient.postForm(`${affiliateUrl(affiliateId)}/payout-data`, form)
-  return (env.country === 'ar' ? argentinaPayoutDataSummarySchema : payoutDataSummarySchema).parse(data)
-}
-
-/**
- * Si "Pagos" lleva el punto de aviso (D9).
- * @param {number} affiliateId
- * @returns {Promise<import('zod').infer<typeof paymentsAttentionSchema>>}
- */
-export async function getPaymentsAttention(affiliateId) {
-  if (import.meta.env.VITE_USE_MOCKS === 'true') {
-    const mock = await import('../mocks/payments.mock')
-    return mock.getPaymentsAttention(affiliateId)
-  }
-  const { data } = await apiClient.get(`${affiliateUrl(affiliateId)}/payments/attention`)
-  return paymentsAttentionSchema.parse(data)
-}
-
-/**
- * Marca como visto el pago nuevo (D9).
- * @param {number} affiliateId
- */
-export async function markPaymentsSeen(affiliateId) {
-  if (import.meta.env.VITE_USE_MOCKS === 'true') {
-    const mock = await import('../mocks/payments.mock')
-    return mock.markPaymentsSeen(affiliateId)
-  }
-  await apiClient.post(`${affiliateUrl(affiliateId)}/payments/seen`)
+  await apiClient.post('/portal-afiliados/datos-cobro/cuenta/confirmar', { token }, { skipSession: true })
 }

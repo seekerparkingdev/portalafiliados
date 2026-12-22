@@ -101,3 +101,34 @@ Transiciones (las hace el servidor): `awaiting_invoice` → `in_review` (sube) �
 | Campo | Valores | Regla |
 |-------|---------|-------|
 | `hasAttention` | sí/no | Factura por subir, rechazada o pago no visto por esta persona; siempre "no" para Lectura (FR-033) |
+
+## Etapa 1: datos del backend (2026-12-22)
+
+Con los nombres del backend. Lo de arriba es de la etapa 2, salvo lo que se envía al cambiar la cuenta y completar datos, que se reemplaza por esto.
+
+### `PaymentsSummary` (`GET pagos`; también `payments` de Mi panel)
+
+| Campo | Valores | Se muestra |
+|-------|---------|------------|
+| `to_collect` | monto | "A cobrar en <mes>" o "A cobrar" |
+| `pending` | monto | "Por confirmar" |
+| `cancelled` | monto, positivo | "Anulado (reembolsos)", con signo menos |
+| `collected_year` | monto o nada | Hoy siempre nada: no se muestra en Pagos (FR-035) |
+| `collect_month`, `sales_month` | AAAA-MM o nada | Nada: no cobra por mes |
+
+### `PayoutDataResponse` (`GET datos-cobro`; el esquema ya existe en `src/utils/payout-data.schema.js`)
+
+| Campo | Uso |
+|-------|-----|
+| `legal_name`, `tax_id` | Solo en "Completar datos para cobrar", sin editar |
+| `tax_condition`, `bank_account`, `tax_certificate` | El que llega vacío es un dato que falta (FR-024) |
+| `bank_account` | `•••• 4821`: se muestran los 4 últimos dígitos |
+| `pending_bank_change` | Nada, o `{ requested_at, expires_at }` en hora de Argentina (D17) |
+
+### Lo que se envía
+
+| Operación | Datos |
+|-----------|-------|
+| Cambiar la cuenta | `{ bank_account }`: 18 o 22 dígitos, sin espacios ni guiones |
+| Completar datos | Solo los que faltan de `tax_condition`, `bank_account` y `tax_certificate` (PDF, hasta 10 MB) |
+| Confirmar la cuenta | `{ token }`, del link del email |

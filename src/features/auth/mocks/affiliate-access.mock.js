@@ -36,7 +36,6 @@ export async function getAffiliateAccess(affiliateId) {
   const { token } = useSessionStore.getState()
   const account = MOCK_ACCOUNTS.find(({ user }) => token === createMockToken(user.id))
   const { access, behavior } = affiliate
-  const commissionShown = access.commissionMode !== 'none'
 
   return mockResponse(
     parseExact(affiliateAccessSchema, {
@@ -60,7 +59,7 @@ export async function getAffiliateAccess(affiliateId) {
       with_service_charge: Boolean(behavior.includesServiceCharge),
       with_extras: Boolean(behavior.includesExtras),
       can_choose_origin: access.canChooseOrigin,
-      sees_billing_data: access.sections.payments && commissionShown && role !== 'read',
+      sees_billing_data: role !== 'read',
       affiliates_count: account.memberships.length,
     }),
   )

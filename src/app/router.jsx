@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { createBrowserRouter, Navigate, Outlet } from "react-router";
 import {
   ActivationPage,
+  ConfirmBankAccountPage,
   DashboardPage,
   EventsPage,
   LinksPage,
@@ -38,6 +39,7 @@ export const router = createBrowserRouter([
       { path: "/activar", element: <ActivationPage /> },
       { path: "/recuperar-contrasena", element: <ForgotPasswordPage /> },
       { path: "/restablecer-contrasena", element: <ResetPasswordPage /> },
+      { path: "/confirmar-cuenta", element: <ConfirmBankAccountPage /> },
       { path: "/r/:token", element: <SharedViewPage /> },
 
       // Privadas

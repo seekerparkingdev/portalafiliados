@@ -7,12 +7,12 @@ import { SettlementStatusLabel } from './SettlementStatusLabel'
 /**
  * Historial como tarjetas, debajo de 768 px (A18, FR-030).
  * @param {{
- *   items: import('../schemas/payments.schema').SettlementRow[],
+ *   items: import('../schemas/settlements.schema').SettlementRow[],
  *   money: { country: 'mx' | 'ar', currency: string },
  *   shownId: string | undefined,
  *   downloadingId: string | undefined,
  *   onSelect: (settlementId: string) => void,
- *   onDownload: (row: import('../schemas/payments.schema').SettlementRow) => void,
+ *   onDownload: (row: import('../schemas/settlements.schema').SettlementRow) => void,
  *   titleRef?: import('react').Ref<HTMLHeadingElement>,
  * }} props
  */

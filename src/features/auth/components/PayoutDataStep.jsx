@@ -6,34 +6,15 @@ import { Button } from '@/components/Button'
 import { PayoutDataFields } from '@/components/PayoutDataFields'
 import { Spinner } from '@/components/Spinner'
 import { PAYOUT_DATA_DEFAULTS, payoutCountry } from '@/config/payout-country'
+import { getLoadedPayoutValues, getMissingPayoutFields, PAYOUT_FIELD_MESSAGES } from '@/utils/payout-data'
 import { PAYOUT_FIELD_KEYS } from '@/utils/payout-data.schema'
 import { usePayoutData } from '../hooks/usePayoutData'
 import { StepHeading } from './StepHeading'
 
-const { schema, note, taxCondition, bankAccount } = payoutCountry
+const { schema, note } = payoutCountry
 
 const LOAD_ERROR_MESSAGE = 'No pudimos conectarnos. Probá de nuevo.'
 const VALIDATION_MESSAGE = 'Revisá los datos e intentá de nuevo.'
-
-/** Texto del portal para cada campo que el backend puede rechazar (422); su texto no se muestra. */
-const FIELD_MESSAGES = {
-  tax_condition: taxCondition.message,
-  bank_account: bankAccount.invalidMessage,
-  tax_certificate: 'Subí tu constancia en PDF',
-}
-
-/**
- * Lo ya cargado de los datos que no se piden, como texto para los campos deshabilitados (A5).
- * @param {import('@/utils/payout-data.schema').PayoutDataResponse} data
- */
-function getLoadedValues(data) {
-  const conditionName = data.tax_conditions.find(({ id }) => id === data.tax_condition)?.name
-  return {
-    tax_condition: data.tax_condition ? (conditionName ?? data.tax_condition) : undefined,
-    bank_account: data.bank_account ?? undefined,
-    tax_certificate: data.tax_certificate ? 'cargada' : undefined,
-  }
-}
 
 /**
  * Formulario con los datos que faltan; la razón social, el RFC (o CUIT) y lo ya cargado, deshabilitados.
@@ -56,7 +37,7 @@ function MissingDataForm({ missing, company, loaded, onSubmit, onSkip, isSubmitt
 
   useEffect(() => {
     for (const key of PAYOUT_FIELD_KEYS) {
-      if (error?.fieldErrors?.[key]) setError(key, { message: FIELD_MESSAGES[key] }, { shouldFocus: true })
+      if (error?.fieldErrors?.[key]) setError(key, { message: PAYOUT_FIELD_MESSAGES[key] }, { shouldFocus: true })
     }
   }, [error, setError])
 
@@ -108,7 +89,7 @@ export function PayoutDataStep({
   headingRef,
 }) {
   const payoutData = usePayoutData(affiliateId)
-  const missing = payoutData.data ? PAYOUT_FIELD_KEYS.filter((key) => payoutData.data[key] == null) : null
+  const missing = payoutData.data ? getMissingPayoutFields(payoutData.data) : null
   const isNothingMissing = missing?.length === 0
 
   useEffect(() => {
@@ -144,7 +125,7 @@ export function PayoutDataStep({
               legal_name: legalName ?? payoutData.data.legal_name,
               tax_id: companyTaxId ?? payoutData.data.tax_id,
             }}
-            loaded={getLoadedValues(payoutData.data)}
+            loaded={getLoadedPayoutValues(payoutData.data)}
             onSubmit={onSubmit}
             onSkip={onSkip}
             isSubmitting={isSubmitting}

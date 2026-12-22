@@ -96,3 +96,36 @@ Decisiones técnicas tomadas para el plan. No quedan puntos por aclarar.
 - **Decisión**: montos con `formatMoney` y `cents: 'always'` (2 decimales), con el código de moneda en el monto de la tarjeta ("$20,855.00 MXN", FR-004); en el historial y "Cobrado en", sin decimales como el diseño ("$20,855", "$118,400"). Fechas con la zona del país (`TIME_ZONES`). El período de una quincena, con `formatDateRange` ("1–15 oct 2026").
 - **Motivo**: FR-004, FR-019 y FR-029, y lo que ya usan Mi panel y Ventas.
 - **Alternativas**: 2 decimales también en el historial (no es lo del diseño).
+
+## Conexión con el backend (2026-12-22)
+
+D2, D8, D9 y D10 quedan reemplazadas para la etapa 1.
+
+### D16. Quién ve qué sale de `me`
+
+- **Decisión**: Pagos se habilita con `sections.payments && (commission_mode !== 'none' || sees_billing_data)`. Los montos se piden solo si `commission_mode !== 'none'`; los datos para cobrar, solo con `sees_billing_data`.
+- **Motivo**: el backend responde 403 en los otros casos; pedirlos igual mostraría errores a quien no tiene nada que ver.
+- **Alternativas**: pedir todo y ocultar según el error (pedidos de más y errores falsos).
+
+### D17. La hora del backend
+
+- **Decisión**: `expires_at` llega como `AAAA-MM-DD HH:mm:ss` en hora de Argentina, sin zona. Se le agrega `-03:00` (Argentina no cambia la hora) y se muestra en la zona del país de la publicación.
+- **Motivo**: FR-038. Mostrarla tal cual en México daría 3 horas de más, y la persona creería que el link vive más de lo real.
+- **Alternativas**: que el backend mande la zona (cambia el formato que usan los demás endpoints; se deja anotado).
+
+### D18. Confirmar la cuenta no usa la sesión
+
+- **Decisión**: `POST portal-afiliados/datos-cobro/cuenta/confirmar` con `skipSession`, solo al pulsar el botón y sin reintento automático. El código del link no va a la clave de ninguna consulta. Al confirmar se invalidan los datos para cobrar.
+- **Motivo**: FR-025, FR-036. La persona puede abrir el email en otro dispositivo o con otra cuenta.
+- **Alternativas**: confirmar al abrir (descartada por el usuario).
+
+### D19. Lo de Finanzas, sin ruta
+
+- **Decisión**: sus archivos quedan en `features/payments`, sin que nada los importe. No entran en la publicación.
+- **Motivo**: el usuario pidió conservarlos. Sin ruta no hay forma de verlos ni de que pidan direcciones que no existen.
+- **Alternativas**: un interruptor en la configuración (alguien podría encenderlo sin backend); borrarlos (descartada por el usuario).
+
+### D20. Montos: `GET pagos`, no los de Mi panel
+
+- **Decisión**: Pagos pide `portal-afiliados/{id}/pagos`, que devuelve la misma tarjeta.
+- **Motivo**: Mi panel trae además indicadores, gráfico y listas que Pagos no usa.

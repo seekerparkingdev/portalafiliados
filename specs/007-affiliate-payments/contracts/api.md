@@ -58,3 +58,26 @@ Reglas:
 ## Equivalencia con el backend
 
 Se completa cuando el backend publique el contrato de Pagos (el documento funcional nombra `/api/partners/settlements`).
+
+## Contrato real de la etapa 1 (2026-12-22)
+
+Acordado: es lo que el backend ya tiene en `feature-portal-afiliados` (`storage/api-docs/portal-afiliados.json`). Respuestas `{ status, data, codigo }`. Lo de arriba sigue siendo la propuesta para la etapa 2.
+
+| Operación | Método y ruta (`portal-afiliados/…`) | Quién | Respuesta |
+|-----------|--------------------------------------|-------|-----------|
+| Montos | `GET {id}/pagos` | Todos, si ven la comisión | `PaymentsSummary` |
+| Datos para cobrar | `GET {id}/datos-cobro` | Admin y Finanzas | `PayoutDataResponse` |
+| Pedir cambio de cuenta | `POST {id}/datos-cobro/cuenta` | Admin y Finanzas | 202, `PayoutDataResponse` con `pending_bank_change` |
+| Completar datos | `POST {id}/datos-cobro/activacion` (multipart) | Admin y Finanzas | `PayoutDataResponse` |
+| Confirmar la cuenta | `POST datos-cobro/cuenta/confirmar` | Pública | `null` |
+
+| Error | Qué hace la pantalla |
+|-------|----------------------|
+| 403, `codigo` 19028, 19029 o 19030 | Vuelve a consultar la configuración, que quita la sección o la cuenta |
+| 422 en `bank_account` | Error en el campo (A25) |
+| 409, `codigo` 19034 | Vuelve a pedir los datos (A26) |
+| 410, `codigo` 19032, o 422 al confirmar | "Este link ya no sirve…" (FR-037) |
+| 429 al confirmar | "Hiciste muchos intentos…" (A27) |
+| Conexión u otro | El mensaje de esa parte, con "Reintentar" |
+
+El backend también permite editar el régimen y reemplazar o descargar la constancia (`PUT datos-cobro`, `POST` y `GET datos-cobro/constancia`). Pagos no los usa: se definen con la spec 008.

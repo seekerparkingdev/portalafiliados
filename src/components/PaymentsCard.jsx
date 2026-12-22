@@ -4,15 +4,25 @@ import { getToday } from '@/utils/period'
 import { formatMoney, formatMonthName } from '@/utils/results-format'
 
 /**
- * Resumen de pagos (FR-017, FR-018). No depende de los filtros.
+ * "Tus pagos": en Mi panel (spec 003 FR-017, FR-018) y en Pagos (spec 007 FR-034).
  * @param {{
- *   payments: import('../schemas/dashboard.schema').Payments,
+ *   payments: import('@/utils/payments-summary.schema').PaymentsSummary,
  *   country: 'mx' | 'ar',
  *   currency: string,
+ *   detailPath?: string,
+ *   hidesEmptyCollected?: boolean,
  *   className?: string,
- * }} props
+ * }} props `detailPath`: a dónde lleva "Ver detalle de pagos"; sin él, no hay enlace. `hidesEmptyCollected`:
+ * sin "Cobrado en <año>" mientras no se informa (spec 007 FR-035); si no, se ve "—".
  */
-export function PaymentsCard({ payments, country, currency, className = '' }) {
+export function PaymentsCard({
+  payments,
+  country,
+  currency,
+  detailPath,
+  hidesEmptyCollected = false,
+  className = '',
+}) {
   const titleId = useId()
   const {
     to_collect: toCollect,
@@ -30,8 +40,10 @@ export function PaymentsCard({ payments, country, currency, className = '' }) {
     { label: 'Por confirmar', value: toMoney(pending) },
     // Llega positivo y se muestra como descuento; el cero, sin signo.
     { label: 'Anulado (reembolsos)', value: cancelled > 0 ? `−${toMoney(cancelled)}` : toMoney(0) },
-    { label: `Cobrado en ${year}`, value: collectedYear === null ? '—' : toMoney(collectedYear) },
   ]
+  if (collectedYear !== null || !hidesEmptyCollected) {
+    rows.push({ label: `Cobrado en ${year}`, value: collectedYear === null ? '—' : toMoney(collectedYear) })
+  }
 
   return (
     <section
@@ -60,12 +72,14 @@ export function PaymentsCard({ payments, country, currency, className = '' }) {
           </div>
         ))}
       </dl>
-      <Link
-        to="/pagos"
-        className="items-center max-md:inline-flex max-md:min-h-11 mt-auto self-start text-sm font-bold text-action underline underline-offset-2 hover:text-action-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
-      >
-        Ver detalle de pagos
-      </Link>
+      {detailPath && (
+        <Link
+          to={detailPath}
+          className="items-center max-md:inline-flex max-md:min-h-11 mt-auto self-start text-sm font-bold text-action underline underline-offset-2 hover:text-action-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
+        >
+          Ver detalle de pagos
+        </Link>
+      )}
     </section>
   )
 }

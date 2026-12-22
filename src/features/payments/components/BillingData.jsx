@@ -7,7 +7,7 @@ import { formatPaymentAmount } from '../utils/settlement-format'
 /**
  * Datos de Seeker para facturar, con "Copiar datos" (FR-013, FR-014, A12).
  * @param {{
- *   billingData: import('../schemas/payments.schema').BillingData,
+ *   billingData: import('../schemas/settlements.schema').BillingData,
  *   money: { country: 'mx' | 'ar', currency: string },
  * }} props
  */

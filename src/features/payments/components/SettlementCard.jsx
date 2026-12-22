@@ -13,7 +13,7 @@ const WAITING_INVOICE = new Set(['awaiting_invoice', 'rejected', 'in_review'])
 /**
  * Lo que dice la tarjeta debajo de la barra, según el estado (plan, "La tarjeta según el estado").
  * @param {{
- *   settlement: import('../schemas/payments.schema').Settlement,
+ *   settlement: import('../schemas/settlements.schema').Settlement,
  *   money: { country: 'mx' | 'ar', currency: string },
  *   receiptAction?: import('react').ReactNode,
  * }} props
@@ -77,7 +77,7 @@ function StatusDetail({ settlement, money, receiptAction }) {
  * La liquidación de arriba: la abierta más antigua, la más reciente o la elegida en el historial
  * (FR-004 a FR-012). `children` es la zona para subir la factura (US2).
  * @param {{
- *   settlement: import('../schemas/payments.schema').Settlement,
+ *   settlement: import('../schemas/settlements.schema').Settlement,
  *   money: { country: 'mx' | 'ar', currency: string },
  *   otherOpenCount: number,
  *   receiptAction?: import('react').ReactNode,

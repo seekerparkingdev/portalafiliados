@@ -6,7 +6,7 @@ import { TextField } from '@/components/TextField'
 import { payoutCountry } from '@/config/payout-country'
 import { PAYOUT_FIELD_KEYS } from '@/utils/payout-data.schema'
 
-const { legalNamePlaceholder, taxId, taxCondition, bankAccount, certificateLabel } = payoutCountry
+const { taxId, taxCondition, bankAccount, certificateLabel } = payoutCountry
 
 /** Campo de solo lectura, con el aspecto del correo del paso 1. @param {{ label: string, value?: string | null }} props */
 function ReadOnlyField({ label, value }) {
@@ -15,20 +15,19 @@ function ReadOnlyField({ label, value }) {
 
 /**
  * Campos de los datos para cobrar, según el país de la publicación y con los nombres del backend. Los usan el
- * paso 2 de la activación (spec 001), que pide solo los que faltan y muestra el resto deshabilitado, y
- * "Completar datos para cobrar" de Pagos (spec 007 FR-024), que además pide la razón social y el RFC o CUIT.
+ * paso 2 de la activación (spec 001) y "Completar datos para cobrar" de Pagos (spec 007 FR-024): piden solo los
+ * que faltan y muestran el resto deshabilitado.
  * El formulario (título, botones y envío) queda en cada pantalla.
  * @param {{
  *   form: import('react-hook-form').UseFormReturn<any>,
  *   fields?: string[],
- *   withCompanyFields?: boolean,
  *   company?: { legal_name: string | null, tax_id: string | null },
  *   loaded?: { tax_condition?: string, bank_account?: string, tax_certificate?: string },
- * }} props `fields`: cuáles de `tax_condition`, `bank_account` y `tax_certificate` se piden. `withCompanyFields`:
- * razón social y RFC (o CUIT) editables (Pagos). `company`: los mismos, de solo lectura (activación); si falta alguno, un aviso en su lugar. `loaded`:
+ * }} props `fields`: cuáles de `tax_condition`, `bank_account` y `tax_certificate` se piden. `company`:
+ * razón social y RFC (o CUIT), de solo lectura; si falta alguno, un aviso en su lugar. `loaded`:
  * lo ya cargado de los que no se piden, como texto para mostrar (A5).
  */
-export function PayoutDataFields({ form, fields = PAYOUT_FIELD_KEYS, withCompanyFields = false, company, loaded = {} }) {
+export function PayoutDataFields({ form, fields = PAYOUT_FIELD_KEYS, company, loaded = {} }) {
   const {
     control,
     register,
@@ -59,31 +58,7 @@ export function PayoutDataFields({ form, fields = PAYOUT_FIELD_KEYS, withCompany
   }
 
   let companyFields = null
-  if (withCompanyFields) {
-    companyFields = (
-      <>
-        <TextField
-          size="lg"
-          label="Razón social"
-          placeholder={legalNamePlaceholder}
-          autoComplete="organization"
-          error={errors.legal_name?.message}
-          {...register('legal_name')}
-        />
-        <div className="grid gap-4 sm:grid-cols-2">
-          <TextField
-            size="lg"
-            autoComplete="off"
-            spellCheck={false}
-            {...taxId}
-            error={errors.tax_id?.message}
-            {...register('tax_id')}
-          />
-          {taxConditionField}
-        </div>
-      </>
-    )
-  } else if (company && (!company.legal_name || !company.tax_id)) {
+  if (company && (!company.legal_name || !company.tax_id)) {
     // Sin razón social o RFC (o CUIT) del socio, no se muestran vacíos: los completa Seeker (A5).
     companyFields = (
       <>

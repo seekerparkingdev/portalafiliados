@@ -17,9 +17,12 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - 005 Eventos (4.7): conectada y probada con el backend el 2026-12-22 (sus Phases 22 y 23).
   El front exige `with_service_charge` y `with_extras` en `me`: publicar antes el backend.
 - 006 Ventas (4.4): conectada y probada con el backend el 2026-12-22 (su Phase 24).
-- 007 Pagos y 008 Cuenta y equipo: hechas con mocks;
-  se prueban con `panel@seeker.test`. Carga 2,9 s de 3 s en 4G (sin margen). El backend ya tiene endpoints para
-  todas (sin conectar). Pendientes: 007 T043 (cuando cierre el backend) y 008 T041 (Figma, sin cuota).
+- 007 Pagos: etapa 1 (montos, cuenta de cobro, datos para cobrar y `/confirmar-cuenta`) conectada el 2026-12-22; falta
+  probarla con el backend (T056). Liquidaciones y facturas (`settlements*`, `SettlementsPage`) quedan en el código sin
+  ruta hasta que exista Finanzas (decisión del usuario; T043 va con eso).
+- 008 Cuenta y equipo: con mocks (`panel@seeker.test`); el backend ya tiene endpoints, sin conectar. Pendiente T041
+  (Figma, sin cuota). Carga 2,9 s de 3 s en 4G (sin margen).
+- El backend manda las horas en hora de Argentina, sin zona: `expires_at` se convierte al país (007 D17).
 - Backend: `Backend v2/backoffice-backend` (rama `feature-portal-afiliados`), Docker en `http://localhost`, Mailpit
   `localhost:8025`. Usa la base compartida de develop con otra `APP_KEY`: crear y activar afiliados con el mismo
   backend (si no, `validar` da 500 al descifrar la CLABE/CBU). Develop (seekerdev.com) tiene una versión vieja

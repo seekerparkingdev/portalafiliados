@@ -4,6 +4,8 @@
 
 **Entrada**: `specs/007-affiliate-payments/spec.md`
 
+> **2026-12-22**: lo que sigue describe la etapa 2 (con Finanzas), ya construida con datos simulados. Lo que se hace ahora está en "Conexión con el backend", al final, y manda si algo se contradice.
+
 ## Resumen
 
 Reemplazar el aviso provisional de `/pagos` por la sección Pagos y facturas (4.5) con datos simulados: la tarjeta de la liquidación con su barra de pasos, los datos para facturar con "Copiar datos", la subida de la factura, la cuenta de cobro, el historial en páginas de 12 y una página para completar los datos para cobrar. Va en una feature nueva, `src/features/payments`. Suma un punto de aviso en "Pagos" de la navegación. El formulario de datos para cobrar de la activación y la paginación de Ventas pasan a `src/` porque ahora los usan dos features.
@@ -241,3 +243,51 @@ No frenan la construcción, pero sí la salida a producción:
 ## Complejidad
 
 Sin desviaciones de la constitución.
+
+## Conexión con el backend (2026-12-22)
+
+Etapa 1 de la spec: Pagos deja de usar rutas inventadas y muestra los montos, la cuenta de cobro y los datos para cobrar del backend real. Se suma la página que abre el email para confirmar la cuenta. Lo de Finanzas queda en el código sin mostrarse. **El código del backend no cambia**: ya tiene las cinco operaciones; solo se ajusta un requisito de su spec (FR-023a).
+
+### Qué se muestra en `/pagos`
+
+| Persona | Ve su comisión | No ve su comisión |
+|---------|----------------|-------------------|
+| Admin, Finanzas | Montos y "Tu cuenta de cobro" | Solo "Tu cuenta de cobro" |
+| Lectura | Solo montos | Sin Pagos en la navegación; `/pagos` lleva a `/panel` |
+
+Siempre con `sections.payments`. Cada recuadro tiene su carga y su error (FR-026). Desde 1024 px, montos a la izquierda (2/3) y cuenta a la derecha (1/3); si hay uno solo, ocupa el lugar principal. En el celular, uno debajo del otro.
+
+### Cambios en el código
+
+| Qué | Dónde |
+|-----|-------|
+| La tarjeta "Tus pagos" y su esquema pasan a `src/`, porque los usan Mi panel y Pagos (Constitución IV) | `src/components/PaymentsCard.jsx`, `src/utils/payments-summary.schema.js`; se borran los de `dashboard` |
+| Pagos se habilita según sección, comisión y rol | `src/app/sections.js` |
+| El punto de aviso deja de pedirse | `src/app/CurrentNavigation.jsx` |
+| Lo de Finanzas se separa, sin usarse: `settlements.api.js`, `settlements.mock.js`, `settlements.schema.js` y `SettlementsPage.jsx`, sin ruta | `src/features/payments/` |
+| Página, API, esquemas, hooks y datos simulados de la etapa 1 | `src/features/payments/` |
+| Página pública para confirmar la cuenta, con `React.lazy` | `ConfirmBankAccountPage.jsx`, `src/app/pages.js`, `router.jsx` |
+| `PayoutDataFields` pierde `withCompanyFields`, que ya no usa nadie | `src/components/PayoutDataFields.jsx` y los esquemas de razón social, RFC y CUIT que solo servían para eso |
+| `sees_billing_data` simulado depende solo del rol, como el backend | `src/features/auth/mocks/affiliate-access.mock.js` |
+
+Cuenta y equipo (spec 008) sigue con datos simulados y comparte `src/mocks/payout-accounts.js`: tiene que seguir mostrando lo que se cambie en Pagos.
+
+### Agregados de esta etapa
+
+No están en el diseño. Aprobados por el usuario el 2026-12-22.
+
+| # | Agregado | Por qué |
+|---|----------|---------|
+| A22 | En Pagos, la misma tarjeta "Tus pagos" de Mi panel, sin "Ver detalle de pagos" ni "Cobrado en <año>" | FR-034, FR-035 |
+| A23 | Página "Confirmá tu nueva cuenta de cobro", con el logo y el aspecto del ingreso, "Confirmar cuenta" ("Confirmando…"), "Listo, tu cuenta quedó actualizada", "Este link ya no sirve…" e "Ir a Pagos" | FR-036, FR-037 |
+| A24 | Con un cambio pedido antes: "Hay un cambio de cuenta sin confirmar. Se puede confirmar hasta el <fecha y hora> desde el email que recibió quien lo pidió; mientras tanto sigue vigente la anterior." | FR-023; el email le llega solo a quien pidió el cambio |
+| A25 | Cuenta que Seeker rechaza: "La CLABE no es válida" o "El CBU no es válido", en el campo, como en la activación | FR-022 |
+| A26 | Si otra persona completó datos mientras tanto: "Otra persona de tu equipo ya cargó alguno de estos datos. Revisá lo que falta."; si no falta nada, vuelve a Pagos | FR-024, caso límite |
+| A27 | Al confirmar: "No pudimos confirmar la cuenta. Revisá tu conexión y probá de nuevo." y "Hiciste muchos intentos. Esperá un minuto y probá de nuevo." | FR-037 |
+| A28 | Error de los montos: "No pudimos cargar tus pagos" con "Reintentar", dentro de su recuadro | FR-026 |
+
+Reemplaza a A13 (texto de las 24 h) y a A14 en que ya no se piden la razón social ni el RFC o CUIT. A1 a A12, A15 a A19 y A21 quedan para la etapa 2.
+
+### Verificación de la constitución
+
+Sin excepciones: sin dependencias nuevas (I), JSDoc y Zod (II), solo Tailwind (III), lo compartido pasa a `src/` (IV), consultas con TanStack Query y `apiClient` (V), datos simulados con la forma del backend (VI), rutas privadas dentro de los tres contenedores y `/confirmar-cuenta` pública (VII). El contrato cambia con aprobación del usuario (decisiones del 2026-12-22).

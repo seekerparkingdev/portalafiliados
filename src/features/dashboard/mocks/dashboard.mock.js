@@ -4,17 +4,12 @@ import { mockError, mockResponse } from '@/mocks/backend-response'
 import { parseExact } from '@/mocks/parse-exact'
 import { getMainLinkUrl, getScopeLinkUrl, SCOPES } from '@/mocks/scopes'
 import { simulateLatency } from '@/mocks/simulate-latency'
+import { groupSales, sumSales } from '@/mocks/sales-generator'
+import { buildMockPaymentsSummary, buildMockSalesSources, getMockEventDates } from '@/mocks/payments-summary'
 import { addDays, addMonths, getMonthStart, getToday } from '@/utils/period'
-import { groupSales, sumSales } from './sales-generator'
 import { affiliateScopeSchema, dashboardSchema } from '../schemas/dashboard.schema'
 
 const DAY_MS = 24 * 60 * 60 * 1000
-const CANCELLED_RATE = 0.03
-const CONFIRMED_RATE = 0.8
-/** Días antes de un evento en que empiezan sus ventas. */
-const SALES_WINDOW_DAYS = 90
-/** Días hasta el evento que el catálogo deja sin fecha (una temporada): en el backend todos tienen. */
-const DEFAULT_STARTS_IN = 40
 
 // En memoria: el caso "Falla al filtrar" vuelve a empezar al recargar.
 const loadedDashboards = new Set()
@@ -45,9 +40,7 @@ function buildCatalog({ key, access, behavior }, today) {
   }))
 
   const events = scope.events.map((event, index) => {
-    const { startsIn = DEFAULT_STARTS_IN, days = 1 } = event
-    const dateFrom = addDays(today, startsIn)
-    const dateTo = addDays(dateFrom, days - 1)
+    const { dateFrom, dateTo } = getMockEventDates(event, today)
     return {
       id: index + 1,
       name: event.name,
@@ -60,16 +53,7 @@ function buildCatalog({ key, access, behavior }, today) {
     }
   })
 
-  const sources = [
-    ...venues.map(({ id, weight }) => ({ venueId: id, weight })),
-    ...events.map(({ id, venueId, weight, dateFrom, dateTo }) => ({
-      venueId,
-      eventId: id,
-      weight,
-      from: addDays(dateFrom, -SALES_WINDOW_DAYS),
-      to: dateTo,
-    })),
-  ]
+  const sources = buildMockSalesSources(behavior, today)
 
   return { venues, events, sources }
 }
@@ -179,27 +163,6 @@ export async function getDashboard({ affiliateId, params }) {
   const monthStart = getMonthStart(today)
   const linkMonth = sum(sources, { dateFrom: monthStart, dateTo: today, origin: 'links' })
 
-  /** Comisiones a cobrar: por mes, lo confirmado el mes anterior; si no, todo lo confirmado. */
-  const getPayments = () => {
-    const isMonthly = (behavior.settlementFrequency ?? 'month') === 'month'
-    const lastMonthStart = addMonths(monthStart, -1)
-    const month = sum(sources, { origin: 'all', dateFrom: monthStart, dateTo: today })
-    const lastMonth = sum(sources, {
-      origin: 'all',
-      dateFrom: lastMonthStart,
-      dateTo: addDays(monthStart, -1),
-    })
-    const confirmed = Math.round(month.commission * CONFIRMED_RATE)
-    return {
-      to_collect: isMonthly ? lastMonth.commission : lastMonth.commission + confirmed,
-      pending: month.commission - confirmed,
-      cancelled: Math.round(month.commission * CANCELLED_RATE),
-      collected_year: behavior.collectedThisYear ?? null,
-      collect_month: isMonthly ? monthStart.slice(0, 7) : null,
-      sales_month: isMonthly ? lastMonthStart.slice(0, 7) : null,
-    }
-  }
-
   const toRowTotals = ({ sales, value }) => ({ sales, value: showsValue ? value : undefined })
   const isSelected = (itemVenueId) => !venueId || itemVenueId === venueId
   const selectedEvent = events.find(({ id }) => id === eventId)
@@ -217,7 +180,7 @@ export async function getDashboard({ affiliateId, params }) {
           : null,
       link_sales_this_month: access.sharesLinks ? linkMonth.sales : null,
       has_sales: !behavior.neverSold,
-      payments: access.sections.payments && showsCommission ? getPayments() : null,
+      payments: access.sections.payments && showsCommission ? buildMockPaymentsSummary(behavior, today) : null,
       indicators: {
         clicks: current.clicks,
         registrations: current.registrations,

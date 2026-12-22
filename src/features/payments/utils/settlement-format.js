@@ -1,10 +1,9 @@
-import { TIME_ZONES } from '@/utils/period'
 import { formatDateRange, formatDay, formatMoney, formatMonthAndYear } from '@/utils/results-format'
 
 /**
  * Etiqueta de cada estado: en la tarjeta y en el historial (plan A1). "Falta tu factura", "Falta
  * factura" y "Pagado" son del diseño.
- * @type {Record<import('../schemas/payments.schema').SettlementStatus, { card: string, history: string }>}
+ * @type {Record<import('../schemas/settlements.schema').SettlementStatus, { card: string, history: string }>}
  */
 export const STATUS_LABELS = {
   awaiting_invoice: { card: 'Falta tu factura', history: 'Falta factura' },
@@ -20,7 +19,7 @@ export const PAYMENT_METHOD_LABELS = { transfer: 'Transferencia' }
 
 /**
  * "Octubre 2026", "1–15 oct 2026" o el nombre del evento (FR-019).
- * @param {import('../schemas/payments.schema').Period} period
+ * @param {import('../schemas/settlements.schema').Period} period
  * @param {'mx' | 'ar'} country
  */
 export function formatPeriod(period, country) {
@@ -42,27 +41,6 @@ export function formatPeriod(period, country) {
 export const formatDate = (date, country) => `${formatDay(date, country)} ${date.slice(0, 4)}`
 
 /**
- * Fecha y hora en la zona del país: "19 dic, 14:00" (plan A13).
- * @param {string} dateTime ISO con zona.
- * @param {'mx' | 'ar'} country
- */
-export function formatDateTime(dateTime, country) {
-  const parts = Object.fromEntries(
-    new Intl.DateTimeFormat('es-MX', {
-      timeZone: TIME_ZONES[country],
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-      hourCycle: 'h23',
-    })
-      .formatToParts(new Date(dateTime))
-      .map(({ type, value }) => [type, value]),
-  )
-  return `${parts.day} ${parts.month.replace('.', '')}, ${parts.hour}:${parts.minute}`
-}
-
-/**
  * Montos de Pagos (research D15): en la tarjeta y los datos para facturar, con 2 decimales; en el
  * historial y "Cobrado en", como el diseño ("$20,855").
  * @param {number} amount
@@ -76,7 +54,7 @@ const RECEIPT_EXTENSIONS = { 'application/pdf': 'pdf', 'image/jpeg': 'jpg', 'ima
 
 /**
  * `comprobante-<afiliado>-<período>.<pdf|jpg|png>` (plan A21).
- * @param {{ affiliateId: number, period: import('../schemas/payments.schema').Period, type: string }} input
+ * @param {{ affiliateId: number, period: import('../schemas/settlements.schema').Period, type: string }} input
  */
 export function getReceiptFileName({ affiliateId, period, type }) {
   const periodPart =
@@ -96,7 +74,7 @@ export function getReceiptFileName({ affiliateId, period, type }) {
 /**
  * Título de la tarjeta: "Liquidación de octubre 2026", "Liquidación del 1–15 oct 2026" o
  * "Liquidación de <evento>" (diseño, FR-004).
- * @param {import('../schemas/payments.schema').Period} period
+ * @param {import('../schemas/settlements.schema').Period} period
  * @param {'mx' | 'ar'} country
  */
 export function formatCardTitle(period, country) {

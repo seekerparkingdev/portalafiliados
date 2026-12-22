@@ -3,9 +3,7 @@ import { TAX_REGIMES } from '@/config/tax-regimes'
 import { VAT_CONDITIONS } from '@/config/vat-conditions'
 import {
   argentinaPayoutFieldsSchema,
-  cuitSchema,
   payoutFieldsSchema,
-  rfcSchema,
 } from '@/utils/payout-data.schema'
 
 /**
@@ -13,9 +11,7 @@ import {
  * "Completar datos para cobrar" de Pagos (spec 007). Los nombres de los campos son los del backend.
  * @typedef {Object} PayoutCountry
  * @property {import('zod').ZodObject} schema Régimen o condición, cuenta y constancia (`tax_condition`, `bank_account`, `tax_certificate`).
- * @property {import('zod').ZodType} taxIdSchema RFC o CUIT: solo lo pide Pagos (spec 007).
- * @property {string} legalNamePlaceholder
- * @property {{ label: string } & import('react').ComponentProps<'input'>} taxId
+ * @property {{ label: string }} taxId
  * @property {{ label: string, options: { value: string, label: string }[], message: string }} taxCondition
  * @property {{ label: string, shortLabel: string, placeholder: string, invalidMessage: string }} bankAccount
  * @property {string} certificateLabel Etiqueta del campo.
@@ -33,9 +29,7 @@ import {
 const PAYOUT_COUNTRIES = {
   mx: {
     schema: payoutFieldsSchema,
-    taxIdSchema: rfcSchema,
-    legalNamePlaceholder: 'Como figura en tu constancia fiscal',
-    taxId: { label: 'RFC', placeholder: '12 o 13 caracteres', autoCapitalize: 'characters' },
+    taxId: { label: 'RFC' },
     taxCondition: {
       label: 'Régimen fiscal',
       options: TAX_REGIMES.map(({ code, name }) => ({ value: code, label: `${code} - ${name}` })),
@@ -59,9 +53,7 @@ const PAYOUT_COUNTRIES = {
   },
   ar: {
     schema: argentinaPayoutFieldsSchema,
-    taxIdSchema: cuitSchema,
-    legalNamePlaceholder: 'Como figura en tu constancia de ARCA',
-    taxId: { label: 'CUIT', placeholder: '11 dígitos', inputMode: 'numeric' },
+    taxId: { label: 'CUIT' },
     taxCondition: {
       label: 'Condición frente al IVA',
       options: VAT_CONDITIONS.map(({ code, name }) => ({ value: code, label: name })),

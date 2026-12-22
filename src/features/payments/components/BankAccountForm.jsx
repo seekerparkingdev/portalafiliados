@@ -1,52 +1,50 @@
-import { zodResolver } from '@hookform/resolvers/zod'
 import { useEffect } from 'react'
+import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { Alert } from '@/components/Alert'
 import { Button } from '@/components/Button'
 import { TextField } from '@/components/TextField'
-import { useUpdateBankAccount } from '../hooks/useUpdateBankAccount'
-import { cbuFormSchema, clabeFormSchema } from '../schemas/payments.schema'
+import { env } from '@/config/env'
+import { PAYOUT_FIELD_MESSAGES } from '@/utils/payout-data'
+import { useRequestBankChange } from '../hooks/useRequestBankChange'
+import { bankAccountFormSchema } from '../schemas/payments.schema'
 
-/**
- * @param {string | undefined} code
- */
-const getErrorMessage = (code) =>
-  code === 'FORBIDDEN_ROLE'
+const FIELD_LABEL = env.country === 'ar' ? 'Nuevo CBU / CVU' : 'Nueva CLABE'
+
+/** @param {import('@/lib/api-error').ApiError} error */
+const getErrorMessage = (error) =>
+  error.status === 403
     ? 'No tenés permiso para hacer esto.'
     : 'No pudimos guardar la cuenta. Revisá tu conexión y probá de nuevo.'
 
 /**
- * Nueva CLABE o CBU / CVU, en el mismo recuadro de la cuenta (A13, FR-022). Solo pide la cuenta nueva.
- * @param {{
- *   affiliateId: number,
- *   kind: 'clabe' | 'cbu',
- *   onSaved: () => void,
- *   onCancel: () => void,
- * }} props
+ * Nueva CLABE o CBU / CVU, en el mismo recuadro de la cuenta. Solo pide la cuenta nueva (A13, FR-022).
+ * @param {{ affiliateId: number, onSaved: () => void, onCancel: () => void }} props
  */
-export function BankAccountForm({ affiliateId, kind, onSaved, onCancel }) {
-  const isClabe = kind === 'clabe'
-  const name = isClabe ? 'clabe' : 'cbu'
+export function BankAccountForm({ affiliateId, onSaved, onCancel }) {
   const {
     register,
     handleSubmit,
     reset,
     setFocus,
+    setError,
     formState: { errors },
-  } = useForm({
-    resolver: zodResolver(isClabe ? clabeFormSchema : cbuFormSchema),
-    defaultValues: { [name]: '' },
-  })
-  const update = useUpdateBankAccount(affiliateId)
+  } = useForm({ resolver: zodResolver(bankAccountFormSchema), defaultValues: { bank_account: '' } })
+  const request = useRequestBankChange(affiliateId)
 
-  useEffect(() => setFocus(name), [setFocus, name])
+  useEffect(() => setFocus('bank_account'), [setFocus])
 
   const save = handleSubmit((form) =>
-    update.mutate(form, {
+    request.mutate(form, {
       onSuccess: () => {
         // Se vacía: la cuenta escrita no queda en la pantalla (FR-025).
         reset()
         onSaved()
+      },
+      onError: (error) => {
+        if (error.status === 422) {
+          setError('bank_account', { message: PAYOUT_FIELD_MESSAGES.bank_account }, { shouldFocus: true })
+        }
       },
     }),
   )
@@ -55,20 +53,20 @@ export function BankAccountForm({ affiliateId, kind, onSaved, onCancel }) {
     <form noValidate onSubmit={save} className="flex flex-col gap-3">
       <TextField
         size="lg"
-        label={isClabe ? 'Nueva CLABE' : 'Nuevo CBU / CVU'}
+        label={FIELD_LABEL}
         inputMode="numeric"
         autoComplete="off"
-        error={errors[name]?.message}
-        {...register(name)}
+        error={errors.bank_account?.message}
+        {...register('bank_account')}
       />
-      {update.isError && <Alert>{getErrorMessage(update.error?.code)}</Alert>}
+      {request.isError && request.error.status !== 422 && <Alert>{getErrorMessage(request.error)}</Alert>}
       <div className="flex flex-col gap-2.5 sm:flex-row">
-        <Button type="submit" isLoading={update.isPending} loadingLabel="Guardando…">
+        <Button type="submit" isLoading={request.isPending} loadingLabel="Guardando…">
           Guardar
         </Button>
         <Button
           variant="secondary"
-          isDisabled={update.isPending}
+          isDisabled={request.isPending}
           onClick={() => {
             reset()
             onCancel()

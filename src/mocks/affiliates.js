@@ -39,7 +39,9 @@ import { env } from '@/config/env'
  * @property {boolean} [addsVat] `false`: no factura con IVA. Sin él: `true`.
  * @property {number} [extraOpenSettlements] Liquidaciones abiertas además de la de la tarjeta.
  * @property {boolean} [payoutDataPending] Saltó los datos para cobrar al activar la cuenta.
- * @property {boolean} [accountOnHold] Cambió la cuenta hace poco: pagos en espera 24 h.
+ * @property {boolean} [payoutDataPartial] Tiene la cuenta y el régimen, pero falta la constancia.
+ * @property {boolean} [payoutDataTaken] Otra persona carga la cuenta y el régimen mientras completa los datos.
+ * @property {boolean} [accountOnHold] Pidió cambiar la cuenta hace poco y falta confirmarlo.
  * @property {'amount' | 'tax_id'} [invoiceMismatch] La factura que suba no coincide.
  * @property {boolean} [paymentsFail] Falla Pagos.
  * @property {boolean} [receiptFails] Falla la descarga del comprobante de pago.
@@ -178,6 +180,12 @@ const PANEL_AFFILIATES = [
   createAffiliate('muchos-eventos', 'Muchos eventos', {}, { extraPastEvents: 60 }),
   // Ventas (spec 006).
   createAffiliate('csv-grande', 'CSV grande', {}, { salesExportQueued: true }),
+  // Pagos conectado al backend (spec 007, etapa 1).
+  createAffiliate('falta-la-constancia', 'Falta la constancia', {}, { payoutDataPartial: true }),
+  createAffiliate('datos-cargados-por-otra-persona', 'Datos cargados por otra persona', {}, {
+    payoutDataPending: true,
+    payoutDataTaken: true,
+  }),
 ]
 
 /** @type {MockAffiliate[]} */

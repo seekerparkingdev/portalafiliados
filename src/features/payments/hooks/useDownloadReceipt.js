@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query'
 import { saveFile } from '@/utils/download-file'
-import { getReceipt } from '../api/payments.api'
+import { getReceipt } from '../api/settlements.api'
 import { getReceiptFileName } from '../utils/settlement-format'
 
 /**
@@ -10,7 +10,7 @@ import { getReceiptFileName } from '../utils/settlement-format'
  */
 export function useDownloadReceipt(affiliateId) {
   return useMutation({
-    /** @param {{ id: string, period: import('../schemas/payments.schema').Period }} settlement */
+    /** @param {{ id: string, period: import('../schemas/settlements.schema').Period }} settlement */
     mutationFn: async ({ id, period }) => {
       const blob = await getReceipt(affiliateId, id)
       saveFile(blob, getReceiptFileName({ affiliateId, period, type: blob.type }))

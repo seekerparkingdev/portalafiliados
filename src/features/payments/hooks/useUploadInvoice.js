@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { uploadInvoice } from '../api/payments.api'
+import { uploadInvoice } from '../api/settlements.api'
 
 /** Errores después de los que el estado de la liquidación pudo cambiar: se vuelve a pedir. */
 const REFRESH_CODES = new Set(['INVOICE_LOCKED', 'FORBIDDEN_ROLE'])
@@ -19,7 +19,7 @@ export function useUploadInvoice(affiliateId, settlementId) {
     )
 
   return useMutation({
-    /** @param {import('../schemas/payments.schema').InvoiceForm} form */
+    /** @param {import('../schemas/settlements.schema').InvoiceForm} form */
     mutationFn: (form) => uploadInvoice(affiliateId, settlementId, form),
     gcTime: 0,
     onSuccess: refresh,

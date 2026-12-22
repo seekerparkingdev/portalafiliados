@@ -1,11 +1,11 @@
 import { z } from 'zod'
+import { paymentsSummarySchema } from '@/utils/payments-summary.schema'
 
 const idSchema = z.int()
 const countSchema = z.int().min(0)
 const amountSchema = z.number().min(0)
 const dateSchema = z.iso.date()
 const dateTimeSchema = z.string().regex(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/)
-const yearMonthSchema = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/)
 const linkUrlSchema = z.url().nullable()
 
 // Respuestas del backend, con sus nombres. En todos los esquemas, Zod descarta los campos que no están aquí.
@@ -20,15 +20,6 @@ const mainLinkSchema = z.object({
   url: z.url(),
   code: z.string().min(1),
   discount: z.object({ type: z.enum(['percentage', 'fixed']), value: amountSchema }).nullable(),
-})
-
-const paymentsSchema = z.object({
-  to_collect: amountSchema,
-  pending: amountSchema,
-  cancelled: amountSchema,
-  collected_year: amountSchema.nullable(),
-  collect_month: yearMonthSchema.nullable(),
-  sales_month: yearMonthSchema.nullable(),
 })
 
 const indicatorsSchema = z.object({
@@ -74,7 +65,7 @@ export const dashboardSchema = z.object({
   main_link: mainLinkSchema.nullable(),
   link_sales_this_month: countSchema.nullable(),
   has_sales: z.boolean(),
-  payments: paymentsSchema.nullable(),
+  payments: paymentsSummarySchema.nullable(),
   // Dependen de los filtros.
   indicators: indicatorsSchema,
   chart: chartSchema,
@@ -106,16 +97,6 @@ export const dashboardSchema = z.object({
  * @property {string} url
  * @property {string} code
  * @property {{ type: 'percentage' | 'fixed', value: number } | null} discount Del cliente, no la comisión.
- */
-
-/**
- * @typedef {Object} Payments
- * @property {number} to_collect
- * @property {number} pending
- * @property {number} cancelled Llega positivo.
- * @property {number | null} collected_year `null` mientras no se informa.
- * @property {string | null} collect_month AAAA-MM; `null` si no cobra por mes.
- * @property {string | null} sales_month AAAA-MM en que se confirmaron las comisiones a cobrar.
  */
 
 /**
@@ -163,7 +144,7 @@ export const dashboardSchema = z.object({
  * @property {MainLink | null} main_link
  * @property {number | null} link_sales_this_month
  * @property {boolean} has_sales
- * @property {Payments | null} payments
+ * @property {import('@/utils/payments-summary.schema').PaymentsSummary | null} payments
  * @property {Indicators} indicators
  * @property {Chart} chart
  * @property {VenueRow[]} venues

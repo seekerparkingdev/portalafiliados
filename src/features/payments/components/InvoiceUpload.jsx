@@ -2,7 +2,7 @@ import { useId, useState } from 'react'
 import { Alert } from '@/components/Alert'
 import { Button } from '@/components/Button'
 import { useUploadInvoice } from '../hooks/useUploadInvoice'
-import { argentinaInvoiceFormSchema, mexicoInvoiceFormSchema } from '../schemas/payments.schema'
+import { argentinaInvoiceFormSchema, mexicoInvoiceFormSchema } from '../schemas/settlements.schema'
 import { formatCardAmount } from '../utils/settlement-format'
 
 const CONNECTION_ERROR = 'No pudimos subir tu factura. Revisá tu conexión y probá de nuevo.'
@@ -45,7 +45,7 @@ function UploadIcon() {
  * la lista de elegidos con "Quitar" y "Enviar factura" (A10, A11, A15, FR-015 a FR-017).
  * @param {{
  *   affiliateId: number,
- *   settlement: import('../schemas/payments.schema').Settlement,
+ *   settlement: import('../schemas/settlements.schema').Settlement,
  *   money: { country: 'mx' | 'ar', currency: string },
  *   isPayoutPending: boolean,
  *   onUploaded?: () => void,

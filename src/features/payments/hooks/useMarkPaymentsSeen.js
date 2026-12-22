@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { markPaymentsSeen } from '../api/payments.api'
+import { markPaymentsSeen } from '../api/settlements.api'
 
 /**
  * Marca como visto el pago nuevo al abrir Pagos; al terminar, vuelve a pedir el aviso (D9, FR-033).

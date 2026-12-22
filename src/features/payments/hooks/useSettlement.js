@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { getSettlement } from '../api/payments.api'
+import { getSettlement } from '../api/settlements.api'
 import { useSectionDisabled } from './useSectionDisabled'
 
 /**

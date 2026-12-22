@@ -4,7 +4,7 @@ import { Logo } from '@/components/Logo'
  * Tarjeta para mensajes de pantalla completa: título, texto y acciones.
  * @param {{
  *   title: string,
- *   description: string,
+ *   description?: string,
  *   showLogo?: boolean,
  *   titleAs?: 'h1' | 'h2',
  *   headingRef?: import('react').Ref<HTMLHeadingElement>,
@@ -24,7 +24,7 @@ export function StatusCard({ title, description, showLogo = true, titleAs: Title
       >
         {title}
       </Title>
-      <p className="text-sm text-ink-muted">{description}</p>
+      {description && <p className="text-sm text-ink-muted">{description}</p>}
       {children}
     </section>
   )

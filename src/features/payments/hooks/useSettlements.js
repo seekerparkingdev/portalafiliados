@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { getSettlements } from '../api/payments.api'
+import { getSettlements } from '../api/settlements.api'
 import { useSectionDisabled } from './useSectionDisabled'
 
 /**
@@ -17,7 +17,7 @@ export function useSettlements(affiliateId, page) {
   })
 
   const [last, setLast] = useState(
-    /** @type {{ affiliateId: number, data: import('../schemas/payments.schema').SettlementsPage } | undefined} */ (undefined),
+    /** @type {{ affiliateId: number, data: import('../schemas/settlements.schema').SettlementsPage } | undefined} */ (undefined),
   )
   if (result.data && !result.isPlaceholderData && result.data !== last?.data) {
     setLast({ affiliateId, data: result.data })
