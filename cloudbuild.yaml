@@ -1,0 +1,52 @@
+steps:
+- name: bash
+  id: Validar entorno
+  env:
+  - DEPLOY_ENV=$_ENV
+  - GKE_CLUSTER=$_GKE_CLUSTER
+  - REVERB_PUBLIC_KEY=$_REVERB_APP_KEY
+  script: |
+    #!/usr/bin/env bash
+    set -euo pipefail
+    case "$DEPLOY_ENV:$GKE_CLUSTER" in
+      dev:develop|stg:staging) ;;
+      *) echo 'Combinación de entorno/cluster no permitida'; exit 1 ;;
+    esac
+    [[ -n "$REVERB_PUBLIC_KEY" ]] || { echo 'Falta la clave pública de Reverb (no el secret)'; exit 1; }
+- name: gcr.io/cloud-builders/docker
+  id: Lint y build
+  args:
+  - build
+  - --build-arg
+  - VITE_API_URL=/api/admin/v1
+  - --build-arg
+  - VITE_COUNTRY=ar
+  - --build-arg
+  - VITE_REVERB_APP_KEY=$_REVERB_APP_KEY
+  - -t
+  - gcr.io/$PROJECT_ID/github.com/seekerparkingdev/portalafiliados:$_ENV-$COMMIT_SHA
+  - .
+- name: gcr.io/cloud-builders/docker
+  id: Publicar imagen
+  args:
+  - push
+  - gcr.io/$PROJECT_ID/github.com/seekerparkingdev/portalafiliados:$_ENV-$COMMIT_SHA
+- name: gcr.io/cloud-builders/gke-deploy
+  id: Desplegar
+  args:
+  - run
+  - --filename=kubernetes/portalafiliados.yml
+  - --image=gcr.io/$PROJECT_ID/github.com/seekerparkingdev/portalafiliados:$_ENV-$COMMIT_SHA
+  - --cluster=$_GKE_CLUSTER
+  - --location=us-central1
+  - --namespace=default
+  - --timeout=600s
+images:
+- gcr.io/$PROJECT_ID/github.com/seekerparkingdev/portalafiliados:$_ENV-$COMMIT_SHA
+timeout: 1800s
+options:
+  logging: CLOUD_LOGGING_ONLY
+substitutions:
+  _ENV: dev
+  _GKE_CLUSTER: develop
+  _REVERB_APP_KEY: ''

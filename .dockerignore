@@ -1,0 +1,12 @@
+.git
+node_modules
+dist
+dist-ssr
+.env
+.env.*
+core
+core.*
+*.log
+.claude
+.specify
+specs
